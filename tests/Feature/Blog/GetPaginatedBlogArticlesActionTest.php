@@ -26,16 +26,12 @@ test('returns paginator with first page of articles', function (): void {
     expect($slugs)->toContain('cursor-editor-ai-productivity-developer');
 });
 
-test('respects page parameter', function (): void {
+test('resolves the requested page', function (int $requestedPage, int $expectedPage): void {
     $action = app(GetPaginatedBlogArticlesAction::class);
-    $paginator = $action(2);
+    $paginator = $action($requestedPage);
 
-    expect($paginator->currentPage())->toBe(2);
-});
-
-test('invalid page defaults to 1', function (): void {
-    $action = app(GetPaginatedBlogArticlesAction::class);
-    $paginator = $action(0);
-
-    expect($paginator->currentPage())->toBe(1);
-});
+    expect($paginator->currentPage())->toBe($expectedPage);
+})->with([
+    'invalid page defaults to 1' => [0, 1],
+    'respects page parameter' => [2, 2],
+]);

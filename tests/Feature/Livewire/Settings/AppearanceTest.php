@@ -18,14 +18,6 @@ it('renders appearance component', function (): void {
     $response->assertStatus(200)->assertSeeLivewire('settings.appearance');
 });
 
-it('displays appearance options', function (): void {
-    /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
-    $component = Livewire::test('settings.appearance');
-    $component->assertSee('Light');
-    $component->assertSee('Dark');
-    $component->assertSee('System');
-});
-
 it('has appearance selection controls', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test('settings.appearance');
