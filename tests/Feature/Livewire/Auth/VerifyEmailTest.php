@@ -28,10 +28,13 @@ it('renders verify email component for unverified user', function (): void {
 it('handles verified user correctly', function (): void {
     /** @var \Tests\TestCase $this */
     $this->actingAs(UserModel::factory()->create());
+    Notification::fake();
 
     Livewire::test('auth.verify-email')
         ->call('sendVerification')
-        ->assertHasNoErrors();
+        ->assertRedirect(route('dashboard'));
+
+    Notification::assertNothingSent();
 });
 
 it('sends verification email', function (): void {
