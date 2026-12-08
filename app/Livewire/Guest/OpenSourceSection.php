@@ -16,7 +16,7 @@ final class OpenSourceSection extends Component
 
     public function render(GetGitHubRepositoriesAction $getGitHubRepositories): View
     {
-        $repositories = $getGitHubRepositories->execute();
+        $repositories = $getGitHubRepositories();
 
         return view('livewire.guest.open-source-section', [
             'repositories' => $repositories->take(self::FEATURED_COUNT),

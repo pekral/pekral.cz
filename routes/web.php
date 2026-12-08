@@ -43,7 +43,7 @@ Route::get('/projects', function () {
 })->name('projects');
 
 Route::get('/projects/{name}', function (string $name, GetGitHubRepositoryByNameAction $getGitHubRepositoryByName) {
-    $project = $getGitHubRepositoryByName->execute($name);
+    $project = $getGitHubRepositoryByName($name);
     if ($project === null) {
         abort(404);
     }
@@ -66,7 +66,7 @@ Route::view('privacy-policy', 'gdpr-en')->name('privacy-policy');
 
 Route::get('/blog', fn () => view('blog'))->name('blog.index');
 Route::get('/blog/{slug}', function (string $slug, GetBlogArticleBySlugAction $getArticle) {
-    $article = $getArticle->execute($slug);
+    $article = $getArticle($slug);
     if ($article === null) {
         abort(404);
     }
@@ -140,7 +140,7 @@ Route::get('sitemap.xml', function () {
     });
 
     $getAllBlogArticles = app(GetAllBlogArticlesAction::class);
-    $blogArticleUrls = $getAllBlogArticles->execute()->map(fn ($article): array => [
+    $blogArticleUrls = $getAllBlogArticles()->map(fn ($article): array => [
         'loc' => url('/blog/' . $article->slug),
         'lastmod' => $article->date->format('Y-m-d'),
         'changefreq' => 'monthly',
@@ -149,7 +149,7 @@ Route::get('sitemap.xml', function () {
         'default_locale' => $defaultLocale,
     ])->all();
 
-    $projectUrls = app(GetGitHubRepositoriesAction::class)->execute()->map(static fn (RepositoryData $repository): array => [
+    $projectUrls = app(GetGitHubRepositoriesAction::class)()->map(static fn (RepositoryData $repository): array => [
         'loc' => url('/projects/' . $repository->name),
         'lastmod' => now(config('app.timezone'))->format('Y-m-d'),
         'changefreq' => 'weekly',
@@ -200,7 +200,7 @@ Route::get('sitemap.xml', function () {
 })->name('sitemap');
 
 Route::get('feed.xml', function (GetAllBlogArticlesAction $getAllBlogArticles) {
-    $articles = $getAllBlogArticles->execute();
+    $articles = $getAllBlogArticles();
     $siteName = __('head.meta.site_name');
     $blogUrl = url('/blog');
     $feedUrl = url('/feed.xml');
@@ -258,11 +258,11 @@ Route::get('llms.txt', function (GetAllBlogArticlesAction $getAllBlogArticles, G
         ['/blog', 'head.title.blog.index', 'head.description.blog.index'],
     ])->map(static fn (array $page): string => sprintf('- [%s](%s): %s', __($page[1]), url($page[0]), __($page[2])))->implode("\n");
 
-    $articles = $getAllBlogArticles->execute()
+    $articles = $getAllBlogArticles()
         ->map(static fn ($article): string => sprintf('- [%s](%s): %s', $article->title, url('/blog/' . $article->slug), $article->description))
         ->implode("\n");
 
-    $projects = $getGitHubRepositories->execute()
+    $projects = $getGitHubRepositories()
         ->map(static fn (RepositoryData $repository): string => sprintf('- [%s](%s): %s', $repository->name, url('/projects/' . $repository->name), $repository->summary()))
         ->implode("\n");
 

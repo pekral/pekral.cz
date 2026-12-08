@@ -31,7 +31,7 @@ it('renders github flavoured markdown, strips raw html and resolves relative lin
         ]), 200),
     ]);
 
-    $html = app(GetGitHubRepositoryReadmeAction::class)->execute('demo');
+    $html = app(GetGitHubRepositoryReadmeAction::class)('demo');
 
     expect($html)->toBeString();
     assert(is_string($html));
@@ -53,8 +53,8 @@ it('returns null when the readme is missing or empty and caches the answer', fun
         'raw.githubusercontent.com/pekral/empty/HEAD/README.md' => Http::response($body, $status),
     ]);
 
-    expect(app(GetGitHubRepositoryReadmeAction::class)->execute('empty'))->toBeNull();
-    expect(app(GetGitHubRepositoryReadmeAction::class)->execute('empty'))->toBeNull();
+    expect(app(GetGitHubRepositoryReadmeAction::class)('empty'))->toBeNull();
+    expect(app(GetGitHubRepositoryReadmeAction::class)('empty'))->toBeNull();
 
     Http::assertSentCount(1);
 })->with([
@@ -67,7 +67,7 @@ it('keeps dot directories intact while resolving relative paths', function (stri
         'raw.githubusercontent.com/pekral/demo/HEAD/README.md' => Http::response('![banner](' . $path . ')', 200),
     ]);
 
-    $html = app(GetGitHubRepositoryReadmeAction::class)->execute('demo');
+    $html = app(GetGitHubRepositoryReadmeAction::class)('demo');
 
     expect($html)->toContain('src="https://raw.githubusercontent.com/pekral/demo/HEAD/' . $expected . '"');
 })->with([
@@ -83,15 +83,15 @@ it('does not cache a connection failure or a server error as an empty readme', f
             : Http::sequence()->push('Server Error', 500)->push('# Demo', 200),
     ]);
 
-    expect(app(GetGitHubRepositoryReadmeAction::class)->execute('demo'))->toBeNull();
-    expect(app(GetGitHubRepositoryReadmeAction::class)->execute('demo'))->toBeNull();
+    expect(app(GetGitHubRepositoryReadmeAction::class)('demo'))->toBeNull();
+    expect(app(GetGitHubRepositoryReadmeAction::class)('demo'))->toBeNull();
 
     Http::assertSentCount(1);
 
     /** @var \Tests\TestCase $this */
     $this->travel(11)->minutes();
 
-    $html = app(GetGitHubRepositoryReadmeAction::class)->execute('demo');
+    $html = app(GetGitHubRepositoryReadmeAction::class)('demo');
 
     Http::assertSentCount(2);
     expect($html)->toBe($failure === 'connection' ? null : "<h1>Demo</h1>\n");

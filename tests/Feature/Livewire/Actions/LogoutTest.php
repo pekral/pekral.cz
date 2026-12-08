@@ -3,13 +3,13 @@
 declare(strict_types = 1);
 
 use App\Livewire\Actions\Logout;
-use App\Models\User;
+use App\Models\UserModel;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 
 beforeEach(function (): void {
     /** @var \Tests\TestCase $this */
-    $this->user = User::factory()->create();
+    $this->user = UserModel::factory()->create();
     Auth::login($this->user);
 });
 

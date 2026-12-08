@@ -2,13 +2,13 @@
 
 declare(strict_types = 1);
 
-use App\Models\User;
+use App\Models\UserModel;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
     /** @var \Tests\TestCase $this */
-    $this->user = User::factory()->create([
+    $this->user = UserModel::factory()->create([
         'email' => 'test@example.com',
         'email_verified_at' => null,
     ]);
@@ -27,10 +27,7 @@ it('renders verify email component for unverified user', function (): void {
 
 it('handles verified user correctly', function (): void {
     /** @var \Tests\TestCase $this */
-    $user = $this->user;
-    assert($user !== null);
-    $user->update(['email_verified_at' => now()]);
-    $this->actingAs($user);
+    $this->actingAs(UserModel::factory()->create());
 
     Livewire::test('auth.verify-email')
         ->call('sendVerification')

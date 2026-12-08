@@ -22,14 +22,14 @@ final class ProjectDetail extends Component
 
     public function render(GetGitHubRepositoryByNameAction $getGitHubRepositoryByName, GetGitHubRepositoryReadmeAction $getGitHubRepositoryReadme): View
     {
-        $repository = $getGitHubRepositoryByName->execute($this->name);
+        $repository = $getGitHubRepositoryByName($this->name);
 
         if (!$repository instanceof RepositoryData) {
             abort(404);
         }
 
         return view('livewire.guest.project-detail', [
-            'readmeHtml' => $getGitHubRepositoryReadme->execute($repository->name),
+            'readmeHtml' => $getGitHubRepositoryReadme($repository->name),
             'repository' => $repository,
         ]);
     }

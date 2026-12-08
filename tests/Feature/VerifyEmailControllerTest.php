@@ -2,11 +2,11 @@
 
 declare(strict_types = 1);
 
-use App\Models\User;
+use App\Models\UserModel;
 use Illuminate\Support\Facades\URL;
 
 it('verifies email and redirects to dashboard', function (): void {
-    $user = User::factory()->create([
+    $user = UserModel::factory()->create([
         'email_verified_at' => null,
     ]);
 
@@ -29,7 +29,7 @@ it('verifies email and redirects to dashboard', function (): void {
 });
 
 it('redirects already verified user to dashboard', function (): void {
-    $user = User::factory()->create([
+    $user = UserModel::factory()->create([
         'email_verified_at' => now(),
     ]);
 

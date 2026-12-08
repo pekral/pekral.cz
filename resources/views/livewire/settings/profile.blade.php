@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use App\Models\UserModel;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Rule;
@@ -36,7 +36,7 @@ new #[Layout('components.layouts.app')] class extends Component {
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique(User::class)->ignore($user->id)
+                Rule::unique(UserModel::class)->ignore($user->id)
             ],
         ]);
 

@@ -35,19 +35,6 @@ final readonly class GetGitHubRepositoryReadmeAction implements ArchAction
 
     private const string BLOB_BASE_URL = 'https://github.com/pekral/%s/blob/HEAD/';
 
-    public function execute(string $repositoryName): ?string
-    {
-        $cacheKey = sprintf(self::CACHE_KEY, $repositoryName);
-        $failureKey = sprintf(self::FAILURE_CACHE_KEY, $repositoryName);
-        $html = Cache::get($cacheKey);
-
-        if (!is_string($html)) {
-            $html = Cache::has($failureKey) ? null : $this->fetchReadme($repositoryName, $cacheKey, $failureKey);
-        }
-
-        return is_string($html) && filled($html) ? $html : null;
-    }
-
     private function fetchReadme(string $repositoryName, string $cacheKey, string $failureKey): ?string
     {
         try {
@@ -126,6 +113,19 @@ final readonly class GetGitHubRepositoryReadmeAction implements ArchAction
         }
 
         $element->setAttribute($attribute, $base . $this->relativePath($value));
+    }
+
+    public function __invoke(string $repositoryName): ?string
+    {
+        $cacheKey = sprintf(self::CACHE_KEY, $repositoryName);
+        $failureKey = sprintf(self::FAILURE_CACHE_KEY, $repositoryName);
+        $html = Cache::get($cacheKey);
+
+        if (!is_string($html)) {
+            $html = Cache::has($failureKey) ? null : $this->fetchReadme($repositoryName, $cacheKey, $failureKey);
+        }
+
+        return is_string($html) && filled($html) ? $html : null;
     }
 
 }

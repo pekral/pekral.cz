@@ -29,34 +29,6 @@ final readonly class GetRepositorySocialImagePathAction implements ArchAction
 
     private const int FAILURE_TTL_SECONDS = 600;
 
-    public function execute(string $repositoryName): ?string
-    {
-        $disk = Storage::disk('local');
-        $path = sprintf('%s/%s.webp', self::STORAGE_DIRECTORY, $repositoryName);
-
-        if ($disk->exists($path) && time() - $disk->lastModified($path) < self::MAX_AGE_SECONDS) {
-            return $disk->path($path);
-        }
-
-        $failureKey = sprintf(self::FAILURE_CACHE_KEY, $repositoryName);
-
-        if (Cache::has($failureKey)) {
-            return null;
-        }
-
-        $webp = $this->downloadAndResize($repositoryName);
-
-        if ($webp === null) {
-            Cache::put($failureKey, value: true, ttl: self::FAILURE_TTL_SECONDS);
-
-            return null;
-        }
-
-        $disk->put($path, $webp);
-
-        return $disk->path($path);
-    }
-
     private function downloadAndResize(string $repositoryName): ?string
     {
         try {
@@ -83,6 +55,34 @@ final readonly class GetRepositorySocialImagePathAction implements ArchAction
         $webp = ob_get_clean();
 
         return is_string($webp) && filled($webp) ? $webp : null;
+    }
+
+    public function __invoke(string $repositoryName): ?string
+    {
+        $disk = Storage::disk('local');
+        $path = sprintf('%s/%s.webp', self::STORAGE_DIRECTORY, $repositoryName);
+
+        if ($disk->exists($path) && time() - $disk->lastModified($path) < self::MAX_AGE_SECONDS) {
+            return $disk->path($path);
+        }
+
+        $failureKey = sprintf(self::FAILURE_CACHE_KEY, $repositoryName);
+
+        if (Cache::has($failureKey)) {
+            return null;
+        }
+
+        $webp = $this->downloadAndResize($repositoryName);
+
+        if ($webp === null) {
+            Cache::put($failureKey, value: true, ttl: self::FAILURE_TTL_SECONDS);
+
+            return null;
+        }
+
+        $disk->put($path, $webp);
+
+        return $disk->path($path);
     }
 
 }

@@ -8,7 +8,7 @@ use Carbon\CarbonInterface;
 
 test('returns collection of articles sorted by date descending', function (): void {
     $action = app(GetAllBlogArticlesAction::class);
-    $articles = $action->execute();
+    $articles = $action();
 
     expect($articles)->not->toBeEmpty();
     $slugs = $articles->map(fn (ArticleData $a): string => $a->slug)->all();

@@ -13,7 +13,7 @@ final class BlogLatestSection extends Component
 
     public function render(GetAllBlogArticlesAction $getAllBlogArticles): View
     {
-        $articles = $getAllBlogArticles->execute()->take(3);
+        $articles = $getAllBlogArticles()->take(3);
 
         return view('livewire.guest.blog-latest-section', [
             'articles' => $articles,

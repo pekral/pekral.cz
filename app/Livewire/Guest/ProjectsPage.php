@@ -14,7 +14,7 @@ final class ProjectsPage extends Component
 
     public function render(GetGitHubRepositoriesAction $getGitHubRepositories): View
     {
-        $repositories = $getGitHubRepositories->execute();
+        $repositories = $getGitHubRepositories();
 
         return view('livewire.guest.projects-page', [
             'projects' => $repositories,

@@ -2,13 +2,13 @@
 
 declare(strict_types = 1);
 
-use App\Models\User;
+use App\Models\UserModel;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
     /** @var \Tests\TestCase $this */
-    $this->user = User::factory()->create();
+    $this->user = UserModel::factory()->create(['password' => bcrypt('password123')]);
     $this->actingAs($this->user);
 });
 
@@ -23,7 +23,6 @@ it('deletes user account with valid password', function (): void {
     /** @var \Tests\TestCase $this */
     $user = $this->user;
     assert($user !== null);
-    $user->update(['password' => bcrypt('password123')]);
 
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test('settings.delete-user-form');
@@ -33,7 +32,7 @@ it('deletes user account with valid password', function (): void {
     $component->assertRedirect('/');
 
     expect(Auth::check())->toBeFalse();
-    expect(User::find($user->id))->toBeNull();
+    expect(UserModel::find($user->id))->toBeNull();
 });
 
 it('validates required password field', function (): void {
@@ -44,11 +43,6 @@ it('validates required password field', function (): void {
 });
 
 it('fails with invalid password', function (): void {
-    /** @var \Tests\TestCase $this */
-    $user = $this->user;
-    assert($user !== null);
-    $user->update(['password' => bcrypt('password123')]);
-
     Livewire::test('settings.delete-user-form')
         ->set('password', 'wrongpassword')
         ->call('deleteUser')

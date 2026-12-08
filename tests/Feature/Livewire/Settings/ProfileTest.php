@@ -2,12 +2,14 @@
 
 declare(strict_types = 1);
 
-use App\Models\User;
+use App\Models\UserModel;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
     /** @var \Tests\TestCase $this */
-    $this->user = User::factory()->create([
+    $this->user = UserModel::factory()->create([
         'name' => 'Original Name',
         'email' => 'original@example.com',
     ]);
@@ -64,7 +66,7 @@ it('validates email format', function (): void {
 });
 
 it('prevents duplicate email', function (): void {
-    User::factory()->create(['email' => 'existing@example.com']);
+    UserModel::factory()->create(['email' => 'existing@example.com']);
 
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test('settings.profile');
@@ -87,7 +89,6 @@ it('resets email verification when email changes', function (): void {
     /** @var \Tests\TestCase $this */
     $user = $this->user;
     assert($user !== null);
-    $user->update(['email_verified_at' => now()]);
 
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test('settings.profile');
@@ -101,22 +102,19 @@ it('resets email verification when email changes', function (): void {
 
 it('sends verification email when requested', function (): void {
     /** @var \Tests\TestCase $this */
-    $user = $this->user;
-    assert($user !== null);
-    $user->update(['email_verified_at' => null]);
+    Notification::fake();
+    $user = UserModel::factory()->unverified()->create();
+    $this->actingAs($user);
 
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test('settings.profile');
     $component->call('resendVerificationNotification');
-    $component->assertRedirect(route('dashboard'));
+    $component->assertNoRedirect();
+
+    Notification::assertSentTo($user, VerifyEmail::class);
 });
 
 it('redirects verified user when resending verification', function (): void {
-    /** @var \Tests\TestCase $this */
-    $user = $this->user;
-    assert($user !== null);
-    $user->update(['email_verified_at' => now()]);
-
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test('settings.profile');
     $component->call('resendVerificationNotification');

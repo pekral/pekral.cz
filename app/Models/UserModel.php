@@ -5,18 +5,29 @@ declare(strict_types = 1);
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Override;
 
-class User extends Authenticatable
+#[UseFactory(factoryClass: UserFactory::class)]
+class UserModel extends Authenticatable
 {
 
     /** @use \Illuminate\Database\Eloquent\Factories\HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
     use Notifiable;
+
+    /**
+     * The table keeps its name; Eloquent would infer "user_models" from the class name.
+     *
+     * @var string
+     */
+    #[Override]
+    protected $table = 'users';
 
     /**
      * The attributes that are mass assignable.

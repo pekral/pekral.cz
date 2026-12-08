@@ -27,7 +27,14 @@ final readonly class GetCompanyFaviconPathAction implements ArchAction
     {
     }
 
-    public function execute(string $host): ?string
+    private function isKnownCompanyHost(string $host): bool
+    {
+        return ($this->getCompanyWebsites)()->contains(
+            static fn (string $website): bool => parse_url($website, PHP_URL_HOST) === $host,
+        );
+    }
+
+    public function __invoke(string $host): ?string
     {
         if (!$this->isKnownCompanyHost($host)) {
             return null;
@@ -61,14 +68,6 @@ final readonly class GetCompanyFaviconPathAction implements ArchAction
         $disk->put($path, $response->body());
 
         return $disk->path($path);
-    }
-
-    private function isKnownCompanyHost(string $host): bool
-    {
-        return array_any(
-            $this->getCompanyWebsites->execute(),
-            static fn (string $website): bool => parse_url($website, PHP_URL_HOST) === $host,
-        );
     }
 
 }

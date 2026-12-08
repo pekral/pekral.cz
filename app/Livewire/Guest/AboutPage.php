@@ -50,7 +50,7 @@ final class AboutPage extends Component
     public function render(GetCompanyWebsitesAction $getCompanyWebsites): View
     {
         return view('livewire.guest.about-page', [
-            'companyLinks' => $getCompanyWebsites->execute(),
+            'companyLinks' => $getCompanyWebsites(),
             'experiences' => $this->getExperiences(),
             'focus' => $this->getFocus(),
         ]);

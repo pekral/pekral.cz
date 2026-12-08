@@ -11,7 +11,7 @@ abstract class TestCase extends BaseTestCase
 {
 
     /**
-     * @var \App\Models\User|null
+     * @var \App\Models\UserModel|null
      */
     // phpcs:ignore SlevomatCodingStandard.Classes.ForbiddenPublicProperty.ForbiddenPublicProperty -- set by Pest beforeEach, read in tests
     public $user;
