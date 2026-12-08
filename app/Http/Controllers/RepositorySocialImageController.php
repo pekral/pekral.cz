@@ -22,11 +22,11 @@ final class RepositorySocialImageController extends Controller
         GetRepositorySocialImagePathAction $getRepositorySocialImagePath,
         string $name,
     ): BinaryFileResponse|RedirectResponse {
-        if (!$getGitHubRepositoryByName->execute($name) instanceof RepositoryData) {
+        if (!$getGitHubRepositoryByName($name) instanceof RepositoryData) {
             abort(404);
         }
 
-        $path = $getRepositorySocialImagePath->execute($name);
+        $path = $getRepositorySocialImagePath($name);
 
         if ($path === null) {
             return redirect()->away(sprintf(self::FALLBACK_URL, $name));

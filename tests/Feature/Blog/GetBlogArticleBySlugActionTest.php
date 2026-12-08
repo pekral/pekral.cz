@@ -10,7 +10,7 @@ use Carbon\Carbon;
 
 test('returns article data for existing slug', function (): void {
     $action = app(GetBlogArticleBySlugAction::class);
-    $article = $action->execute('vibe-coding-with-ai-good-servant-bad-master');
+    $article = $action('vibe-coding-with-ai-good-servant-bad-master');
 
     expect($article)->toBeInstanceOf(ArticleData::class);
     assert($article instanceof ArticleData);
@@ -31,13 +31,13 @@ test('returns article data for existing slug', function (): void {
 
 test('returns null for non-existent slug', function (): void {
     $action = app(GetBlogArticleBySlugAction::class);
-    expect($action->execute('non-existent-slug-xyz'))->toBeNull();
+    expect($action('non-existent-slug-xyz'))->toBeNull();
 });
 
 test('returns null for invalid slug with path traversal', function (): void {
     $action = app(GetBlogArticleBySlugAction::class);
-    expect($action->execute('../etc/passwd'))->toBeNull();
-    expect($action->execute('foo/bar'))->toBeNull();
+    expect($action('../etc/passwd'))->toBeNull();
+    expect($action('foo/bar'))->toBeNull();
 });
 
 test('parses article without front matter', function (): void {
@@ -48,9 +48,9 @@ test('parses article without front matter', function (): void {
     file_put_contents($articleDir . '/article.md', "Plain text\n\n# Title From Content");
 
     try {
-        $repository = new BlogContentRepository($base);
-        $action = new GetBlogArticleBySlugAction($repository);
-        $article = $action->execute($slug);
+        app()->instance(BlogContentRepository::class, new BlogContentRepository($base));
+        $action = app(GetBlogArticleBySlugAction::class);
+        $article = $action($slug);
         expect($article)->not->toBeNull();
         assert($article instanceof ArticleData);
         expect($article->title)->toBe('Title From Content');
@@ -72,9 +72,9 @@ test('extracts only headings with id for table of contents', function (): void {
     file_put_contents($articleDir . '/article.md', $content);
 
     try {
-        $repository = new BlogContentRepository($base);
-        $action = new GetBlogArticleBySlugAction($repository);
-        $article = $action->execute($slug);
+        app()->instance(BlogContentRepository::class, new BlogContentRepository($base));
+        $action = app(GetBlogArticleBySlugAction::class);
+        $article = $action($slug);
         expect($article)->not->toBeNull();
         assert($article instanceof ArticleData);
         expect($article->headings)->toHaveCount(1);
@@ -95,9 +95,9 @@ test('uses slug as title when article has no h1', function (): void {
     file_put_contents($articleDir . '/article.md', "---\ndate: 2020-01-01\ndescription: D\n---\nJust paragraph.");
 
     try {
-        $repository = new BlogContentRepository($base);
-        $action = new GetBlogArticleBySlugAction($repository);
-        $article = $action->execute($slug);
+        app()->instance(BlogContentRepository::class, new BlogContentRepository($base));
+        $action = app(GetBlogArticleBySlugAction::class);
+        $article = $action($slug);
         expect($article)->not->toBeNull();
         assert($article instanceof ArticleData);
         expect($article->title)->toBe($slug);
@@ -116,9 +116,9 @@ test('parses numeric date from front matter', function (): void {
     file_put_contents($articleDir . '/article.md', "---\ndate: 1609459200\ndescription: D\n---\n# Title");
 
     try {
-        $repository = new BlogContentRepository($base);
-        $action = new GetBlogArticleBySlugAction($repository);
-        $article = $action->execute($slug);
+        app()->instance(BlogContentRepository::class, new BlogContentRepository($base));
+        $action = app(GetBlogArticleBySlugAction::class);
+        $article = $action($slug);
         expect($article)->not->toBeNull();
         assert($article instanceof ArticleData);
         expect($article->date->format('Y-m-d'))->toBe('2021-01-01');
@@ -137,9 +137,9 @@ test('uses default date for invalid date in front matter', function (): void {
     file_put_contents($articleDir . '/article.md', "---\ndate: not-a-date\ndescription: D\n---\n# Title");
 
     try {
-        $repository = new BlogContentRepository($base);
-        $action = new GetBlogArticleBySlugAction($repository);
-        $article = $action->execute($slug);
+        app()->instance(BlogContentRepository::class, new BlogContentRepository($base));
+        $action = app(GetBlogArticleBySlugAction::class);
+        $article = $action($slug);
         expect($article)->not->toBeNull();
         assert($article instanceof ArticleData);
         expect($article->date)->toBeInstanceOf(Carbon::class);
@@ -158,9 +158,9 @@ test('uses default date when front matter date is non-scalar', function (): void
     file_put_contents($articleDir . '/article.md', "---\ndate: []\ndescription: D\n---\n# Title");
 
     try {
-        $repository = new BlogContentRepository($base);
-        $action = new GetBlogArticleBySlugAction($repository);
-        $article = $action->execute($slug);
+        app()->instance(BlogContentRepository::class, new BlogContentRepository($base));
+        $action = app(GetBlogArticleBySlugAction::class);
+        $article = $action($slug);
         expect($article)->not->toBeNull();
         assert($article instanceof ArticleData);
         expect($article->date)->toBeInstanceOf(Carbon::class);
@@ -179,9 +179,9 @@ test('returns 1 minute reading time when content has no words', function (): voi
     file_put_contents($articleDir . '/article.md', "---\ndate: 2020-01-01\ndescription: D\n---\n\n");
 
     try {
-        $repository = new BlogContentRepository($base);
-        $action = new GetBlogArticleBySlugAction($repository);
-        $article = $action->execute($slug);
+        app()->instance(BlogContentRepository::class, new BlogContentRepository($base));
+        $action = app(GetBlogArticleBySlugAction::class);
+        $article = $action($slug);
         expect($article)->not->toBeNull();
         assert($article instanceof ArticleData);
         expect($article->readingTimeMinutes)->toBe(1);
@@ -202,9 +202,9 @@ test('uses default WPM when config reading_words_per_minute is non-numeric', fun
 
     try {
         config(['blog.reading_words_per_minute' => 'invalid']);
-        $repository = new BlogContentRepository($base);
-        $action = new GetBlogArticleBySlugAction($repository);
-        $article = $action->execute($slug);
+        app()->instance(BlogContentRepository::class, new BlogContentRepository($base));
+        $action = app(GetBlogArticleBySlugAction::class);
+        $article = $action($slug);
         expect($article)->not->toBeNull();
         assert($article instanceof ArticleData);
         expect($article->readingTimeMinutes)->toBeGreaterThanOrEqual(1);
@@ -224,9 +224,9 @@ test('returns null when article path is a directory', function (): void {
     mkdir($articleDir . '/article.md', 0755);
 
     try {
-        $repository = new BlogContentRepository($base);
-        $action = new GetBlogArticleBySlugAction($repository);
-        expect($action->execute($slug))->toBeNull();
+        app()->instance(BlogContentRepository::class, new BlogContentRepository($base));
+        $action = app(GetBlogArticleBySlugAction::class);
+        expect($action($slug))->toBeNull();
     } finally {
         rmdir($articleDir . '/article.md');
         rmdir($articleDir);
@@ -240,12 +240,12 @@ test('returns null when file_get_contents fails', function (): void {
 
     try {
         $contentPath = $protocol . '://base';
-        $repository = new BlogContentRepository($contentPath);
-        $action = new GetBlogArticleBySlugAction($repository);
+        app()->instance(BlogContentRepository::class, new BlogContentRepository($contentPath));
+        $action = app(GetBlogArticleBySlugAction::class);
         $previous = set_error_handler(static fn (): bool => true);
 
         try {
-            expect($action->execute('slug'))->toBeNull();
+            expect($action('slug'))->toBeNull();
         } finally {
             set_error_handler($previous);
         }

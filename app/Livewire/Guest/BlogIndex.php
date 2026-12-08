@@ -14,7 +14,7 @@ final class BlogIndex extends Component
     public function render(GetPaginatedBlogArticlesAction $getPaginatedBlogArticles): View
     {
         return view('livewire.guest.blog-index', [
-            'articles' => $getPaginatedBlogArticles->execute(),
+            'articles' => $getPaginatedBlogArticles(),
         ]);
     }
 

@@ -17,7 +17,7 @@ final readonly class GetPaginatedBlogArticlesAction implements ArchAction
     /**
      * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator<int, \App\Data\ArticleData>
      */
-    public function execute(?int $page = null): LengthAwarePaginator
+    public function __invoke(?int $page = null): LengthAwarePaginator
     {
         $all = $this->blogContentRepository->getAll();
         $perPageRaw = config('blog.articles_per_page', 10);

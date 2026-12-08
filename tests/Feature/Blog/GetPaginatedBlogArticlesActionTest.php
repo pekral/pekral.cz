@@ -8,7 +8,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 test('returns paginator with first page of articles', function (): void {
     $action = app(GetPaginatedBlogArticlesAction::class);
-    $paginator = $action->execute();
+    $paginator = $action();
 
     expect($paginator)->toBeInstanceOf(LengthAwarePaginator::class);
     expect($paginator->currentPage())->toBe(1);
@@ -28,14 +28,14 @@ test('returns paginator with first page of articles', function (): void {
 
 test('respects page parameter', function (): void {
     $action = app(GetPaginatedBlogArticlesAction::class);
-    $paginator = $action->execute(2);
+    $paginator = $action(2);
 
     expect($paginator->currentPage())->toBe(2);
 });
 
 test('invalid page defaults to 1', function (): void {
     $action = app(GetPaginatedBlogArticlesAction::class);
-    $paginator = $action->execute(0);
+    $paginator = $action(0);
 
     expect($paginator->currentPage())->toBe(1);
 });

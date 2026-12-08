@@ -22,13 +22,98 @@ services:
         class: Tests\PHPStan\TestResponseLivewireMacroExtension
         tags:
             - phpstan.broker.methodsClassReflectionExtension
-    - Pekral\Arch\PHPStan\Rules\NoEloquentStorageMethodsInActionsRule
-    - Pekral\Arch\PHPStan\Rules\NoDirectDatabaseQueriesInActionsRule
-    - Pekral\Arch\PHPStan\Rules\OnlyModelManagersCanPersistDataRule
-    - Pekral\Arch\PHPStan\Rules\NoLaravelHelpersForActionsRule
-    - Pekral\Arch\PHPStan\Rules\ServiceNamingConventionRule
-    - Pekral\Arch\PHPStan\Rules\ActionInvokeMethodRule
-    - Pekral\Arch\PHPStan\Rules\ModelNamingSuffixRule
-    - Pekral\Arch\PHPStan\Rules\ValidationRulesMethodNamingRule
-    - Pekral\Arch\PHPStan\Rules\ValidationRulesNoInstantiationRule
-
+    -
+        class: Pekral\Arch\PHPStan\Rules\ActionClassModifiersRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\ActionInvokeMethodRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\ActionReturnDtoRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\ActionsMustImplementArchActionRule
+        arguments:
+            actionNamespaces:
+                - App\Actions\
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\DataValidatorReturnTypeRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\ImmutableDependenciesRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\ModelNamingSuffixRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\NoDirectDatabaseQueriesInActionsRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\NoEloquentStorageMethodsInActionsRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\NoHttpExceptionsInActionsRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\NoHttpExceptionsInDataValidatorsRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\NoHttpResponseInActionsRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\NoLaravelHelpersForActionsRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\NoManualArchitectureServiceInstantiationRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\NoMutableStaticStateRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\NoPublicMutablePropertiesRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\NoSimpleLogicActionsRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\OnlyModelManagersCanPersistDataRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\OnlyRepositoriesCanQueryDataRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\ServiceNamingConventionRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\ValidationRulesMethodNamingRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\ValidationRulesNoInstantiationRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Pekral\Arch\PHPStan\Rules\WhereRawBindingsRule
+        tags:
+            - phpstan.rules.rule

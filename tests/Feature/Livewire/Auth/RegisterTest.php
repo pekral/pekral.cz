@@ -2,7 +2,7 @@
 
 declare(strict_types = 1);
 
-use App\Models\User;
+use App\Models\UserModel;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Livewire;
 
@@ -95,7 +95,7 @@ it('prevents duplicate email registration', function (): void {
     /** @var \Tests\TestCase $this */
     $userData = $this->userData;
     assert($userData !== null);
-    User::factory()->create(['email' => $userData['email']]);
+    UserModel::factory()->create(['email' => $userData['email']]);
 
     Livewire::test('auth.register')
         ->set('name', $userData['name'])

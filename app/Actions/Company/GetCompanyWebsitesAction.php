@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Actions\Company;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Lang;
 use Pekral\Arch\Action\ArchAction;
 
@@ -11,9 +12,9 @@ final readonly class GetCompanyWebsitesAction implements ArchAction
 {
 
     /**
-     * @return array<string, string> company name => website URL, only for companies that have a website
+     * @return \Illuminate\Support\Collection<string, string> company name => website URL, only for companies that have a website
      */
-    public function execute(): array
+    public function __invoke(): Collection
     {
         $experiences = Lang::get('guest.about.experiences');
         assert(is_array($experiences));
@@ -25,7 +26,7 @@ final readonly class GetCompanyWebsitesAction implements ArchAction
             }
         }
 
-        return $websites;
+        return collect($websites);
     }
 
 }

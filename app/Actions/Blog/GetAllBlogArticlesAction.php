@@ -8,6 +8,7 @@ use App\Repositories\BlogContentRepository;
 use Illuminate\Support\Collection;
 use Pekral\Arch\Action\ArchAction;
 
+// @phpstan-ignore arch.simpleLogicAction (reused by BlogLatestSection and the feed.xml, llms.txt and sitemap routes)
 final readonly class GetAllBlogArticlesAction implements ArchAction
 {
 
@@ -16,7 +17,7 @@ final readonly class GetAllBlogArticlesAction implements ArchAction
     /**
      * @return \Illuminate\Support\Collection<int, \App\Data\ArticleData>
      */
-    public function execute(): Collection
+    public function __invoke(): Collection
     {
         return $this->blogContentRepository->getAll();
     }

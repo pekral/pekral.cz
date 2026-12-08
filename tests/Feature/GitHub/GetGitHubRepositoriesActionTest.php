@@ -40,7 +40,7 @@ it('maps a github repository and its composer.json into repository data', functi
         ], 200),
     ]);
 
-    $repositories = app(GetGitHubRepositoriesAction::class)->execute();
+    $repositories = app(GetGitHubRepositoriesAction::class)();
 
     expect($repositories)->toHaveCount(1);
     $repository = $repositories->first();
@@ -69,7 +69,7 @@ it('sorts repositories by stars and keeps the github order for equal stars', fun
         'raw.githubusercontent.com/*' => Http::response([], 404),
     ]);
 
-    $names = app(GetGitHubRepositoriesAction::class)->execute()->map(static fn (RepositoryData $repository): string => $repository->name);
+    $names = app(GetGitHubRepositoriesAction::class)()->map(static fn (RepositoryData $repository): string => $repository->name);
 
     expect($names->all())->toBe(['popular', 'one-star', 'another-one-star']);
 });
@@ -87,7 +87,7 @@ it('skips forks, excluded repositories, unnamed items and non-array items', func
         'raw.githubusercontent.com/*' => Http::response([], 404),
     ]);
 
-    $names = app(GetGitHubRepositoriesAction::class)->execute()->map(static fn (RepositoryData $repository): string => $repository->name);
+    $names = app(GetGitHubRepositoriesAction::class)()->map(static fn (RepositoryData $repository): string => $repository->name);
 
     expect($names->all())->toBe(['visible']);
 });
@@ -102,7 +102,7 @@ it('skips a repository that has neither a github nor a composer description', fu
         'raw.githubusercontent.com/pekral/composer-only/main/composer.json' => Http::response(['description' => 'Described in composer.json'], 200),
     ]);
 
-    $repositories = app(GetGitHubRepositoriesAction::class)->execute();
+    $repositories = app(GetGitHubRepositoriesAction::class)();
 
     expect($repositories)->toHaveCount(1);
     $repository = $repositories->first();
@@ -127,7 +127,7 @@ it('falls back to the master branch composer.json and defaults missing fields', 
         ], 200),
     ]);
 
-    $repository = app(GetGitHubRepositoriesAction::class)->execute()->first();
+    $repository = app(GetGitHubRepositoriesAction::class)()->first();
 
     assert($repository instanceof RepositoryData);
     expect($repository->url)->toBe('')
@@ -144,7 +144,7 @@ it('ignores a composer.json that is not a json object', function (): void {
         'raw.githubusercontent.com/pekral/odd/main/composer.json' => Http::response('"just a string"', 200, ['Content-Type' => 'application/json']),
     ]);
 
-    $repository = app(GetGitHubRepositoriesAction::class)->execute()->first();
+    $repository = app(GetGitHubRepositoriesAction::class)()->first();
 
     assert($repository instanceof RepositoryData);
     expect($repository->composerDescription)->toBe('')
@@ -157,7 +157,7 @@ it('returns an empty collection when the github api fails or returns no list', f
         'api.github.com/users/pekral/repos*' => Http::response($body, $status, ['Content-Type' => 'application/json']),
     ]);
 
-    expect(app(GetGitHubRepositoriesAction::class)->execute())->toBeEmpty();
+    expect(app(GetGitHubRepositoriesAction::class)())->toBeEmpty();
 })->with([
     'scalar body' => [200, '"nope"'],
     'server error' => [500, '[]'],
@@ -169,8 +169,8 @@ it('caches the repositories so github is called once', function (): void {
         'raw.githubusercontent.com/*' => Http::response([], 404),
     ]);
 
-    app(GetGitHubRepositoriesAction::class)->execute();
-    app(GetGitHubRepositoriesAction::class)->execute();
+    app(GetGitHubRepositoriesAction::class)();
+    app(GetGitHubRepositoriesAction::class)();
 
     Http::assertSentCount(3);
 });
@@ -178,8 +178,8 @@ it('caches the repositories so github is called once', function (): void {
 it('returns an empty collection when github cannot be reached and does not hammer it again', function (): void {
     Http::fake(Http::failedConnection('timeout'));
 
-    expect(app(GetGitHubRepositoriesAction::class)->execute())->toBeEmpty();
-    expect(app(GetGitHubRepositoriesAction::class)->execute())->toBeEmpty();
+    expect(app(GetGitHubRepositoriesAction::class)())->toBeEmpty();
+    expect(app(GetGitHubRepositoriesAction::class)())->toBeEmpty();
 
     Http::assertSentCount(1);
 });
@@ -192,12 +192,12 @@ it('does not cache an error response as an empty list for hours', function (): v
         'raw.githubusercontent.com/*' => Http::response([], 404),
     ]);
 
-    expect(app(GetGitHubRepositoriesAction::class)->execute())->toBeEmpty();
+    expect(app(GetGitHubRepositoriesAction::class)())->toBeEmpty();
 
     /** @var \Tests\TestCase $this */
     $this->travel(11)->minutes();
 
-    expect(app(GetGitHubRepositoriesAction::class)->execute())->toHaveCount(1);
+    expect(app(GetGitHubRepositoriesAction::class)())->toHaveCount(1);
 });
 
 it('stops the composer.json lookups after the first connection failure and retries after the failure memory expires', function (): void {
@@ -210,7 +210,7 @@ it('stops the composer.json lookups after the first connection failure and retri
         'raw.githubusercontent.com/*' => Http::failedConnection('timeout'),
     ]);
 
-    expect(app(GetGitHubRepositoriesAction::class)->execute())->toHaveCount(3);
+    expect(app(GetGitHubRepositoriesAction::class)())->toHaveCount(3);
 
     Http::assertSentCount(2);
     expect(Http::recorded(static fn (Request $request): bool => str_contains($request->url(), 'raw.githubusercontent.com')))->toHaveCount(1);
@@ -218,7 +218,7 @@ it('stops the composer.json lookups after the first connection failure and retri
     /** @var \Tests\TestCase $this */
     $this->travel(11)->minutes();
 
-    app(GetGitHubRepositoriesAction::class)->execute();
+    app(GetGitHubRepositoriesAction::class)();
 
     Http::assertSentCount(4);
 });
@@ -229,7 +229,7 @@ it('keeps a composer.json lookup that times out from dropping the repository lis
         'raw.githubusercontent.com/*' => Http::failedConnection('timeout'),
     ]);
 
-    $repository = app(GetGitHubRepositoriesAction::class)->execute()->first();
+    $repository = app(GetGitHubRepositoriesAction::class)()->first();
 
     assert($repository instanceof RepositoryData);
     expect($repository->name)->toBe('rector-rules')

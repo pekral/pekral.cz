@@ -2,7 +2,7 @@
 
 declare(strict_types = 1);
 
-use App\Models\User;
+use App\Models\UserModel;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
@@ -11,7 +11,7 @@ use Livewire\Livewire;
 
 beforeEach(function (): void {
     /** @var \Tests\TestCase $this */
-    $this->user = User::factory()->create([
+    $this->user = UserModel::factory()->create([
         'email' => 'test@example.com',
         'password' => bcrypt('password'),
     ]);

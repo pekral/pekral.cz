@@ -31,7 +31,7 @@ final class HeroSection extends Component
 
     public function render(GetCompanyWebsitesAction $getCompanyWebsites): View
     {
-        return view('livewire.guest.hero-section', ['companyLinks' => $getCompanyWebsites->execute()]);
+        return view('livewire.guest.hero-section', ['companyLinks' => $getCompanyWebsites()]);
     }
 
 }

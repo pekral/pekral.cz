@@ -37,21 +37,6 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
     private const int MAX_TOPICS = 3;
 
     /**
-     * @return \Illuminate\Support\Collection<int, \App\Data\RepositoryData>
-     */
-    public function execute(): Collection
-    {
-        $cached = Cache::get(self::CACHE_KEY);
-
-        if (!is_array($cached)) {
-            $cached = $this->loadRepositories();
-        }
-
-        /** @var list<RepositoryArray> $cached */
-        return collect($cached)->map(static fn (array $repository): RepositoryData => RepositoryData::fromArray($repository));
-    }
-
-    /**
      * @return list<RepositoryArray>
      */
     private function loadRepositories(): array
@@ -227,6 +212,21 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
         $topics = is_array($repository['topics'] ?? null) ? $repository['topics'] : [];
 
         return array_slice(array_values(array_filter($topics, is_string(...))), 0, self::MAX_TOPICS);
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, \App\Data\RepositoryData>
+     */
+    public function __invoke(): Collection
+    {
+        $cached = Cache::get(self::CACHE_KEY);
+
+        if (!is_array($cached)) {
+            $cached = $this->loadRepositories();
+        }
+
+        /** @var list<RepositoryArray> $cached */
+        return collect($cached)->map(static fn (array $repository): RepositoryData => RepositoryData::fromArray($repository));
     }
 
 }

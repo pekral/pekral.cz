@@ -18,7 +18,7 @@ beforeEach(function (): void {
 });
 
 it('finds a repository by its exact name', function (): void {
-    $repository = app(GetGitHubRepositoryByNameAction::class)->execute('rector-rules');
+    $repository = app(GetGitHubRepositoryByNameAction::class)('rector-rules');
 
     expect($repository)->toBeInstanceOf(RepositoryData::class);
     assert($repository instanceof RepositoryData);
@@ -26,5 +26,5 @@ it('finds a repository by its exact name', function (): void {
 });
 
 it('returns null for a name that is not a listed repository', function (): void {
-    expect(app(GetGitHubRepositoryByNameAction::class)->execute('rector'))->toBeNull();
+    expect(app(GetGitHubRepositoryByNameAction::class)('rector'))->toBeNull();
 });

@@ -20,7 +20,7 @@ final class BlogPost extends Component
 
     public function render(GetBlogArticleBySlugAction $getBlogArticleBySlug): View
     {
-        $article = $getBlogArticleBySlug->execute($this->slug);
+        $article = $getBlogArticleBySlug($this->slug);
 
         return view('livewire.guest.blog-post', [
             'article' => $article,

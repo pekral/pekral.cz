@@ -19,7 +19,7 @@ final class CompanyFaviconController extends Controller
 
     public function show(GetCompanyFaviconPathAction $getCompanyFaviconPath, string $host): BinaryFileResponse|Response
     {
-        $path = $getCompanyFaviconPath->execute($host);
+        $path = $getCompanyFaviconPath($host);
 
         if ($path === null) {
             return response(base64_decode(self::TRANSPARENT_PIXEL_PNG, strict: true), 200, [
