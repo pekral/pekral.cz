@@ -2,11 +2,13 @@
 
 declare(strict_types = 1);
 
+use App\Http\Middleware\EnsureAdminLoginIsFresh;
 use App\Mcp\Servers\AdminServer;
 use App\Mcp\Tools\GetAdminSettingsTool;
 use App\Mcp\Tools\UpdateAdminSettingsTool;
 use App\Models\AdminSettingModel;
 use App\Models\UserModel;
+use Illuminate\Auth\Events\Login;
 use Inertia\Testing\AssertableInertia;
 use Laravel\Sanctum\Sanctum;
 
@@ -61,6 +63,15 @@ test('a session without a recorded login time is signed out', function (): void 
 
     $this->get(adminUrl('/articles'))->assertRedirect(adminUrl('/login'));
     $this->assertGuest();
+});
+
+test('a login through another guard does not record the admin login time', function (): void {
+    $user = UserModel::factory()->create();
+    request()->setLaravelSession(app('session.store'));
+
+    event(new Login('sanctum', $user, remember: false));
+
+    expect(session()->has(EnsureAdminLoginIsFresh::SESSION_KEY))->toBeFalse();
 });
 
 test('an admin agent reads and changes the settings and an editor agent does not see them', function (): void {

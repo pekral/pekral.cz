@@ -37,7 +37,13 @@ final class SetArticleImageTool extends ArticleTool
             return Response::error('Article not found.');
         }
 
-        $image = is_string($validated['image_base64'] ?? null) ? $this->decodeImage($validated['image_base64']) : null;
+        $base64 = $validated['image_base64'] ?? null;
+        $image = is_string($base64) ? $this->decodeImage($base64) : null;
+
+        if (is_string($base64) && !$image instanceof UploadedFile) {
+            return Response::error('The image is not valid base64.');
+        }
+
         validator(['image' => $image], self::articleImageRules())->validate();
 
         $input = ArticleInputData::from([
@@ -74,10 +80,8 @@ final class SetArticleImageTool extends ArticleTool
         }
 
         $path = tempnam(sys_get_temp_dir(), 'mcp-image-');
-
-        if ($path === false || file_put_contents($path, $contents) === false) {
-            return null;
-        }
+        assert(is_string($path));
+        file_put_contents($path, $contents);
 
         return new UploadedFile($path, 'image', test: true);
     }

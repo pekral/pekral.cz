@@ -6,7 +6,7 @@ namespace App\Exceptions;
 
 use RuntimeException;
 
-final class AdminAccountLockoutException extends RuntimeException
+final class AdminAccountLockout extends RuntimeException
 {
 
     public static function ownAccount(): self

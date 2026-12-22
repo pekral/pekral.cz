@@ -92,3 +92,11 @@ test('a user changes the password only with the current one', function (): void 
 
     expect(Hash::check('N3w!Passphrase', $user->refresh()->password))->toBeTrue();
 });
+
+test('a user opens the password change page', function (): void {
+    /** @var \Tests\TestCase $this */
+    $user = UserModel::factory()->withConfirmedTwoFactor()->create();
+
+    $this->actingAs($user)->get(adminUrl('/password'))
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->component('Account/Password'));
+});

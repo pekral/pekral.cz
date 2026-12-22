@@ -4,6 +4,8 @@ declare(strict_types = 1);
 
 use App\Http\Middleware\EnsureAdminLoginIsFresh;
 use App\Models\UserModel;
+use Illuminate\Foundation\Vite as ViteAssets;
+use Illuminate\Support\Facades\Vite;
 use Inertia\Testing\AssertableInertia;
 use PragmaRX\Google2FA\Google2FA;
 
@@ -45,7 +47,7 @@ test('login is rate limited after five attempts', function (): void {
     /** @var \Tests\TestCase $this */
     $credentials = ['email' => 'nobody@example.com', 'password' => 'wrong'];
 
-    foreach (range(1, 5) as $attempt) {
+    for ($attempt = 1; $attempt <= 5; $attempt++) {
         $this->post(adminUrl('/login'), $credentials)->assertSessionHasErrors('email');
     }
 
@@ -102,4 +104,20 @@ test('admin pages carry the security headers and public pages are not served on 
         ->toContain('object-src \'none\'');
 
     $this->get(adminUrl('/blog'))->assertNotFound();
+});
+
+test('the content security policy allows the vite dev server only while it runs', function (): void {
+    /** @var \Tests\TestCase $this */
+    $hotFile = sys_get_temp_dir() . '/vite-hot-' . bin2hex(random_bytes(8));
+    Vite::swap(new ViteAssets());
+    Vite::useHotFile($hotFile);
+
+    $policyWithoutDevServer = (string) $this->get(adminUrl('/login'))->headers->get('Content-Security-Policy');
+    file_put_contents($hotFile, "http://localhost:5173/\n");
+    $policyWithDevServer = (string) $this->get(adminUrl('/login'))->headers->get('Content-Security-Policy');
+    unlink($hotFile);
+
+    expect(str_contains($policyWithoutDevServer, 'localhost:5173'))->toBeFalse()
+        ->and($policyWithDevServer)->toContain('http://localhost:5173')
+        ->and(str_contains($policyWithDevServer, 'http://localhost:5173/'))->toBeFalse();
 });
