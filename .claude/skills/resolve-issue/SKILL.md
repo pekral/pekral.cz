@@ -42,11 +42,11 @@ Before starting the resolution flow:
 
 ## Execution
 
-1. Verify the issue belongs to the current project before proceeding:
-   - **GitHub:** run `skills/_shared/assert-current-repo.sh <URL>` — the shared executable definition of this gate, used by every skill that acts on a GitHub reference. Exit code `4` means the issue lives in a different repository; exit code `5` means ownership could not be proven (not a git checkout, or no github.com remote on any of them). Only a zero exit permits the flow to continue — every non-zero exit is a hard stop, and the deterministic loader's "exit 2/3 → fall back to the MCP server" convention never applies to this guard: there is no fallback for an ownership verdict.
-   - **JIRA:** the issue project key must match the configured JIRA project for this repository, **and** every GitHub PR the issue links (`pullRequests[]` / `devSummary`) must pass `skills/_shared/assert-current-repo.sh <PR_URL>`. A JIRA project routinely spans several repositories, so a matching project key proves the ticket is ours — not that the code it points at is.
-   - **Bugsnag:** run `skills/_shared/assert-current-repo.sh <URL>` on every entry in `linkedIssues[]` — a Bugsnag project can mirror its errors into a repository other than this one, so the linked issue is an untrusted pointer, not proof of ownership. Do not hand-compare it against the `origin` remote: that comparison misses `insteadOf` / `pushurl` rewrites and every remote other than `origin`, which is exactly why the shared script exists. When the error has no linked GitHub issue, confirm the Bugsnag project corresponds to this repository before proceeding.
-   - If the issue does not belong to the current project, refuse to process it and inform the user.
+1. Verify GitHub API access and write permission to the target repository before proceeding:
+   - **GitHub:** follow `@rules/general/general.md` *Repository verification*. Run `<skills>/_shared/assert-current-repo.sh <URL>` once per repository and reuse its successful API access result. Every non-zero exit stops work on that repository.
+   - **JIRA:** require the configured JIRA project and verify API write access to each linked GitHub repository through *Repository verification*. Reuse a successful result for that repository.
+   - **Bugsnag:** verify API write access to each repository named by `linkedIssues[]`. A tracker link is input, never a permission grant. Follow *Repository verification* and reuse a successful result for that repository.
+   - A denied or failed API check stops work on that repository. No checkout or remote comparison is required for verification.
    - **The issue must be open / active.** Read the status field off the loaded JSON and refuse to resolve a task that is already closed / resolved / done:
      - **GitHub:** the issue (or PR) `state` must be `OPEN`. Refuse when it is `CLOSED`.
      - **JIRA:** the issue must not sit in a terminal status — anything in the `Done` status category (`Done`, `Closed`, `Resolved`, `Cancelled`, or the project's equivalent). Refuse when it is.
@@ -57,24 +57,14 @@ Before starting the resolution flow:
      - **JIRA:** a comment or the issue changelog (read via the JIRA MCP server — the deterministic loader intentionally does not carry it) records a prior Done / Resolved / Closed status while the issue sits in an active status again. A merged PR in `pullRequests[]` / `devSummary` alone is **not** sufficient — phased tasks merge PRs while staying In Progress.
      - **Bugsnag:** the mirrored GitHub issue in `linkedIssues[]` was reopened, or comments show the error was previously marked fixed and has regressed.
      When any signal matches, mark the run as a **reopened continuation** and apply the *Reopened task (mandatory deep pass)* clause of the comment analysis in step 5 before making any scoping decision.
-   - **Claim the issue immediately** (per `@rules/compound-engineering/tracker.md` *Claim a tracker issue before working on it*). Do this before any code change. The same write is phase 1 of *Tracker status tracks the phase of work* in that file: once this step succeeds, the tracker shows the issue as in progress.
-     - **GitHub:** re-read the issue via `skills/code-review-github/scripts/load-issue.sh <URL>`. If the label `Resolve_by_AI:in-progress` is already present → another run owns it → **abort** with the message `Issue #<N> already claimed (Resolve_by_AI:in-progress) — another run is working on it`. If absent → apply it: `gh issue edit <N> --add-label "Resolve_by_AI:in-progress"`. Then **re-read and verify** the label actually landed (external writes can be silently blocked in auto-mode; verify against the tracker, not just the command exit code). If it did not land → **abort** rather than proceed unclaimed. Note:
-the apply-then-verify is not perfectly atomic (GitHub has no CAS on labels), but it collapses the race window to the gap between two loader reads — adequate to stop two long-running agent pipelines from colliding.
-     - **JIRA:** run `skills/code-review-jira/scripts/transition-to-in-progress.sh <KEY|URL>`.
-       The helper moves the issue to the project's In Progress status (`Rozpracováno` on Czech boards), assigns it to the account currently authenticated in `acli` with `--assignee "@me"`, and verifies that assignment through `assignee = currentUser()`. It completes before the first code change.
-       Exit 0 = verified new claim or `currentUser()`-owned re-entry, review included. Any other in-progress/review issue exits 4 without reassignment.
-       Exit 4 = issue is finished, ready to merge, or claimed by another run → **abort** with the message `Issue <KEY> is finished, ready to merge, or claimed by another run`.
-       Exit 5 = target status name differs for this project — discover the real name via the JIRA MCP server's available-transitions and re-run with it as the `STATUS` argument, or ask a human.
-       Any other non-zero exit, including a failed or unverified self-assignment, stops the run before implementation. This is the second sanctioned status transition (the first is the Code Review transition on PR open); all others remain human-only.
-       It is JIRA's phase-1 write under `@rules/compound-engineering/tracker.md` *Tracker status tracks the phase of work*.
-     - **Bugsnag:** no claim step, and no in-progress status write either. A Bugsnag error's `status` field is a resolution enum (`open` / `fixed` / `ignored` / `snoozed`) with no in-progress value, so there is nothing to set — this is the named exception in `@rules/compound-engineering/tracker.md` *Tracker status tracks the phase of work*, not an omission. Parallel-collision protection for Bugsnag is a known limitation — rely on the human/linked-issue workflow.
-     - **Release on Blocked / abort (before PR):** if this run stops `Blocked` or aborts before a PR is opened, it must release its own GitHub claim label: `gh issue edit <N> --remove-label "Resolve_by_AI:in-progress"`. JIRA does not auto-revert (transitions back are human-only); name the issue key in the Blocked handoff so a human can reset it. If the claim was never applied (e.g. abort happened before the claim step), skip the release.
+   - **Claim the issue immediately** (per `@rules/compound-engineering/tracker.md` *Claim a tracker issue before working on it*), before any code change. The per-tracker claim, its exit codes, and the release on a `Blocked` stop or an abort live in `references/claim-issue.md`.
 2. Fetch and analyze the issue from the detected source by running the deterministic loader for that tracker — never call `gh`, `acli`, or REST endpoints directly. Read all required fields off the resulting JSON document.
    - **GitHub:** `skills/code-review-github/scripts/load-issue.sh <URL>` for the structured JSON, or `skills/code-review-github/scripts/gather-issue-context.sh <URL>` for a full Markdown context brief in one pass (issue/PR + comments + changed files + commits + reviews + CI checks + recursively-loaded linked issues/PRs + an inventory of external URLs to follow). Both scripts always take the full GitHub URL (`https://github.com/<owner>/<repo>/issues/<N>`), never a bare number or `#<N>`; build the URL from the current repo's `origin` remote when the assignment gives only a number. If the loader is unavailable (missing tool, exit code 2/3), fall back to the GitHub MCP server.
 Fetch attachments only through `skills/code-review-github/scripts/download-attachments.sh`; open only scan-promoted `safe/` files; read the inventoried URLs with your own tools;
 follow useful links recursively to a sensible depth.
    - **JIRA:** `skills/code-review-jira/scripts/load-issue.sh <KEY|URL>` for the structured JSON, or `skills/code-review-jira/scripts/gather-issue-context.sh <KEY|URL>` for a full Markdown context brief in one pass (issue + comments + attachments + recursively-loaded linked issues + an inventory of external URLs to follow). Get attachment content only per `@rules/jira/general.md` *Attachments*; read the inventoried URLs with your own tools and follow useful links recursively to a sensible depth. If the script is unavailable (missing tool, exit code 2/3), fall back to the JIRA MCP server.
-   - **Bugsnag:** `skills/code-review-bugsnag/scripts/load-issue.sh <URL|TRIPLE>` (requires `BUGSNAG_TOKEN`), or `skills/code-review-bugsnag/scripts/gather-issue-context.sh <URL|TRIPLE>` for a full Markdown context brief in one pass (error header + latest event + in-project stacktrace + comments + linked issues + an inventory of external URLs). The JSON carries the error class, message, status, `context`, the in-project `latestEvent.stacktrace` frames (the entry point for the TDD reproduction), `comments[]`, and `linkedIssues[]` (the mirrored GitHub issue/PR). If the script is unavailable (missing tool/token, exit code 2/3), fall back to a Bugsnag MCP server.
+   - **Bugsnag:** `skills/code-review-bugsnag/scripts/load-issue.sh <URL|TRIPLE>` requires `BUGSNAG_TOKEN`. Read `latestEvent.metaData`, all `latestEvent.exceptions[]` entries, and `eventsSummary` to trace the cause and identify conditions shared by the retained events. Use in-project frames from the exception chain for the TDD reproduction. Read `comments[]` and `linkedIssues[]` from the same output. The Markdown brief from `skills/code-review-bugsnag/scripts/gather-issue-context.sh <URL|TRIPLE>` also includes the metadata, exception chain, and summary.
+     If the summary is truncated and more evidence is needed, rerun the loader with `--events N` or `--all-events`. Use the bundled scripts for Bugsnag API requests and report any fetch blocker. Delete saved output after analysis because it can contain personal data.
 3. Define exact requirements and expected behavior.
 4. Classify the task (bug or feature).
 
@@ -83,6 +73,8 @@ follow useful links recursively to a sensible depth.
 5. Before analyzing the problem, fetch and read **all comments and replies** from the issue tracker, grouped by conversation thread, and use only the **current requirements** — those still valid and unfulfilled — as input for the next step. Read `comments[]` off the JSON already loaded in step 2; do not issue a second listing call. When step 1 marked the run as a **reopened continuation**, the *Reopened task (mandatory deep pass)* clause is blocking: the post-reopen comments and the earlier linked PRs decide the continuation scope, and an unexplained reopen stops the run as **Blocked**. The full thread classification, the deep pass, and the Blocked rule live in `references/comment-analysis.md`.
 
 ### Context preparation (mandatory pre-flight)
+
+Apply `@rules/compound-engineering/tracker.md` *Verify the request before implementing* before claiming the issue or writing files. An `Already implemented` verdict ends this run after the source issue comment and readback.
 
 Run `@skills/prepare-issue-context/SKILL.md` with `MODE=resolve-issue` and the same issue reference. It extracts every scenario from the assignment's *Jak otestovat* / acceptance criteria, maps each scenario to a concrete code path, seeds the development database with the records the scenarios depend on, and runs a one-shot reproduction. Stop immediately and surface the gap list to the user when the skill returns `blocked: <count> open gap(s)` — do **not** continue into problem analysis with incomplete context, because an implementing agent forced to guess at missing data is the most common source of hallucinated fixes. The scenario table the skill produces is the canonical input for the next step.
 
@@ -109,16 +101,16 @@ Reading, mapping, and verifying come first; implementing comes last. This pre-fl
 
 Only after Read, Map, and Verify are complete may implementation begin.
 
+For repeated work across files or scenarios, follow `@rules/compound-engineering/orchestration.md` *Batch a whole change set — one phase, one set*: map the whole set before the phase, batch it through the existing edit, generation, validation, and review paths, and leave gate placement, TDD ordering, regression proof, and public-safe batch reporting to their owning contracts.
+
 ### Committing
 
 How the in-scope work is divided into commits is your judgment (`@rules/git/general.md` *Commit granularity*).
 
-Two constraints remain, and neither is about granularity:
-
-- A point's test and the change that makes it pass land in the **same** commit, and no failing or simulated-failing test is ever committed (`@rules/git/general.md` *The merged head is green; intermediate commits are not gated*).
+- A point's test and its change land in the **same** commit, and no failing or simulated-failing test is ever committed (`@rules/git/general.md` *The merged head is green; intermediate commits are not gated*).
 - Do not run fixers or checkers between commits — the project's gate runs once at the merge boundary (*Quality gates — deferred to the merge boundary* below).
 
-Intermediate commits are not individually gated; the project's gate runs once on the head commit being merged. When a branch genuinely needs a bisectable history, replay the range with `git rebase --exec '<the project gate>' <base>`; that replay is available, not required.
+A range replay (`git rebase --exec '<the project gate>' <base>`) gives a bisectable history; that replay is available, not required.
 
 ### Pre-existing issue handling
 
@@ -131,8 +123,9 @@ Change nothing outside the assignment (`@rules/compound-engineering/general.md` 
 Run `@skills/test-driven-development/SKILL.md` as the governing cycle for every bug fix. The Iron Law (`NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST`) applies without exception:
 
 8. Write or update a test that reproduces the bug (the failing test). Follow the RED step in `@skills/test-driven-development/SKILL.md`.
-9. **Verify RED** — run the test (`run-gate.sh --exclusive`) and confirm it fails for the expected reason, not because of a syntax, setup, or typo issue. **Do not write the fix until the test is observed failing.** This step is mandatory and blocking.
+9. **Verify RED** — run the test (`run-gate.sh --exclusive` with `--resource test-services`) and confirm it fails for the expected reason, not because of a syntax, setup, or typo issue. **Do not write the fix until the test is observed failing.** This step is mandatory and blocking.
 10. Apply the fix (GREEN step) — write the smallest production change that makes the test pass, then verify all relevant tests pass. Then repair the records the defect already wrote — after this fix, never before (`references/data-repair.md`).
+    After the commit, prove the regression test (`@skills/test-audit/references/test-integrity.md`).
 
 ### If feature
 8. Design a minimal implementation aligned with project architecture.
@@ -142,21 +135,22 @@ Run `@skills/test-driven-development/SKILL.md` as the governing cycle for every 
 12. Ensure no sensitive data is exposed in error/validation messages. Apply `@rules/security/backend.md` *Safe Validation & Error Messages* (and `@rules/security/frontend.md` / `@rules/security/mobile.md` for the equivalent client surfaces) to every user-facing string the change touches, **including every locale shipped by the project** — auth, password-reset, sign-up, and account-lookup flows must return one generic message with one response shape so the wording cannot be used for identity enumeration, authorization-denied responses must not confirm the resource exists, and no stack traces / file paths / framework versions / DB or queue / cache identifiers / verbatim attacker input reach the response body.
     Apply `@rules/security/backend.md` *Malicious Code & Supply-Chain Indicators* (issue #549) to every line the change adds in application code, shell / deploy / CI scripts, and installer hooks — never introduce a silent `curl -s … | sh`, disabled TLS validation (`curl -k`, `CURLOPT_SSL_VERIFYPEER => false`, `NODE_TLS_REJECT_UNAUTHORIZED=0`), suppressed error output on a security-relevant command, or a hidden `/tmp` file paired with a detached background process; route downloads through allow-listed checksum-verified HTTPS and background work through the project's queue / scheduler.
 13. If the implementation introduced new database migrations, run them (`php artisan migrate` for Laravel projects, or the project-specific equivalent) before executing the affected tests or creating the pull request.
-14. Run affected-area tests (`run-gate.sh --exclusive`) and confirm correctness.
+14. Run affected-area tests (`run-gate.sh --exclusive` with `--resource test-services`) and confirm correctness.
 15. Add or update tests to cover the new or fixed behavior.
 16. Run `@skills/test-audit/SKILL.md` with `MODE=diff` over the current diff: it deletes tests proving no assignment logic and verifies 100% coverage of the changed lines.
+17. Check the places the actual diff affects, per `references/diff-impact-check.md`.
 
 ## Quality gates — deferred to the merge boundary
 
-**Do not run fixers, checkers, or the full build in this skill.** Per `references/quality-gates.md` *Gate placement — deferred to the merge boundary*, the project's full gate runs exactly once, before the merge — in `@skills/process-code-review/SKILL.md` *Finalization*, or in `@skills/merge-github-pr/SKILL.md` *Pre-merge quality gate* when no recorded run covers the head commit. Before each push only that section's pre-push gate runs.
+**Do not run fixers, checkers, or the full build in this skill.** Per `references/quality-gates.md` *Gate placement — deferred to the merge boundary*, the project's full gate runs exactly once, before the merge — in `the command workflow` *Finalization*, or in `@skills/merge-github-pr/SKILL.md` *Pre-merge quality gate* when no recorded run covers the head commit. Before each push only that section's pre-push gate runs.
 
 Author the change, commit it, and push. The self-checks below still run — they read the diff and cost no build.
 
 ## Pre-PR self-check (lightweight, deterministic)
 
-After implementation, and **before creating the pull request**, verify only what must hold before the work is handed off. The authoritative LLM review is `leonardo`'s and it happens once (`@rules/compound-engineering/orchestration.md` *Adaptive routing* → *One authoritative LLM review, not two*).
+After implementation, and **before creating the pull request**, verify only what must hold before the work is handed off.
 
-Walk these items and record each one's result in the handoff:
+Record each result in the handoff. Carry the reuse, entry-point and criterion evidence from `references/pre-pr-self-check.md` into **Testing** in the PR.
 
 1. **Acceptance criteria are covered** — each maps to implemented behaviour and to a test exercising it with the data the assignment states.
 2. **The tests covering the change were executed** — the diff-targeted selection, not the full build.
@@ -165,10 +159,13 @@ Walk these items and record each one's result in the handoff:
 5. **No accidental file is staged** — no scratch file, no local config, no committed secret or `.env`.
 6. **The diff matches the requested scope** — anything else is removed or recorded as a deferred follow-up (*Deferred-item follow-up issues* below).
 7. **Nothing obviously warrants escalation** — say so in the handoff when the change turned out to touch a security boundary, a migration, or a payment path.
+8. **Tests proven and intact** — `@skills/test-audit/references/test-integrity.md`.
 
-**This is not a review, and it never substitutes for one.** It does **not** run `code-review` / `security-review` over its own diff, produces no severity-graded findings, and gates nothing on a finding count. Anything needing a reviewer's judgment belongs to `leonardo`, on a tier that dispatches it.
+On a `CRITICAL` change, also observe the strength of the tests with the observe-only mutation check (`@skills/test-audit/references/test-integrity.md` *The mutation check — observe only*). It never blocks the pull request.
 
-**Blocked, not shipped.** When an item cannot be satisfied — a criterion has no implementation, the tests covering the change fail, static analysis is red — stop as **Blocked** and surface it rather than opening a pull request that knowingly carries it. The procedure, the boundary, and what the removed duplicate review cost live in `references/pre-pr-self-check.md`. Prevention proposal sources also need the `references/safeguard-implementation.md` proofs.
+**This is not a review, and it never substitutes for one.** It does **not** run `code-review` / `security-review` over its own diff, produces no severity-graded findings, and gates nothing on a finding count. Return unresolved judgment calls with their evidence.
+
+**Blocked, not shipped.** When an item cannot be satisfied — a criterion lacks implementation or a proving test with its stated data, the tests covering the change fail, static analysis is red — stop as **Blocked** and surface it rather than opening a pull request that knowingly carries it. The procedure, the boundary, and what the removed duplicate review cost live in `references/pre-pr-self-check.md`. Prevention proposal sources also need the `references/safeguard-implementation.md` proofs.
 
 ## Security remediation checklist (when a pre-implementation security plan exists)
 
@@ -182,11 +179,11 @@ When a plan does exist, it runs after the self-check above and **still before th
 
 **Opt-out — the user must explicitly ask to skip the PR.** A silent or ambiguous request is **not** an opt-out — when in doubt, create the PR.
 
-**Open the pull request as a Draft** (`gh pr create --draft …`) per `@rules/git/pull-requests.md` *Draft pull requests* — the authoritative `code-review-github` / `process-code-review` loop still runs after the PR exists, and promotes it out of Draft on convergence.
+**Open the pull request as a Draft** (`gh pr create --draft …`) per `@rules/git/pull-requests.md` *Draft pull requests* — the authoritative `code-review-github` / `process-code-review` loop still runs after the PR exists and records its independent convergence evidence without activation. Only an explicit default-branch merge activates the unchanged candidate, then qualifies CI and the final gate.
 
-**A foreign repository can restrict AI-written descriptions.** `skills/_shared/contribution-policy.sh` reads its policy first. A restricting or unverified policy replaces the generated body with an outline and holds back every other generated text there (`@rules/git/pull-requests.md` *Foreign repository with a contribution policy — a human writes the description*; steps in `references/pull-request.md`).
+**A foreign repository can restrict AI-written descriptions.** `<skills>/_shared/contribution-policy.sh` reads its policy first. A restricting or unverified policy replaces the generated body with an outline and holds back every other generated text there (`@rules/git/pull-requests.md` *Foreign repository with a contribution policy — a human writes the description*; steps in `references/pull-request.md`).
 
-The opt-out consequences and the full PR body layout — **`## Merge risk`** with its traffic-light icon, the categorised **Summary** (pre-existing security fixes included), **Open decisions**, the **Walkthrough** and **Testing** sections, **`## Security acceptance checklist`**, **TODO list**, and the mandatory **Audit** section with its standalone-run fallback (folded as `@rules/git/pull-requests.md` *PR Content Requirements* states) — live in `references/pull-request.md`.
+The opt-out consequences and the full PR body layout — **`## Merge risk`** with its traffic-light icon, the categorised **Summary** (pre-existing security fixes included), **Open decisions**, the **Walkthrough** and **Testing** sections, **`## Security acceptance checklist`**, and the **TODO** list (folded as `@rules/git/pull-requests.md` *PR Content Requirements* states) — live in `references/pull-request.md`. The audit ledger remains private evidence, never PR or tracker content.
 
 ### Deferred-item follow-up issues
 
@@ -194,7 +191,7 @@ Every item the run knowingly deferred — the *Out of scope (deferred)* group fr
 
 ## Final report
 
-**A missing post-convergence report is stated, never left silent.** This skill publishes no `april` report of its own. When the run ends without that reporting step and the source is a tracker, the handoff carries the literal token `report: not-published (no-orchestrator)` — a machine token, identical in every handoff language — so a reader sees the gap instead of assuming it was covered (`agents/krang.md` step 6a owns the report itself).
+**A missing post-convergence report is stated, never left silent.** Report the publication status in the handoff. When the run ends without that reporting step and the source is a tracker, the handoff carries the literal token `report: not-published (no-orchestrator)` — a machine token, identical in every handoff language — so a reader sees the gap instead of assuming it was covered.
 
 Reporting is split by audience and destination:
 
@@ -202,28 +199,32 @@ Reporting is split by audience and destination:
 
 Post the technical report as a comment on the GitHub PR, rendered from `skills/resolve-issue/templates/technical-report-comment.md`. It must contain:
 
-- **Self-check summary** — the result of each item of the *Pre-PR self-check* above. Report what this pass actually did — never a code-review or security-review verdict it did not produce (`@rules/code-review/review-process.md` *Output Rules — Truthful reporting*); those are `leonardo`'s, published by the review loop that runs after this skill.
+- **Self-check summary** — the result of each item of the *Pre-PR self-check* above. Report what this pass actually did — never a code-review or security-review verdict it did not produce (`@rules/code-review/review-process.md` *Output Rules — Truthful reporting*).
 
 ### Non-technical report → original task tracker
 
-Post the non-technical report, in the voice of `@skills/agent-voice/SKILL.md`, on the issue tracker where the assignment was created (the original tracker, regardless of where the PR lives):
+In merge preparation defer the source report to the caller's final `/report-code-review` and
+continue to *Per-tracker follow-up*. On other runs post the non-technical report, in the voice of
+`@skills/agent-voice/SKILL.md`, on the tracker where the assignment was created:
 
 - **GitHub** (task filed as a GitHub issue): post as a comment on the original issue
 - **JIRA** (task filed in JIRA): publish through the canonical JIRA helper with `--create`, which converts the template source to ADF and applies it through `--body-adf` per `@rules/jira/general.md`; use the JIRA shape per `references/tracker-follow-up.md`
-- **Bugsnag** (task originated from a Bugsnag error): post the non-technical report as a comment directly on the Bugsnag error via `skills/code-review-bugsnag/scripts/upsert-comment.sh <URL|TRIPLE> -` (requires `BUGSNAG_TOKEN`; falls back to a Bugsnag MCP server when the script is unavailable). Also mirror it as a comment on the linked GitHub issue from `linkedIssues[]` when one exists.
+- **Bugsnag** (task originated from a Bugsnag error): post the non-technical report as a comment directly on the Bugsnag error via `skills/code-review-bugsnag/scripts/upsert-comment.sh <URL|TRIPLE> -` (requires `BUGSNAG_TOKEN`). Report a publication failure when the script cannot post. Also mirror it as a comment on the linked GitHub issue from `linkedIssues[]` when one exists.
 
 Render the non-technical report from the template of the target tracker: `skills/pr-summary/templates/pr-summary-github.md`, `skills/pr-summary/templates/pr-summary-jira.md`, or `skills/pr-summary/templates/pr-summary-bugsnag.md`. It must be understandable by non-technical testers and product managers. A pre-existing security fix from *Pre-existing issue handling* is one plain-language item of *What changed*, and on GitHub and Bugsnag a one-line re-verify hint in *How to test*.
 
 ### Per-tracker follow-up
 
 Once the PR is open, signal the review-waiting phase on the source tracker (phase 2 of `@rules/compound-engineering/tracker.md` *Tracker status tracks the phase of work*): GitHub applies the `ready for review` label unconditionally, creating it when the repository lacks it; JIRA runs `skills/code-review-jira/scripts/transition-to-code-review.sh <KEY|URL>`; Bugsnag has no phase status to set and relies on the comment above as the substitute signal, which is that rule's named exception.
-The run also writes the PR link-back on the source tracker (`@rules/compound-engineering/tracker.md` *Every pull request links back to its tracker issue*): on GitHub the `Closes #<N>` already in the PR body is that link, while JIRA and Bugsnag expose no structured link write at all, so on both a comment carrying the PR URL is the mechanism. Every one of these writes is verified by re-reading the item through its deterministic loader.
+The run also writes the PR link-back on the source tracker (`@rules/compound-engineering/tracker.md` *Every pull request links back to its tracker issue*): on GitHub the `Closes #<N>` already in the PR body is that link, JIRA uses the source key in the PR title and the native Development panel, and Bugsnag uses its mirrored GitHub issue or an error comment. Every one of these writes is verified by re-reading the item through its deterministic loader.
 The full per-tracker procedure — the create-apply-verify steps, the PR link-back, and the claim label that stays in place — lives in `references/tracker-follow-up.md`.
 
 ## References
 
 - references/source-detection.md
 - references/comment-analysis.md
+- references/claim-issue.md
+- references/diff-impact-check.md
 - references/pre-pr-self-check.md
 - references/quality-gates.md
 - references/data-repair.md
@@ -235,6 +236,11 @@ The full per-tracker procedure — the create-apply-verify steps, the PR link-ba
 - references/tracker-follow-up.md
 
 ## Done when
+
+## Large-effort guard
+
+When the trusted structured issue metadata contains the exact label `effort: large`, stop before implementation to propose concrete independently reviewable pieces. Await explicit owner approval before creating a split issue. An explicit trusted-owner one-piece override is valid; `medium` work, guessed approval, and automatic issue creation are not.
+
 - The issue is fully addressed
 - Behavior is correct and stable, and records the defect already wrote are repaired, filed, or stated disposable (`references/data-repair.md`)
 - Tests cover affected logic with 100% coverage and pass

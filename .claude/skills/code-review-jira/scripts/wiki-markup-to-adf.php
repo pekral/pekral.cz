@@ -6,6 +6,11 @@ declare(strict_types = 1);
 /**
  * Convert the JIRA Wiki Markup subset used by AI Olympus reports into ADF.
  *
+ * One extension: a line indented by exactly two spaces directly after a list item line (or after another such
+ * line) is a further paragraph of that list item, so one item can carry several paragraphs.
+ *
+ * `{color:#rrggbb}text{color}` becomes the ADF `textColor` mark, never a background colour.
+ *
  * @return list<array<string, mixed>>
  */
 function jiraWikiInlineNodes(string $text): array
@@ -15,7 +20,7 @@ function jiraWikiInlineNodes(string $text): array
     // Strong and emphasis never open or close inside a word, the same as in JIRA, so an identifier
     // like `campaign_report_stats` or `2*3*4` stays literal text. A code span inside them may carry
     // the delimiter, e.g. `_metric {{total_user_open}}_`.
-    $pattern = '/\[~accountid:(?<mentionId>[A-Za-z0-9:_-]+)\]|\{\{(?<codeText>.+?)\}\}|\[(?<linkText>[^|\]]+)\|(?<href>[^\]]+)\]|(?<![\p{L}\p{N}])\*(?<strongText>(?:\{\{.+?\}\}|[^*])+)\*(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])_(?<emText>(?:\{\{.+?\}\}|[^_])+)_(?![\p{L}\p{N}])/u';
+    $pattern = '/\[~accountid:(?<mentionId>[A-Za-z0-9:_-]+)\]|\{\{(?<codeText>.+?)\}\}|\{color:(?<colour>#[0-9A-Fa-f]{6})\}(?<colourText>.+?)\{color\}|\[(?<linkText>[^|\]]+)\|(?<href>[^\]]+)\]|(?<![\p{L}\p{N}])\*(?<strongText>(?:\{\{.+?\}\}|[^*])+)\*(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])_(?<emText>(?:\{\{.+?\}\}|[^_])+)_(?![\p{L}\p{N}])/u';
 
     while (preg_match($pattern, $text, $match, PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL, $offset) === 1) {
         $position = $match[0][1];
@@ -24,6 +29,11 @@ function jiraWikiInlineNodes(string $text): array
         if ($match['mentionId'][1] >= 0) {
             // A mention notifies the account, so it becomes an ADF mention node, never plain text.
             $nodes[] = ['type' => 'mention', 'attrs' => ['id' => $match['mentionId'][0]]];
+        } elseif ($match['colourText'][1] >= 0) {
+            jiraWikiAppendMarkedNodes($nodes, $match['colourText'][0], [
+                'type' => 'textColor',
+                'attrs' => ['color' => strtolower($match['colour'][0])],
+            ]);
         } elseif ($match['codeText'][1] >= 0) {
             // Code spans are literal in JIRA, so their content is never re-parsed.
             jiraWikiAppendTextNode($nodes, $match['codeText'][0], [['type' => 'code']]);
@@ -59,8 +69,8 @@ function jiraWikiAppendMarkedNodes(array &$nodes, string $text, array $mark): vo
         /** @var list<array<string, mixed>> $marks */
         $marks = $node['marks'] ?? [];
 
-        // ADF allows the code mark beside a link only: JIRA rejects a code + strong or code + em span,
-        // so inline code inside bold or italic text keeps its code mark alone.
+        // ADF allows the code mark beside a link only: JIRA rejects a code + strong, code + em or code + textColor
+        // span, so inline code inside bold, italic or coloured text keeps its code mark alone.
         if ($mark['type'] === 'link' || !in_array(['type' => 'code'], $marks, true)) {
             $marks[] = $mark;
         }
@@ -96,16 +106,34 @@ function jiraWikiMarkupToAdf(string $wikiMarkup): array
 {
     $lines = preg_split('/\R/u', $wikiMarkup);
 
-    if (!is_array($lines)) {
-        $lines = [$wikiMarkup];
-    }
+    return [
+        'content' => jiraWikiBlockNodes(is_array($lines) ? $lines : [$wikiMarkup], allowExpand: true),
+        'type' => 'doc',
+        'version' => 1,
+    ];
+}
 
+/**
+ * @param list<string> $lines
+ * @return list<array<string, mixed>>
+ */
+function jiraWikiBlockNodes(array $lines, bool $allowExpand): array
+{
     $content = [];
 
     for ($index = 0, $lineCount = count($lines); $index < $lineCount; $index++) {
         $line = $lines[$index];
 
         if (trim($line) === '') {
+            continue;
+        }
+
+        $expand = jiraWikiExpandBlock($lines, $index, $allowExpand);
+
+        if ($expand !== null) {
+            $content[] = $expand['node'];
+            $index = $expand['end'];
+
             continue;
         }
 
@@ -164,13 +192,22 @@ function jiraWikiMarkupToAdf(string $wikiMarkup): array
             $items = [];
 
             do {
-                $items[] = [
-                    'type' => 'listItem',
-                    'content' => [[
+                $paragraphs = [[
+                    'type' => 'paragraph',
+                    'content' => jiraWikiInlineNodes($listItem[2]),
+                ]];
+
+                // A line indented by exactly two spaces right after a list item line, or after another such
+                // line, is one more paragraph of that item. Wiki Markup has no syntax for it.
+                while ($index + 1 < $lineCount && preg_match('/^  (\S.*)$/u', $lines[$index + 1], $extra) === 1) {
+                    $paragraphs[] = [
                         'type' => 'paragraph',
-                        'content' => jiraWikiInlineNodes($listItem[2]),
-                    ]],
-                ];
+                        'content' => jiraWikiInlineNodes($extra[1]),
+                    ];
+                    $index++;
+                }
+
+                $items[] = ['type' => 'listItem', 'content' => $paragraphs];
                 $nextIndex = $index + 1;
 
                 if ($nextIndex >= $lineCount
@@ -203,10 +240,30 @@ function jiraWikiMarkupToAdf(string $wikiMarkup): array
         ];
     }
 
+    return $content;
+}
+
+/**
+ * @param list<string> $lines
+ * @return array{end: int, node: array<string, mixed>}|null
+ */
+function jiraWikiExpandBlock(array $lines, int $start, bool $allowed): ?array
+{
+    $end = array_search('{expand}', array_slice($lines, $start + 1), true);
+
+    if (!$allowed || $end === false || preg_match('/^\{expand:(?<title>[^{}]+)\}$/u', $lines[$start], $opening) !== 1) {
+        return null;
+    }
+
+    $inner = jiraWikiBlockNodes(array_slice($lines, $start + 1, $end), allowExpand: false);
+
     return [
-        'version' => 1,
-        'type' => 'doc',
-        'content' => $content,
+        'end' => $start + 1 + $end,
+        'node' => [
+            'attrs' => ['title' => trim($opening['title'])],
+            'content' => $inner === [] ? [['type' => 'paragraph']] : $inner,
+            'type' => 'expand',
+        ],
     ];
 }
 

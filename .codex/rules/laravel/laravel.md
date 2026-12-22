@@ -28,12 +28,14 @@ paths:
 - Validation rule traits (see the **Validation** section below) are one specific worked example of this rule, not the only allowed category.
 
 ## Validation
-- Use FormRequest classes for controller input validation.
+- **Prefer request-level validation for HTTP input.** Put required fields, types, formats, ranges, and request-specific checks in the endpoint's FormRequest. Laravel must validate them before the controller calls an Action.
+- Controllers pass only validated values or a DTO built from them. Do not defer HTTP input validation to an Action or a Data Validator called by it.
+- Keep domain invariants that depend on execution-time state in the domain flow. Non-HTTP entry points (jobs, commands, listeners) still validate their own input through Data Validators.
 - Store all validation rules as reusable traits in `app/Concerns/` (e.g. `GitHubIssueNumbersValidationRules`, `JiraIssueKeysValidationRules`). Keep this approach consistent across the entire application.
 - All non-FormRequest validation logic must be encapsulated in dedicated Data Validator classes (default location `app/DataValidators/{Domain}/`, but follow the project's existing convention). Data Validators must use validation rules from traits in `app/Concerns/` — never define rule arrays inline.
 - Use custom Rule classes in `app/Rules/` for complex or reusable validation.
 - Before adding validation logic, check `app/Rules/` for an existing custom Rule. If none exists and the logic is non-trivial or reusable, create a new custom Rule class and use it.
-- Never inline `Validator::make()`, throw `ValidationException`, or use imperative guard clauses (e.g. `if (!in_array(...)) throw new InvalidArgumentException(...)`) directly in Actions, Services, Facades, controllers, jobs, commands, listeners, or Livewire components — extract into a Data Validator using validation traits from `app/Concerns/`.
+- Never inline `Validator::make()`, throw `ValidationException`, or use imperative guard clauses (e.g. `if (!in_array(...)) throw new InvalidArgumentException(...)`) directly in Actions, Services, Facades, controllers, jobs, commands, listeners, or Livewire components — move HTTP input checks into the FormRequest; use a Data Validator for non-HTTP input and domain invariants. Reuse validation traits from `app/Concerns/`.
 - When `pekral/arch-app-services` is installed, Data Validators must use the `DataValidator` trait and call `$this->validate()` — see `@rules/laravel/architecture.md` for details.
 
 ## DTOs
@@ -79,6 +81,11 @@ paths:
 - Do not query inside loops.
 - Use `withCount()` for counts where appropriate.
 - Use chunking for large datasets.
+- **Walk a table that grows with the data from the last processed record, never by offset.** `chunk()` and `lazy()` ask the database to skip the rows already processed on every batch, so each batch costs more than the one before and the walk slows down the further it goes. `chunkById()` and `lazyById()` continue from the last processed `id`, so every batch costs the same. This holds for a loop that only reads, and for a loop that writes to the table it reads, where offset paging also skips rows (`@rules/sql/optimalize.md` *Bounded reads over unbounded materialisation*).
+  - **A table with a hard, small, fixed size keeps `chunk()` or `lazy()`.**
+  - **Order by another unique, ordered column.** Pass that column to `chunkById()` or `lazyById()`.
+  - **A walk that cannot continue from the last record keeps `chunk()` or `lazy()`.** Its order is not by a unique, ordered value. A comment next to the call says why.
+  - `@rules/code-review/general.md` *Bulk Data & Batch Processing (issue #223)* owns the review of this rule.
 - Prefer the smallest fitting column types.
 - Use snake_case for table and column names.
 - When adding or changing Repository queries, verify indexes for every high-cardinality `where`, `join`, `orderBy`, and `groupBy` used by the query.
@@ -91,7 +98,8 @@ paths:
 - Prefer database-level defaults as the source of truth.
 - When adding columns, update `$fillable` only if the project still relies on `$fillable`.
 - Never chain multiple migration-generating commands in one shell line because of timestamp collisions.
-- Use `Schema::hasForeignKey()` to verify a foreign key exists before creating or dropping it, so migrations stay readable and safe to re-run. Prefer it over manual `information_schema` lookups or wrapping constraint changes in a `try`/`catch`.
+- Name every composite index and foreign key explicitly, within the 64-character limit of MySQL, and repair a migration that failed half-way in place. `@rules/sql/optimalize.md` *Index and Constraint Naming* and *Deploy-safe schema changes* own the details.
+- Use `Schema::hasForeignKey()` to verify a foreign key exists before creating or dropping it on Laravel 13.10 or later, so migrations stay readable and safe to re-run. `Schema::hasForeignKey()` does not exist in the `Schema\Builder` before Laravel 13.10 (11.x, 12.x, and 13.0 to 13.9): there, check the name against `array_column(Schema::getForeignKeys($table), 'name')`. Prefer either over manual `information_schema` lookups or wrapping constraint changes in a `try`/`catch`.
 
 ## Blade and Views
 - Analyze the existing UI before creating or changing views.
@@ -115,6 +123,8 @@ paths:
 - **Never let tests run real system processes outside the application.** Tests must not shell out to or spawn real OS processes via `Process::run()` / `Process::start()` (Laravel), `Symfony\Component\Process`, `exec()`, `shell_exec()`, `system()`, `passthru()`, `proc_open()`, or backticks. **Tests must never invoke an external binary or script directly on the system** (`git`, `node`, `npm`, `composer`, `ffmpeg`, `docker`, a `.sh` / `.py` script, or any other host executable) — the process layer must be mocked. Fake them with `Process::fake()` (Laravel 10+) or inject a test double, so the test asserts the intended command without executing it on the host.
 The only exception is a process the test itself owns end-to-end (e.g. the project's own Artisan command run through `Artisan::call()`), never an external binary or system command.
 - **Never let tests perform a real DNS lookup or open a raw network socket.** Production code calls `dns_get_record()`, `gethostbynamel()`, `fsockopen()`, and similar functions only through an injectable seam class dedicated to that capability — a resolver seam for DNS lookups, a separate connector seam for raw sockets. `tests/TestCase.php` binds a fake of each such seam in `setUp()` with `$this->app->instance(...)`, so no test reaches the real resolver or a real socket. The full contract is `@rules/code-testing/general.md` *External Calls*.
+- **A synchronous queue is still a queue boundary.** A caller test fakes a job that contacts an external service, also on `QUEUE_CONNECTION=sync`, per `@rules/code-testing/general.md` *External Calls*.
+- **Storage fakes name the configured disk**, per `@rules/code-testing/general.md` *External Calls*.
 - Use factories for Eloquent persistence in tests.
 - Prefer storing real data in the database and using it in tests over mocking ModelManager or Repository classes. Only mock external services that cannot run in test environment.
 - Add or update tests for every meaningful behavior change.
@@ -140,6 +150,7 @@ Applies only when the project installs `laravel/pao`. The package detects an age
 - Fetch fresh models inside `handle()` through Repository / ModelManager boundaries as appropriate.
 - If dispatch-time state is required, serialize only the explicit fields needed by the job, never the whole model or loaded relationships.
 - Queue constructors must only accept lightweight scalar values, DTOs, enums, or value objects. Avoid hydrated models, collections, large arrays, files, and service instances.
+- **Native PHP enums are allowed in queued-job payloads.** Both pure enums (`UnitEnum`) and backed enums (`BackedEnum`) may be passed directly to the constructor and stored as job properties. PHP supports their native serialization ([PHP manual](https://www.php.net/manual/en/language.enumerations.serialization.php)). Their being objects is not a code-review finding; never require a conversion to `string` / `int` and reconstruction in `handle()` solely to make the payload scalar. A demonstrated incompatibility with the project's serializer or a removed / renamed case still falls under the persisted-data compatibility rule in `@rules/code-review/core-analysis.md`.
 - Use `Bus::bulk()` to dispatch many jobs onto the queue in a single call when you do **not** need batch tracking — bulk notifications, imports, email campaigns, and mass background tasks. It enqueues the jobs without the overhead of a tracked batch.
 - Reserve `Bus::batch()` for cases that genuinely need progress tracking, completion/failure callbacks, or cancellation. When none of those are required, prefer `Bus::bulk()` as the lighter option, and never loop over `dispatch()` per job when a single bulk call covers the same work.
 - **Every queue the code dispatches to has a consumer.** A new queue name — `onQueue()`, a job's `$queue`, a connection's default queue — ships together with its worker entry in the deploy configuration the project already uses: Horizon, supervisor, a Bref / serverless worker, or Vapor. A dispatch target with no consumer enqueues messages nobody processes. This rule never asks a project to adopt a worker technology it does not run; the consumer is added in the one it has. Severity in code review: **Critical**. When the deploy configuration lives outside this repository, record a verification gap instead of a finding.

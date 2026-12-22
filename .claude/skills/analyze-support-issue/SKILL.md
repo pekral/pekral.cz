@@ -54,7 +54,7 @@ Never accepted as evidence:
 
 ### 1. Load the issue
 1. Run `skills/code-review-jira/scripts/gather-issue-context.sh <KEY>` for the issue, every comment, and the linked issues. When it fails on a large issue, load it with `acli jira workitem view <KEY> --fields '*all' --json` into a file and read it in parts.
-2. Run `skills/code-review-jira/scripts/download-attachments.sh <KEY>` and read only the files the scan gate moved to `safe/`. When the download fails, list every attachment as unread in *Co zatím nevíme* and follow `@rules/jira/general.md` *Attachments*. Never describe a screenshot from the text around it.
+2. When the context shows an `[attachment: <filename>]` marker, or when `attachmentsFetch` is set or `descriptionMediaRefs` / `mediaRefs` is not empty, run `download-attachments.sh` and read only the `safe/` files that the manifest of that fetch lists (`@rules/jira/general.md` *Attachments*). When the download fails, list every attachment as unread in *Co zatím nevíme*. Never describe a screenshot from the text around it.
 
 ### 2. Decide whether to publish at all
 1. Resolve this account's ID: `source skills/code-review-jira/scripts/jira-actor.sh && jira_actor_account_id`.
@@ -73,7 +73,7 @@ Write in the language of the issue description and the human comments. When ther
 ### 4. Gather the evidence
 1. **Facts of the report.** Write down the account or customer, the feature area, the reported symptom in the reporter's words, the request type (a question, a fix, or a data operation), and what the reporter already tried.
 2. **Known issues and duplicates.** Read every linked issue. Search with `acli jira workitem search --jql 'text ~ "<term>" AND created >= -90d ORDER BY created DESC' --fields 'key,summary,status' --limit 20`, two or three terms from the feature area and the symptom. Read each candidate; it is a known issue only when it describes the same feature and the same symptom. Record its status.
-3. **Product documentation.** Take its URL from the manifest key `product-docs` (`skills/_shared/read-manifest.sh`) or from the project instructions. List its articles through the site's `sitemap.xml`, use the site's own search when it has one, download each relevant article with `curl`, and quote the sentence that describes the behaviour. Conclude that the documentation does not describe the behaviour only after both ways return nothing. When the project names no documentation, say so in *Co zatím nevíme*.
+3. **Product documentation.** Take its URL from the manifest key `product-docs` (`<commands>/_shared/read-manifest.sh`) or from the project instructions. List its articles through the site's `sitemap.xml`, use the site's own search when it has one, download each relevant article with `curl`, and quote the sentence that describes the behaviour. Conclude that the documentation does not describe the behaviour only after both ways return nothing. When the project names no documentation, say so in *Co zatím nevíme*.
 4. **Code and history.** Find the code path of the reported behaviour on the default branch and read the configuration values it uses. Read `git log` of those paths for the two months before the report. When the feature is not in this repository (`git grep -il <name> origin/<default>` finds nothing), another component owns it.
 5. **Local run.** Run code only when the checkout is the default branch's head and clean. Resolve the fully qualified default-branch ref with git only, as `skills/merge-github-pr/references/merge-exemptions.md` *The trusted classifier* item 3 directs, set `REF` to it in the same shell call, and require `git rev-parse HEAD` to equal `git rev-parse "${REF:?}"`, and `git status --porcelain` to print nothing. An empty `REF` runs nothing. Never switch the checkout. Otherwise run nothing and record the gap in *Co zatím nevíme*. When the checkout qualifies:
    - when the ticket names a value, run the code with that value and record the command and the output,
@@ -106,7 +106,7 @@ Fill in `templates/support-comment-jira.md` in the language from step 3. It owns
    A failed check sends you back to step 6. After the third failed check, end the run with a non-zero exit and the last violations, and publish nothing.
 2. Publish with `skills/code-review-jira/scripts/upsert-comment.sh <KEY> <source-file> support-analysis`. The helper updates this account's earlier analysis in place and never touches a comment of another namespace, such as a code-review comment.
 3. When the helper exits 2 or 3, use the fallback `@rules/jira/general.md` sanctions, with the `support-analysis` marker. When the session has no JIRA MCP tool, end the run with a non-zero exit and the helper's stderr, and publish nothing else.
-4. Read the comment back with `acli jira workitem view <KEY> --fields comment --json`. Its first top-level node must be the `heading` `TL;DR`, and the nodes must include a `bulletList` and a `blockquote`. A single `paragraph` node, or a text node carrying `h2.`, `{quote}`, or a leading `* `, means the conversion failed: end the run with a non-zero exit and the helper's error, and publish nothing else.
+4. Read the comment back with `acli jira workitem view <KEY> --fields comment --json`. Its first top-level node must be a `paragraph` starting with the strong verdict, and the nodes must include a `bulletList` and a `blockquote`. A single `paragraph` node, or a text node carrying `h2.`, `{quote}`, or a leading `* `, means the conversion failed: end the run with a non-zero exit and the helper's error, and publish nothing else.
 
 ---
 
@@ -118,7 +118,7 @@ One TL;DR JIRA comment on the issue, in the shape of `templates/support-comment-
 ## Done when
 - The comment carries a verdict for every problem the issue reports, and every statement in it has evidence from this run.
 - Every gap names the check that closes it and the role that runs it.
-- `check-comment.php` exited 0, the rest of step 7 passed, and the read-back shows the rendered `TL;DR` heading, list, and quote.
+- `check-comment.php` exited 0, the rest of step 7 passed, and the read-back shows the verdict paragraph, list, and quote.
 - Or step 2 found the earlier analysis still current, and the run published nothing.
 
 ## Output Humanization

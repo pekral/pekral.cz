@@ -118,7 +118,7 @@ methods. **If you can't establish the model is owned, the finding is Moderate an
 phrased as "verify", not asserted as a hole.**
 
 > **Tenancy comes from the project manifest.** Read `tenancy` through
-> `skills/_shared/read-manifest.sh` (`@rules/general/general.md` *Project manifest*).
+> `<commands>/_shared/read-manifest.sh` (`@rules/general/general.md` *Project manifest*).
 > When it is `database`, each tenant owns its own database, and the tenant connection is
 > the tenant boundary. A model on the tenant connection is scoped by that connection, so a
 > missing tenant `where` (`tenant_id`, `account_id`) on it is **not** IDOR — do not report it.
@@ -183,7 +183,7 @@ Produce the report using `templates/report.md` as the template:
 1. **Summary** — counts per severity + the 1–2 things to fix today.
 2. **Coverage map** — a table of **every in-scope route** → `auth ✓ · authz ✓ · scoped ✓ · policy ✓` (✓ / ✗ / n/a). Never silently omit a route you reviewed.
    > The `policy` column is **defense-in-depth**. When `authz` and `scoped` are satisfied *inline*, `policy ✗` is not an exposure, but it is still a **blocking Moderate** (extract a policy) — never Critical, and as a security-lens finding never deferred or excluded.
-3. **Findings by lane**, each row carrying its evidence chain (`route → Controller@method:line → missing layer` + snippet) and evidence class: **Critical** (verify & fix now) → **Moderate** (open point or hardening, with the open point under *Not verified*) → **Covered** (summarized from the map). The snippet never reaches a published review (`@rules/code-review/general.md` *A review carries no code*).
+3. **Findings by lane**, each row carrying its evidence chain (`route → Controller@method:line → missing layer` + snippet) and evidence class: **Critical** (verify & fix now) → **Moderate** (open point or hardening, with the open point under *Not verified*) → **Covered** (summarized from the map). The evidence snippet never reaches a published review; only the corrected code of a finding's lines does, as its suggested code (`@rules/code-review/general.md` *A review carries no code*).
 4. For each Critical / Moderate: a **fix sketch** in Laravel idiom (add `authorize()`, scope the query through the relationship, write the policy) — as *advice for the human to apply*, not an edit.
 
 List each route once, in its most-severe lane; the coverage map carries the rest.

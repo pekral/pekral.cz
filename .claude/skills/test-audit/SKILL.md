@@ -27,10 +27,11 @@ This skill runs in one of four modes, selected by the caller via `MODE` (default
 
 - **`authoring` (default) — the lightweight gate.** `@skills/create-test/SKILL.md`, `@skills/create-missing-tests-in-pr/SKILL.md`, `@skills/test-driven-development/SKILL.md`, and every agent that adds or changes a test run it before the test is written. Scope: the changed behaviour, the tests directly related to it, and its direct owner boundary. It never reads the whole suite. `@skills/rewrite-tests-pest/SKILL.md` applies only the *Junk patterns*: it rewrites a junk assertion into a falsifiable one and lists a test with no contract as an `audit` candidate — a rewrite never drops a test.
 - **`cr` (read-only lens — invoked by `@skills/code-review/SKILL.md`, `code-review-github`, `code-review-jira`, and `code-review-bugsnag` when the diff adds or modifies a test)** — **never modify code, never author a test, never stage / commit / push, never run fixers or checkers, and never chain a follow-up review.** Apply the *Authoring gate* and the *Junk patterns* to the tests the diff adds or modifies, and to the production lines those tests exist for. Return findings as markdown only, carrying the reproducer fields the CR folds into its standard Critical / Moderate buckets. Every instruction below that would touch a file is emitted as a written proposal.
-- **`diff` (automatic, over the current diff)** — the implementer (`donatello`) runs it once the implementation and its tests are in place, before the pull request. It audits the tests the current diff adds or modifies, deletes the ones that prove no logic from the assignment, and verifies 100% coverage of the changed lines. See *Diff mode*.
+- **`diff` (automatic, over the current diff)** — the input is the completed implementation diff and its tests, before the pull request. It audits the tests the current diff adds or modifies, deletes the ones that prove no logic from the assignment, and verifies 100% coverage of the changed lines. See *Diff mode*.
 - **`audit` (read-only discovery, explicit request only)** — runs only when the user asks for it (`audit tests`, `/test-audit <scope>`). It is never an automatic step of an issue, implementation, or review workflow. See *Audit mode*.
 
 > **What the `cr` lens owns in a CR:** whether each added or modified test earns its place — what it protects, the regression it catches, its owner boundary, its overlap with existing tests, the production seams it demands, and every junk pattern below. It **defers** a misplaced file or a description that does not match the assertions to `@rules/code-review/core-analysis.md` *Test organization*, a private member reached through reflection or a widened visibility to *Visibility widened for a test*, a job dispatch asserted with a payload closure to *Job-dispatch assertions carry no payload closure*, and real network or process access to `@rules/code-review/review-process.md` *Test isolation*. It never raises a finding one of those owners already raised on the same line.
+> A removed, weakened, or skipped test, and a loosened CI check, belong to `references/test-integrity.md`.
 
 ## Authoring gate
 
@@ -64,6 +65,7 @@ A bug regression test must, in this order:
 
 - **Observe RED before the fix** whenever the workflow may change production code (`@skills/test-driven-development/SKILL.md` *VERIFY RED*). RED is a state of the working tree, never a commit (`@rules/git/general.md`).
 - **Never add a regression test that passes before the fix.** It proves the mock, not the fix.
+- **Prove it with a record, never with a sentence.** A bug fix carries the regression proof of `references/test-integrity.md`, and the review verifies that record.
 - **One observable regression, one primary regression test at the owner boundary.** Do not replay the same scenario in a controller, Action, service, and repository test. A second test of the same bug is allowed only for a distinct failure mode.
 
 ## Coverage
@@ -110,7 +112,7 @@ The shared checklist for every mode: the authoring gate rejects a new test that 
    - A pre-existing test the diff **modifies** keeps the *Retention bar*. Delete it only with complete removal evidence (`references/audit-report.md` *Removal evidence*); otherwise report it as a candidate and keep it.
    - A test-only production seam goes together with its test.
 4. **Verify 100% coverage** of every changed production line with the project's coverage tooling, after the deletions. Resolve each uncovered line per *Coverage* above: a behavioural test, a removed line, or a reported conflict — never a coverage-only test.
-5. **Run the affected tests** through `skills/_shared/run-gate.sh --exclusive --command "<command>"` and confirm they pass.
+5. **Run the affected tests** through `<commands>/_shared/run-gate.sh --exclusive --command "<command>"` with `--resource test-services` and confirm they pass.
 6. **Record the result** in the implementer's handoff: each test kept (with the criterion it proves), each test deleted or merged (with the reason), and the coverage result.
 
 ## Audit mode
@@ -121,6 +123,18 @@ The shared checklist for every mode: the authoring gate rejects a new test that 
 2. **Read the history before you judge.** Use `git log --follow -- <test file>`, `git blame -L <range> <test file>`, and `git show <sha>` to learn why the test exists, whether a past incident created it, and which bug it guards that the current code no longer makes obvious. A historical regression test is never deleted because the code now looks simple.
 3. **Record the removal evidence** for every candidate you would change — every field in `references/audit-report.md` *Removal evidence*. When a critical field is missing, the recommendation is `KEEP` or `NEEDS INVESTIGATION`, never `DELETE`.
 4. **Report, then stop.** Render the report in `references/audit-report.md` *Report*. Edit only after the user approves the candidates, and then one coherent owner-boundary batch per change: delete a test-only seam together with its test, move a retained regression to its owner, consolidate duplicates, and run the focused validation command for each change.
+
+## Network proxy scan
+
+Run the optional proxy scan when a test suite needs independent evidence that its clients do not escape to an external host. It complements framework fakes. It does not replace them.
+
+Run `bash skills/test-audit/scripts/network-proxy-scan.sh --test <test-file> [--previous <test-file>] -- <test-command>` for a single controlled fixture command. The helper starts a rejecting listener on `127.0.0.1`, exports `HTTP_PROXY`, `HTTPS_PROXY`, their lowercase forms and `NO_PROXY` for loopback, then runs the command. It records only the destination host, the supplied test-file label and the preceding label. It never forwards a request or records request bodies, headers or credentials.
+
+For a normal PHPUnit or Pest suite, run it once and serially through `<commands>/_shared/run-gate.sh --exclusive --resource test-services --command "php skills/test-audit/scripts/network-proxy-suite-scan.php -- vendor/bin/pest <selected tests> --no-coverage"`. The suite scanner injects a PHPUnit lifecycle tracer before the runner starts. It records the actual `PreparationStarted` and `Finished` test file events, so a live proxy connection carries the active test file and the preceding one.
+
+Traffic before a test starts, after the last test finishes, or from a connection that closed before the observer could prove its sender is reported as `test=unattributed` with its preceding test file; do not hand-label it. Do not use parallel mode: one process and one ordered lifecycle are the evidence for a state leak or shutdown flush.
+
+Exit `0` means the command passed and the proxy saw no external request. Exit `4` means the command passed but the proxy recorded a request. The report line names the test file, destination host and preceding test. A nonzero runner result stays the runner result. The scanner covers clients that honor proxy variables. Direct sockets and clients that ignore proxy variables remain subject to the existing HTTP, DNS and socket rules.
 
 ## Safety rules
 

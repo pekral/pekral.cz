@@ -18,7 +18,7 @@ metadata:
 - Apply @rules/reports/general.md. When the audit findings are folded into the **GitHub PR comment** by a CR wrapper, they stay in canonical English per the rule's *Exception — technical CR findings on the GitHub PR* — or in the language the project manifest sets in `language.github` (*Project override — `language.github` in the manifest*). When a non-technical summary is published on a linked issue / JIRA ticket via `@skills/pr-summary/SKILL.md`, it follows the language of the source assignment. CVE / CWE / OWASP identifiers and code identifiers stay verbatim regardless of the surrounding prose language.
 - Focus on realistic, exploitable issues
 - Never reveal secrets
-- **Read-only skill** — never modify code, never stage / commit / push changes, and never run any git write operation (`git add`, `git commit`, `git push`, `git reset`, `git checkout -- …`, etc.). Switching to the relevant branch and `git pull` to read the latest diff are allowed; mutating the working tree or pushing to the remote is not. Output is the audit report only.
+- **Read-only skill** — never modify code, never stage / commit / push changes, and never run any git write operation (`git add`, `git commit`, `git push`, `git reset`, `git checkout -- …`, etc.). Read the branch only in the detached worktree that `@skills/code-review/references/branch-checkout-gate.md` opens; never switch or pull the main tree. Mutating a working tree or pushing to the remote is not allowed. Output is the audit report only.
 
 ## Scope
 Perform a focused security review with emphasis on:
@@ -45,6 +45,16 @@ A changed line is **off** it when it cannot be reached or influenced by an attac
 - missing authorization (IDOR / BOLA)
 - privilege escalation
 - broken access control
+
+### State Change on a Plain Page Load (issue #681)
+This step runs in **every review round**, on the diff of that round, whatever the earlier rounds reported. `@rules/security/backend.md` *State Change on a Plain Page Load (issue #681)* owns the rule: what is a finding, the safe shape, the exceptions, the scope, and the severity. This step applies it and restates none of it.
+
+1. **Select the pages.** Take each page that a browser opens with a plain page load and that the diff adds, each such page whose route definition or handler the diff changes, and each such page whose handler reaches a line the diff changes through an action, a service, a model event, a listener, or a synchronously dispatched job. Find the last group with the caller walk of `@rules/code-review/core-analysis.md` *Behaviour changed outside the diff*. A route that accepts `GET` counts, whether it is declared with `Route::get`, with `Route::any`, or with `Route::match` that lists `GET`. A diff that changes no such page answers `Plain page load: not applicable — the diff changes no page that a plain page load opens`.
+2. **Read what the handler changes.** Follow the handler and the code it calls, statically and without running code of the head. Note each write to stored data, each call that connects or disconnects an external account or service, and each change of a setting.
+3. **Decide each page.** A page that changes data or connects an external account or service is a finding at the severity the rule states: Critical, which is Critical on the scale of this skill, for a page that is a `GET` that mutates state under `@rules/api/general.md` *CR Severity Rules*, and Moderate, which is Medium on the scale of this skill, for any other page. A page that only records a visit or a statistic, and a return from an external flow whose one-time value is bound to the user and checked before the change, are named with their `file:line` evidence and raise no finding. A page that the code does not settle goes under *Not verified* with the step that settles it.
+4. **One finding per page.** A page that is already reported under the anti-CSRF check is not reported again. A page that the API rule also marks Critical gets one finding at the Critical severity, never a second finding at the Moderate severity.
+
+The per-page statements go into the report under `### Plain Page Load` of `templates/audit-report.md`.
 
 ### Route Access of Changed Routes (issue #586)
 This step runs in **every review round**, on the diff of that round, whatever the earlier rounds reported. `@rules/security/backend.md` *Route Access (issue #586)* owns the rule: what an internal route is, its severity, the public-by-design exception, and the *Not verified* case. This step applies it and restates none of it.
@@ -197,7 +207,7 @@ Apply the contract in `@rules/code-review/general.md` *Real-Code Grounding for E
 
 - The surrounding context to re-read is whatever the **exploit scenario** depends on — every reachable path from the entry point to the sink, plus any helper, Service, Repository, or config file the scenario or Suggested Fix relies on. Claiming the surrounding code mitigates the flaw requires citing the mitigating `file:line` for **every** reachable path, not just the one in the diff.
 - An inconclusive re-read keeps the finding and lowers its severity per the **risk-based severity** rule above — never drops it.
-- The requirement holds identically in `leonardo`'s independent security-CR mode (`SECURITY_OWNER=leonardo` skips `code-review`'s own inline security pass), so a standalone run never skips grounding.
+- The requirement holds identically in the separate security-assessment mode, so a standalone run never skips grounding.
 - The contract's "the reviewer's own re-read is the only ground" clause is what the issue #17 carve-out below rests on: a test-only declaration never removes a finding here.
 
 ### Assignment-declared "test-only" carve-out (issue #17)
@@ -220,6 +230,8 @@ When the findings fold into a code review, the CR severity scale has only Critic
 - recommended fix
 
 ### Reproducer fields (mandatory for every finding)
+Apply `@rules/code-review/general.md` *Executed reproducer for a behavioural defect* to claims about observable security behaviour. Run a safe defensive assertion on the reviewed revision when permitted. Preserve S1–S3 and disclosure restrictions when reporting the verified control condition or the still-unverified behavioural effect.
+
 - **Faulty Example** — one sentence that describes the input, the request, or the state that reproduces the vulnerability, with no code and no runnable attacker payload (redact secrets, tokens, and PII)
 - **Expected Behavior** — single assertable security guarantee (rejection, authorization denial, escaped output, no side effect)
 - **Test Hint** — one sentence pointing at the test layer (unit, feature, HTTP) and entry point

@@ -1,5 +1,7 @@
 ---
 description: Compound engineering — every change must make future work easier; the code-review memory is read only when a Critical finding is open.
+paths:
+  - ".claude/rules/compound-engineering/general.md"
 ---
 
 ## Compound Engineering
@@ -12,13 +14,13 @@ Compound engineering is **not** "let the AI write the code". It is a system wher
 
 ## Compound Memory — the companion file
 
-Durable solutions of resolved Critical code-review findings live in a per-user, git-ignored SQLite database, `.claude/run/code-review-memory.sqlite` (`.codex/run/` under Codex). The sections that govern it live in `@rules/compound-engineering/memory.md`, not in this file: *Compound Memory (per project)*, with *Where to store it*, *Entry fields*, *Read protocol* (with *Per-dispatch memory slice*), *Write protocol*, and the one-time migration of the legacy `docs/memory/PROJECT_MEMORY.md`. That file loads on demand, so this file stays inside the total instruction budget Claude Code enforces across every always-on file.
+Durable solutions of resolved Critical code-review findings live in a per-user, git-ignored SQLite database, `.claude/run/code-review-memory.sqlite` (`.codex/run/` under Codex). The sections that govern it live in `@rules/compound-engineering/memory.md`, not in this file: *Compound Memory (per project)*, with *Where to store it*, *Entry fields*, *Read protocol* (with *Per-dispatch memory slice*), *Write protocol*, and the one-time migration of the legacy `docs/memory/PROJECT_MEMORY.md`.
 
 - **A run that reads, slices, or writes the code-review memory reads and applies `@rules/compound-engineering/memory.md` first.** Reading the memory file itself attaches the rule. Every skill and agent that reads or writes the memory names the file.
 
 ## Tracker workflow — the companion file
 
-The sections that govern a run taking its assignment from a tracker item live in `@rules/compound-engineering/tracker.md`, not in this file: *Analyze every comment before you act on a tracker assignment*, *Fix the cause first, then repair the data it already wrote*, *Claim a tracker issue before working on it*, *Tracker status tracks the phase of work*, *Every pull request links back to its tracker issue*, *File deferred points as follow-up tracker issues*, *Label tracker issues, and keep the labels true*, and *Triage every GitHub issue an agent creates, right after it is created*. That file loads on demand, so this file stays inside the total instruction budget Claude Code enforces across every always-on file.
+The sections that govern a run taking its assignment from a tracker item live in `@rules/compound-engineering/tracker.md`, not in this file: *Analyze every comment before you act on a tracker assignment*, *Fix the cause first, then repair the data it already wrote*, *Claim a tracker issue before working on it*, *Tracker status tracks the phase of work*, *Ready to deploy on the operator's word*, *Every pull request links back to its tracker issue*, *File deferred points as follow-up tracker issues*, *Label tracker issues, and keep the labels true*, and *Triage every GitHub issue an agent creates, right after it is created*.
 
 - **A run that reads, claims, updates, links, labels, or files a tracker item reads and applies `@rules/compound-engineering/tracker.md` first.** Every skill and agent that performs one of those steps names the file.
 
@@ -32,11 +34,12 @@ The shape of every task an agent writes in a tracker lives in `@rules/compound-e
 
 The goal of every assignment is that every acceptance criterion is met. This section is the one owner of that goal and of its boundary. Other files reference it and never restate it.
 
+- Before implementing, read `@rules/compound-engineering/tracker.md`.
 - **Verify each criterion before you report the work done.** Check every acceptance criterion against the result, with a test or an observation. A criterion with no check is not met. The report names each criterion as met or unmet, and an unmet criterion is never reported as done.
 - **Change nothing outside the assignment.** A change is inside the assignment only when one of these requires it:
   1. an acceptance criterion;
   2. a line the change itself writes, including its comments, which `@rules/php/core-standards.md` governs;
-  3. a Critical finding, a Moderate finding, or an unfulfilled reviewer instruction on the diff (the convergence gate in `@skills/process-code-review/SKILL.md` *Review loop* step 4);
+  3. a Critical finding, a Moderate finding, or an unfulfilled reviewer instruction on the diff (the convergence gate in `commands/_shared/orchestration/process-code-review.inc` *Review loop* step 4);
   4. the exact-head quality gate, required CI, or a merge conflict.
 - **The one exception is security.** An agent that changes files and finds a security vulnerability along the way fixes it, in its own `pre-existing — ` commit with a regression test (`@skills/resolve-issue/references/pre-existing-issue-handling.md`). A security vulnerability is a defect that a rule in `@rules/security/**` names and that has an exploit path. A defect that only sits on a security surface is not one. The fix is the smallest change that closes the vulnerability, in a file the change had to read. Anything more is outside the assignment. `@skills/security-audit/SKILL.md` covers its whole requested scope by design. A refactoring-only change files the vulnerability instead (`@rules/refactoring/general.md` *Behaviour stays identical — bugs included*).
 - **Record everything else; implement none of it.** This covers a pre-existing bug, a project-rule violation, a comment outside the lines the change writes, a refactoring, an optimization, and a nice-to-have point. The existing filing path decides what happens to it: `@rules/compound-engineering/tracker.md` *File deferred points as follow-up tracker issues*, and in merge preparation an open decision (`@skills/verify-merge-readiness/SKILL.md` *Scope — the assignment only*). A point that clears no bar is dropped, not carried forward.
@@ -71,6 +74,8 @@ An agent never generates documentation into `docs/` — no new file and no new s
 
 When an orchestrator delegates a step (analysis, implementation, review) and the delegate returns a blocker it cannot resolve — most commonly a write-capable implementer (e.g. `donatello`) whose `Write` / `Edit` is refused by the harness sandbox / permission layer even though the agent declares those tools, but equally an unresolvable merge conflict or a non-converging review loop — the run **stops and reports the blocker with its remediation**, never a silent bypass. Do **not** silently complete the blocked agent's work in the main thread (or in another agent's context): that bypasses the delegated, reviewed pipeline (no implementer→reviewer loop, no quality gates), hides the failure from the human, and breaks the compounding loop.
 Surface *what was blocked*, *why* (the denied capability), and *how to unblock it* (the environment change the human must make), then halt.
+
+- **Helper agents forbidden is not a fallback.** While helper agents are allowed, every failed, denied, or unregistered dispatch stays this stop. The session runs a stage itself only when the project forbids helper agents (`commands/_shared/orchestration/helper-agents.inc`).
 
 ## Code Review Application
 

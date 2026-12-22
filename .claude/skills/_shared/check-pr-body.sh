@@ -19,8 +19,9 @@
 #   grade and its two lines.
 #
 # Usage
-#   check-pr-body.sh --file <body-file|-> [--template resolve-issue|composer-update]
-#   check-pr-body.sh --refold <body-file> [--template resolve-issue|composer-update]
+#   check-pr-body.sh --file <body-file|-> [--template resolve-issue|composer-update|bug-preparation]
+#   check-pr-body.sh --pull-request <loader-json>
+#   check-pr-body.sh --refold <body-file> [--template resolve-issue|composer-update|bug-preparation]
 #   check-pr-body.sh --self-test
 #
 #   --refold    print the body with each section in the form the fold rule asks: an open section over the
@@ -32,6 +33,9 @@
 #               cannot unfold, or a result over the length limit.
 #   --file      the rendered body (Markdown), or `-` to read it from standard input.
 #   --template  which template the body renders. `resolve-issue` is the default.
+#   --pull-request  check a GitHub loader snapshot for merge readiness. Use the Composer
+#                   update branch prefix or the opening section of the bug template to select
+#                   those templates. Check other descriptions as resolve-issue.
 #
 # What is checked
 #   Length       at most 6,500 code points, independent of the host locale
@@ -133,8 +137,9 @@ source "$HERE/cr-header.sh"
 
 usage() {
   cat >&2 <<'EOF'
-Usage: check-pr-body.sh --file <body-file|-> [--template resolve-issue|composer-update]
-       check-pr-body.sh --refold <body-file> [--template resolve-issue|composer-update]
+Usage: check-pr-body.sh --file <body-file|-> [--template resolve-issue|composer-update|bug-preparation]
+       check-pr-body.sh --pull-request <loader-json>
+       check-pr-body.sh --refold <body-file> [--template resolve-issue|composer-update|bug-preparation]
        check-pr-body.sh --self-test
 
 --refold prints the body with every section in the form the fold rule asks, and exits 3 with nothing
@@ -202,7 +207,6 @@ always|✅ Testing
 optional|Security acceptance checklist
 optional|Safeguard
 optional|TODO
-always|Audit
 EOF
     ;;
   composer-update)
@@ -215,8 +219,11 @@ always|Other updates
 always|Manifest changes
 optional|Other changed files
 always|✅ Testing
-always|Audit
 EOF
+    ;;
+  bug-preparation)
+    sed -n 's|^<summary><strong>\([^<]*\)</strong></summary>$|always\|\1|p' \
+      "$(dirname "${BASH_SOURCE[0]}")/../verify-merge-readiness/templates/bug-pull-request-body.md"
     ;;
   *)
     return 1
@@ -1088,7 +1095,15 @@ check_folding() {
       done
     fi
 
-    if [[ "$form" == heading && "$len" -gt "$FOLD_LIMIT" ]]; then
+    if [[ "$template" == bug-preparation ]]; then
+      if [[ "$form" != details || "$closer" -ne 1 || "$want" -ne 1 || "$start" -lt 2 ]] \
+        || [[ $((end - start)) -lt 8 || "${text[$((start - 1))]}" != '<details>' \
+          || "${text[$((start + 1))]}" != '<dl>' || "${text[$((start + 2))]}" != '<dd>' \
+          || "${text[$((start + 3))]}" != '<br>' || "${text[$((end - 2))]}" != '</dd>' \
+          || "${text[$((end - 1))]}" != '</dl>' || "${text[$end]}" != '</details>' ]]; then
+        printf 'Sections: "%s" must use the bug template details markup\n' "$name"
+      fi
+    elif [[ "$form" == heading && "$len" -gt "$FOLD_LIMIT" ]]; then
       printf 'Folding: the open section "%s" has %s characters, over the limit of %s; fold it in a <details> block\n' "$name" "$len" "$FOLD_LIMIT"
       plan_record "fold|$start|$last|$name"
     elif [[ "$form" == details && "$len" -le "$FOLD_LIMIT" ]]; then
@@ -1184,11 +1199,11 @@ check_line_endings() {
   done
 }
 
-# judge_body <template> — read the body on standard input and print one problem per line.
+# judge_body <template> [detect-bug-template] — print one problem per line for the body on stdin.
 # It is a function of its own, never an inline block inside a command substitution: bash 3.2
 # counts the `)` of a `case` pattern inside `$( )` and mis-parses the rest of the block.
 judge_body() {
-  local template="$1"
+  local template="$1" detect_bug_template="${2:-0}"
   local -a observed=()
   local scanned record kind value heading="" doors=0 blasts=0 body_text
 
@@ -1212,6 +1227,11 @@ judge_body() {
       ;;
     esac
   done <<<"$scanned"
+
+  if [[ "$detect_bug_template" == 1 && "${observed[0]:-}" == *'|details:Before the fix' ]]; then
+    template=bug-preparation
+    template_sections "$template" >/dev/null
+  fi
 
   check_sections "$template" ${observed[@]+"${observed[@]}"}
   check_folding "$template" "$scanned" <<<"$body_text"
@@ -1246,7 +1266,7 @@ judge_body() {
 }
 
 check() {
-  local file_arg="" template="resolve-issue"
+  local file_arg="" snapshot_file="" template="resolve-issue" explicit_template=0 detect_bug_template=0
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -1255,9 +1275,15 @@ check() {
       file_arg="$2"
       shift 2
       ;;
+    --pull-request)
+      [[ $# -ge 2 ]] || { usage; return 1; }
+      snapshot_file="$2"
+      shift 2
+      ;;
     --template)
       [[ $# -ge 2 ]] || { usage; return 1; }
       template="$2"
+      explicit_template=1
       shift 2
       ;;
     *)
@@ -1268,19 +1294,33 @@ check() {
     esac
   done
 
-  [[ -n "$file_arg" ]] || { usage; return 1; }
-  if ! template_sections "$template" >/dev/null; then
-    echo "$PROG: unknown template" >&2
-    return 1
-  fi
-
-  local body
-  if [[ "$file_arg" == "-" ]]; then
+  local body snapshot head_branch
+  if [[ -n "$snapshot_file" ]]; then
+    [[ -z "$file_arg" && "$explicit_template" == 0 ]] || { usage; return 1; }
+    if ! snapshot="$(jq -ces '
+      select(length == 1) | .[0] | select(type == "object" and .kind == "pr"
+        and (.body | type == "string") and (.headRefName | type == "string" and length > 0))
+    ' <"$snapshot_file")"; then
+      echo "$PROG: cannot read a pull-request snapshot" >&2
+      return 1
+    fi
+    body="$(jq -j .body <<<"$snapshot")"
+    head_branch="$(jq -r .headRefName <<<"$snapshot")"
+    case "$head_branch" in
+      chore/composer-update-*) template=composer-update ;;
+      *) detect_bug_template=1 ;;
+    esac
+  elif [[ "$file_arg" == "-" ]]; then
     body="$(cat)"
-  elif [[ -r "$file_arg" ]]; then
+  elif [[ -n "$file_arg" && -r "$file_arg" ]]; then
     body="$(cat -- "$file_arg")"
   else
     echo "$PROG: cannot read the pull-request body" >&2
+    return 1
+  fi
+
+  if ! template_sections "$template" >/dev/null; then
+    echo "$PROG: unknown template" >&2
     return 1
   fi
 
@@ -1312,7 +1352,7 @@ check() {
   # dies before its end is a refusal, never an empty list of problems that would read as a
   # valid body.
   set +e
-  found="$(set -e; printf '%s\n' "$body" | judge_body "$template")"
+  found="$(set -e; printf '%s\n' "$body" | judge_body "$template" "$detect_bug_template")"
   status=$?
   set -e
   if [[ "$status" -ne 0 ]]; then
@@ -1449,7 +1489,7 @@ self_test() {
   }
 
   # Render a body of the resolve-issue template. $1 replaces the Merge risk block, $2 is
-  # appended before the Audit section, and a non-empty $3 leaves the Summary section out. The
+  # appended after Testing, and a non-empty $3 leaves the Summary section out. The
   # environment variables SUMMARY and WALKTHROUGH replace those two sections as a whole.
   render() {
     printf 'Closes #42\n\n%s\n\n' "${1:-$risk_ok}"
@@ -1465,7 +1505,6 @@ self_test() {
     fi
     printf '## ✅ Testing\n\nPost an empty payload.\nEvidence: ImportTest, vendor/bin/pest\n\n'
     [[ -z "${2:-}" ]] || printf '%s\n\n' "$2"
-    printf '## Audit\n\nNo ledger was produced.\n'
   }
 
   # Render a body of the composer-update template. $1 non-empty leaves the Other updates section
@@ -1481,16 +1520,23 @@ self_test() {
     fi
     printf '## Manifest changes\n\nnone\n\n'
     printf '## ✅ Testing\n\nThe CI result of the pull request.\n\n'
-    printf '## Audit\n\nNo ledger was produced.\n'
   }
 
   # Run the script on a body and compare the exit code; a non-empty $4 must also appear in
-  # the output. $5 selects the template.
+  # the output. $5 selects the template. $6 selects a PR snapshot with that head branch.
   scenario() {
     local label="$1" expected="$2" body="$3" needle="${4:-}" template="${5:-resolve-issue}" actual output
+    local -a args
     printf '%s\n' "$body" >"$tmp/body.md"
+    if [[ -n "${6:-}" ]]; then
+      jq -n --arg branch "$6" --rawfile body "$tmp/body.md" \
+        '{kind:"pr", headRefName:$branch, body:$body}' >"$tmp/pr.json"
+      args=(--pull-request "$tmp/pr.json")
+    else
+      args=(--file "$tmp/body.md" --template "$template")
+    fi
     set +e
-    output="$("$script" --file "$tmp/body.md" --template "$template" 2>/dev/null)"
+    output="$("$script" "${args[@]}" 2>/dev/null)"
     actual=$?
     set -e
     if [[ "$actual" -eq "$expected" ]] && { [[ -z "$needle" ]] || grep -qF -- "$needle" <<<"$output"; }; then
@@ -1517,7 +1563,7 @@ self_test() {
   scenario 'a body that misses an always-present section is refused' 3 "$(render '' '' skip-summary)" \
     'always-present section \"Summary\" is missing'
   scenario 'sections out of the template order are refused' 3 \
-    "$(printf 'Closes #42\n\n## Summary\n\n* a\n\n%s\n\n## Walkthrough\n\nrow\n\n## ✅ Testing\n\nhow\n\n## Audit\n\nnone\n' "$risk_ok")" \
+    "$(printf 'Closes #42\n\n## Summary\n\n* a\n\n%s\n\n## Walkthrough\n\nrow\n\n## ✅ Testing\n\nhow\n' "$risk_ok")" \
     'comes after a section the template places later'
   scenario 'a Merge risk heading without its grade is refused' 3 \
     "$(render '## Merge risk
@@ -1576,7 +1622,7 @@ self_test() {
   scenario 'a folded section just under 600 characters is refused' 3 \
     "$(WALKTHROUGH="$(section Walkthrough folded "$f599")" render)" 'has 599 characters, at most 600'
   scenario 'a long Testing section folds under its emoji summary' 0 \
-    "$(printf 'Closes #42\n\n%s\n\n## Summary\n\n* a\n\n## Walkthrough\n\nrow\n\n%s\n\n## Audit\n\nnone\n' "$risk_ok" "$(section '✅ Testing' folded "$f601")")" '"valid": true'
+    "$(printf 'Closes #42\n\n%s\n\n## Summary\n\n* a\n\n## Walkthrough\n\nrow\n\n%s\n' "$risk_ok" "$(section '✅ Testing' folded "$f601")")" '"valid": true'
   scenario 'a long Merge risk section stays open and is valid' 0 \
     "$(render "$(printf '## Merge risk 🟡 medium\n\n**Door:** one-way %s\n**Blast radius:** STANDARD (production-code-changed)' "$f601")")" \
     '"valid": true'
@@ -1611,7 +1657,7 @@ $(filler 300)")" render)" 'has 601 characters'
 
 $f601" render)" 'Folding: line 20 holds text outside every section'
   scenario 'text after the last </details> of the body is refused' 3 \
-    "$(printf 'Closes #42\n\n%s\n\n## Summary\n\n* a\n\n## Walkthrough\n\nrow\n\n## ✅ Testing\n\nok\n\n%s\n\ntrailing text\n' "$risk_ok" "$(section Audit folded "$f601")")" 'Folding: line 27 holds text outside every section'
+    "$(printf 'Closes #42\n\n%s\n\n## Summary\n\n* a\n\n## Walkthrough\n\nrow\n\n## ✅ Testing\n\nok\n\n%s\n\ntrailing text\n' "$risk_ok" "$(section '✅ Testing' folded "$f601")")" 'Folding: line 27 holds text outside every section'
   scenario 'a blank line and the next opener after a </details> are no text' 0 \
     "$(WALKTHROUGH="$(section Walkthrough folded "$f601")" SUMMARY="$(section Summary folded "$f601")" render)" '"valid": true'
 
@@ -1662,8 +1708,8 @@ $f601" render)" 'Folding: line 20 holds text outside every section'
     fi
   }
   refold_scenario 'the refold folds a long open section and opens a short folded one' 0 \
-    "$(printf 'Closes #42\n\n%s\n\n%s\n\n## Walkthrough\n\nrow\n\n%s\n\n## Audit\n\nnone\n' "$risk_ok" "$(section Summary open "$f601")" "$(section '✅ Testing' folded ok)")" \
-    "$(printf 'Closes #42\n\n%s\n\n%s\n\n## Walkthrough\n\nrow\n\n%s\n\n## Audit\n\nnone\n' "$risk_ok" "$(section Summary folded "$f601")" "$(section '✅ Testing' open ok)")"
+    "$(printf 'Closes #42\n\n%s\n\n%s\n\n## Walkthrough\n\nrow\n\n%s\n' "$risk_ok" "$(section Summary open "$f601")" "$(section '✅ Testing' folded ok)")" \
+    "$(printf 'Closes #42\n\n%s\n\n%s\n\n## Walkthrough\n\nrow\n\n%s\n' "$risk_ok" "$(section Summary folded "$f601")" "$(section '✅ Testing' open ok)")"
   refold_scenario 'the refold folds a long open section and keeps every other line' 0 \
     "$(SUMMARY="$(section Summary open "$f601")" render)" "$(SUMMARY="$(section Summary folded "$f601")" render)"
   refold_scenario 'the refold opens a short folded section and keeps every other line' 0 \
@@ -1712,7 +1758,10 @@ x')"
   # A <details> block above the Merge risk heading is hand-written HTML the check cannot verify: it is refused
   # even when the block is closed, because no part of the HTML handling of GitHub is modelled for that region.
   scenario 'a closed <details> above the Merge risk heading is refused as unverifiable' 3 \
-    "$(printf 'Closes #42\n\n<details>\n<summary>Intro</summary>\n\nx\n\n</details>\n\n%s\n\n## Summary\n\n* a\n\n## Walkthrough\n\nrow\n\n## ✅ Testing\n\nok\n\n## Audit\n\nnone\n' "$risk_ok")" 'cannot be verified; remove it'
+    "$(printf 'Closes #42\n\n<details>\n<summary>Intro</summary>\n\nx\n\n</details>\n\n%s\n\n## Summary\n\n* a\n\n## Walkthrough\n\nrow\n\n## ✅ Testing\n\nok\n' "$risk_ok")" 'cannot be verified; remove it'
+
+  scenario 'an Audit section is not a section of the template' 3 \
+    "$(render '' $'## Audit\n\nprivate ledger')" 'is not a section of the template'
 
   # Only a tag that renders opens a block: the text of a list item that names `<details>` and an inline code span do not.
   # shellcheck disable=SC2016
@@ -1849,6 +1898,21 @@ Fold a section into a `<details>` block when it is long. <!-- note -->' render)"
     "$(printf '%s\nCloses #42\n\n## What and why\n\n## How it was tested\n' "$OUTLINE_MARKER")" '"valid": true'
   scenario 'the outline is still held to the length limit' 3 \
     "$(printf '%s\nCloses #42\n%s\n' "$OUTLINE_MARKER" "$(filler 6600)")" 'over the limit of 6500'
+
+  scenario 'merge readiness refuses a manual PR without template sections' 3 \
+    'Manual description.' 'the always-present section \"Merge risk\" is missing' '' fix/manual
+  scenario 'merge readiness accepts the standard template' 0 \
+    "$(render)" '"valid": true' '' fix/manual
+  scenario 'merge readiness accepts the composer-update template' 0 \
+    "$(render_update)" '"valid": true' '' chore/composer-update-20261211
+  scenario 'an invalid composer-update PR cannot fall back to the standard template' 3 \
+    "$(render)" 'the always-present section \"TL;DR\" is missing' '' chore/composer-update-20261211
+  scenario 'merge readiness accepts the bug-preparation template' 0 \
+    "$(for name in 'Before the fix' 'After the fix' 'Where to test' 'What I tested'; do
+      printf '<details>\n<summary><strong>%s</strong></summary>\n<dl>\n<dd>\n<br>\n\nVerified result.\n\n</dd>\n</dl>\n</details>\n\n' "$name"
+    done)" '"valid": true' '' fix/bug
+  scenario 'merge readiness preserves the contribution-policy outline' 0 \
+    "$OUTLINE_MARKER" '"valid": true' '' fix/contribution
 
   # An over-limit body is refused on the length alone: a foreign heading in it adds no problem, as
   # the section scan never runs on it.

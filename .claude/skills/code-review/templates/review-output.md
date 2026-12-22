@@ -1,6 +1,6 @@
 # Code Review
 
-> **One comment, and on a converged run a TL;DR rather than a systematic report.** A review run publishes exactly one comment per destination, in the `cr-comment` namespace. When the run converged, its body is the header block, `## Changed areas`, `## TL;DR`, `## Functional Review`, and the conditional `## Affected behaviour outside the diff` / `## Deferred to sub-issues` / `## Pre-existing fixes` / `## Answers to reviewer questions` sections, plus the evidence sections `## Input consistency` and `## Reuse (DRY)` whenever their check applies — nothing else: no `## Technical Review` heading over an empty body, no per-walk confirmation, no restatement of a finding the loop already fixed.
+> **One comment, and on a converged run a TL;DR rather than a systematic report.** A review run publishes exactly one comment per destination, in the `cr-comment` namespace. When the run converged, its body is the header block, `## Changed areas`, `## TL;DR`, `## Functional Review`, and the conditional `## Affected behaviour outside the diff` / `## Deferred to sub-issues` / `## Discussed after the previous report` / `## Known points` / `## Tracked security gaps` / `## Pre-existing fixes` / `## Answers to reviewer questions` sections, plus the evidence sections `## Input consistency` and `## Reuse (DRY)` whenever their check applies — nothing else: no `## Technical Review` heading over an empty body, no per-walk confirmation, no restatement of a finding the loop already fixed.
 > The sections below describe the other shape — a run that still carries an outstanding finding, which is a standalone review a person invoked directly. Canonical contract: `@rules/code-review/general.md` *One published comment per review run — a TL;DR, not a systematic report*.
 >
 > **Subject — the four areas, nothing else.** The report covers functionality against the assignment, security, database optimisation, and code rules on the changed lines, and carries no out-of-scope observation and no follow-up proposal (`@rules/code-review/general.md` *What a code review checks, and nothing else*).
@@ -16,27 +16,29 @@
 > **Minor findings are not detected.** The review raises Critical and Moderate findings only (`@rules/code-review/general.md` *Minor findings are not detected*). There is no exception: a security lens publishes its `Critical` as Critical and its `High` / `Medium` / `Low` as Moderate, and does not publish `Info`. No severity sub-heading and no `Counts:` or `Summary:` slot exists for any other tier.
 
 **Overview:** {one or two sentences on what the change does, in plain language, derived from the assignment and the diff}  *(always rendered, as the first line of the header block — `@rules/code-review/general.md` *Quick overview*. It stays on one line: the header block takes no table and no list.)*
-**Status:** clean / needs-fix  *(`clean` when the run converged — no Critical, no unfulfilled reviewer comment, and every remaining Moderate carrying a `Deferred:` field. A Moderate without that field is outstanding, so the status is `needs-fix`.)*
+**Status:** clean / needs-fix  *(`clean` when the run converged with no Critical or unfulfilled reviewer comment and every remaining Moderate carrying a verified disposition. For an ordinary deferral, the `Deferred:` field gives a sub-issue URL or an outside-assignment decision with its reason. A Moderate from an inline or independent security lens requires three evidenced S1/S2/S3 `not-met` results and a verified follow-up for this finding ID and revision. A Moderate without the required disposition is outstanding, so the status is `needs-fix`.)*
 **Counts:** Critical {n} · Moderate {n}  *(always the real detected counts)*
 **Merge verdict:** {yes | no} — assignment met: {yes | no | no linked issue} · open Critical: {n} · {when no: every blocker in one short clause each — the open Critical findings, the unmet criteria, an unfulfilled reviewer comment, an undeferred Moderate, or a missing green quality gate}  *(always rendered — the one-line answer to "can we merge, and is the assignment met with no Critical finding?". `yes` only when all of `@rules/code-review/general.md` *Merge verdict* holds. It never replaces the merge gate.)*
 **Input consistency:** {yes | no | not applicable — the diff writes no persisted data} — {when no: every entry point that bypasses the change, with its `file:line`}  *(always rendered — answers "is the data stored consistently whatever input in the application writes it?" per `@rules/code-review/general.md` *Input consistency and reuse*)*
 **Reuse (DRY):** {no duplication found — only with the `## Reuse (DRY)` evidence | not verified — no DRY evidence | every existing implementation the diff should reuse, with its `file:line`}  *(always rendered — answers "can existing code in the codebase be used instead of repeating it?" per `@rules/code-review/general.md` *Input consistency and reuse*)*
 **Security assessment:** untrusted data: {none | each new path, unsafe deserialization, or vulnerable dependency, with its `file:line`} · public exposure: {none | each new service or port and the address it is reachable from} · regression test: {not required | present — the test that pins it | required — each unpinned guarantee} · automatic rule: {not applicable | none practical | the strongest practical mechanism and its level}  *(always rendered — `not applicable — the diff changes no code` when the diff changes no application, configuration, or deployment code; per `@rules/code-review/general.md` *Security assessment*)*
-**Merge risk:** {low | medium | high} — {one plain-language sentence on why, derived from the script output and the diff} · impact: {tier} ({each `signal=` name}) · verification: {ok | poor} ({each `verification-signal=`}) · rollback: {cheap | costly} ({each `rollback-signal=` with its file}) · error detection: {ok | poor — each blanket or empty catch with its `file:line` | not checked — <reason>} · up to {short SHA}  *(always rendered — the triage grade per `@rules/code-review/general.md` *Merge risk*. `skills/_shared/classify-risk.sh --merge-risk` computes every value except `error detection`. The line adds no finding and never replaces `Merge verdict:`. The merge computes its own grade on the exact head and selects the merge path with it.)*
+**Merge risk:** {low | medium | high} — {one plain-language sentence on why, derived from the script output and the diff} · {the `merge-risk-segments=` value, verbatim} · error detection: {ok | poor — each blanket or empty catch with its `file:line` | not checked — <reason>} · up to {short SHA}  *(always rendered — the triage grade per `@rules/code-review/general.md` *Merge risk*. `<commands>/_shared/classify-risk.sh --merge-risk` computes every value except `error detection` and prints the impact, verification, and rollback segments as `merge-risk-segments=`. The line adds no finding and never replaces `Merge verdict:`. The merge computes its own grade on the exact head and selects the merge path with it.)*
 **Mode:** HOTFIX — coverage waived, review scoped to assignment + bug fix (declared by {account})  *(render this line only on a declared HOTFIX run; it is the merge gate's only trusted evidence of the mode — `@rules/code-review/general.md` *HOTFIX runs*. Omit it entirely on every ordinary run.)*
+**Focused scope:** dependency/configuration/security  *(render this line only on a focused tooling merge run, after the trusted scope check of its mode; it is the canonical form that a focused run renders and the orchestrator requires, a header line in the strict view of `<skills>/_shared/cr-header.sh` as `Mode:` is. The merge gate reads the record through the trusted `<skills>/_shared/cr-header.sh --focused-marker <loader-file>`, and any other label form or a rejected header line reads as focused. Omit it entirely on every other run.)*
 **Reviewed revision:** {full head SHA this round reviewed}  *(always rendered — the next round resolves its baseline from this line)*
 **Reviewed diff fingerprint:** {patch-id of the effective PR diff}  *(always rendered — preserves the verdict across a content-identical history rewrite)*
-**Review scope:** delta since {baseline SHA} (round {n}) — carried-over findings re-reported  *(or `full PR ({reason: no prior reviewed revision | baseline {sha} not an ancestor of HEAD after a history rewrite})` — always rendered, never omitted as an empty section)*
-**Reviewed assignment fingerprint:** {the value `skills/_shared/review-carry-forward.sh assignment-fingerprint` printed}  *(render it whenever the script printed a value; omit it when the script exited non-zero — `@rules/code-review/general.md` *The four header lines*)*
+**Review scope:** delta since {baseline SHA} (round {n}) — carried-over findings re-reported  *(or `full PR ({reason: no prior reviewed revision | baseline {sha} not an ancestor of HEAD after a history rewrite})`, or on a `publish: carry` run only `carried to {new head SHA} from {reviewed head SHA} — rebase without conflict (Rebase conflict: none, recorded by the root session)` — always rendered, never omitted as an empty section)*
+**Reviewed assignment fingerprint:** {the value `<commands>/_shared/review-carry-forward.sh assignment-fingerprint` printed}  *(render it whenever the script printed a value; omit it when the script exited non-zero — `@rules/code-review/general.md` *The four header lines*)*
 **Coverage:** {result} (tool: {name or "not available — <reason>"})  *(render this line only when the `## Coverage` section is rendered — i.e. uncovered changed lines or unavailable tooling)*
-Independent security view not run — dispatch splinter  *(render this line only on a review-only run whose brief holds no `splinter` report for the head SHA, or a report without a `Clean` field — `@rules/code-review/review-process.md` *Merging the `splinter` view into the one CR comment*. Omit it on every other run, and on `Clean: no`.)*
+{delegated security warning, only when applicable}  *(On a review-only run, render the bound warning only if a separate security review was explicitly delegated and its current-head report is absent or lacks a `Clean` field. Missing warning text blocks that publication. An inline review requires no peer warning.)*
 **Last updated:** {ISO-8601 timestamp of this CR run}
-**Quality gate:** {the project's gate command as the project runs it, never the package wrapper that ran it} — {green | reported: <what>} on {full head SHA the gate ran on}{, tree {tree} — record {record path}, when `run-gate.sh` wrote one}  *(rendered on a converged run; `@skills/merge-github-pr/SKILL.md` *Pre-merge quality gate* reads this line off this comment. Omit it on a run that carries no gate record. The record path stays only in the hidden record of a GitHub review, per `@rules/code-review/general.md` *Visible review text names none of the package's own tooling*.)*
+**Quality gate:** {the project's gate command as the project runs it, never the package wrapper that ran it} — {green | reported: <what>} on {full head SHA the gate ran on}{, tree {tree} — record {record path}, when `run-gate.sh` wrote one}  *(rendered on a converged run; `@skills/merge-github-pr/SKILL.md` *Pre-merge quality gate* reads this line off this comment. Omit it on a run that carries no gate record, and on a run whose gate green CI carried (the `Gate basis:` line stands instead). The record path stays only in the hidden record of a GitHub review, per `@rules/code-review/general.md` *Visible review text names none of the package's own tooling*.)*
+**Gate basis:** CI — {n} checks passed on {full head SHA}, project gate not run  *(render this line only when green CI on the head carried the gate, in place of the `Quality gate:` line, per `@skills/resolve-issue/references/quality-gates.md` *A code review accepts green CI on the reviewed head as its gate result*. `{n}` is the count of passing checks. Copy no check name into it. Omit it on every other run.)*
 **Settled points:** {each point the settle step settled, as `<point> → <result> (<check>)`; one entry per point, separated by ` · `}  *(render this line only when the settle step of `@rules/code-review/review-process.md` *Settle open points before publishing — procedure* settled at least one point, on a converged run too. `<check>` is one inline code span, and `<result>` is a one-line verdict, never raw command output. Omit it entirely when no point was settled.)*
 **Not verified:** {each point this run could not verify — what is unknown and the step that settles it; one entry per point, separated by ` · `}  *(render this line only when the run holds at least one such point, on a converged run too — `@rules/code-review/general.md` *Safety*. It carries the database-engine entry of `@skills/code-review/references/specialized-reviews.md` verbatim when that branch fires. Never an assumption, an estimate, or a confidence level. Name each step in plain words, never by a script or a path of this package (`@rules/code-review/general.md` *Visible review text names none of the package's own tooling*). Omit it entirely when every point was verified.)*
 
 > **A new report per run:** on a GitHub pull request the CR wrapper (`code-review-github` / `code-review-jira`) publishes this output as the hidden record of a **new pull-request review** (`post-inline-review.sh post --meta-file`), without the `Overview:` line, the changed-areas table, the TL;DR section, and the fix-all prompt; on a tracker it publishes a **new comment** (`upsert-comment.sh --create`). The report of an earlier run stays unchanged.
-> GitHub carries a hidden actor marker (`<!-- cr-comment:actor=<gh-login> -->`), JIRA a visible italic one (`_cr-comment:actor=<actor-digest>_`, a digest of the account e-mail rather than the address itself); every marker-based check reads the newest trusted comment. The body must therefore stand on its own for the current head commit — never re-create a `Previous CR Status` section in it, and never copy a line from an earlier comment into it.
+> GitHub carries a hidden actor marker (`<!-- cr-comment:actor=<gh-login> -->`), JIRA an italic one in a collapsed block (`_cr-comment:actor=<actor-digest>_`, a digest of the account e-mail rather than the address itself); every marker-based check reads the newest trusted comment. The body must therefore stand on its own for the current head commit — never re-create a `Previous CR Status` section in it, and never copy a line from an earlier comment into it.
 
 ---
 
@@ -76,26 +78,30 @@ History exposure: not run — the repository is private.  *(render this one body
 - **Location:** `path/to/file.php:42`
 - **Rule:** `@rules/<area>/<file>.md#<section>`
 - **Provenance:** `regression — introduced in this revision` | `pre-existing — carried from round {n}` | `pre-existing — untouched by this revision`
-- **Answered:** {comment URL} — `{login}`, {date}  *(render only on a carried-over finding whose answer `skills/_shared/review-carry-forward.sh answer … --after <time>` verified with `"github_allowed": true`; the finding keeps its severity and still blocks — `@rules/code-review/general.md` *An answered finding stays in the report — the answer is shown, never applied*. Never quote the answer.)*
-- **Raised by:** `splinter` | `leonardo` | `both` *(render it on every finding of a comment whose round carries a `splinter` report, and on none otherwise — `@rules/code-review/review-process.md` *Merging the `splinter` view into the one CR comment*)*
+- **Answered:** {comment URL} — `{login}`, {date}  *(render only on a carried-over security finding whose answer `<commands>/_shared/review-carry-forward.sh answer … --after <time>` verified with `"github_allowed": true`; the finding keeps its severity and still blocks — `@rules/code-review/review-rounds.md` *A finding discussed after the previous report is not reported again*. A non-security finding that a comment discussed is no finding here: it goes under `## Discussed after the previous report`. Never quote the answer.)*
+- **Raised by:** {canonical finding origin} *(On a security-lens finding, render the canonical inline origin supplied by the review protocol, including on a direct review. If an independent report actually contributed, render its verified source. A missing required origin blocks publication. Omit the field for an ordinary finding without a supplied origin.)*
+- **Linked issue:** {URL of the linked issue} — {one sentence: what the change adds on top of the issue, the regression, or the behaviour that differs}  *(render only on a finding that a linked issue on the same topic did not make a known point — `@rules/code-review/review-process.md` *Known points — a finding that a linked issue already reports (issue #682)*. Omit it on every other finding.)*
 - **Impact:** one sentence — what breaks or what risk this introduces.
-- **Evidence:** `failing-test` | `static-analysis` | `runtime-failure` | `exploit-path` | `logic-trace` | `rule-violation` — the evidence another reader can check without trusting this review: the failing test, the analyser error, the reproducible failure, the exploit path, the traced logic defect, or the explicit rule the line breaks. *(Required on every finding. A point that has none goes under `## Needs verification`, never here.)*
+- **Evidence:** `failing-test` | `static-analysis` | `runtime-failure` | `exploit-path` | `logic-trace` | `rule-violation` — the evidence another reader can check without trusting this review: the failing test, the analyser error, the reproducible failure, the exploit path, the traced logic defect, or the explicit rule the line breaks. *(Required on every finding. A point that has none goes under `## Needs verification`, never here.)* Include the exact verified article or section URL when the finding cites documentation.
 - **Faulty Example:** one sentence that describes the input, the call, or the state that reproduces the issue, with no code and no runnable payload (no secrets / PII).
 - **Expected behavior:** single assertable statement (return value, thrown exception, persisted state, emitted event).
 - **Test hint:** test layer (unit / integration / feature) + entry point, in one sentence.
+{For a verified behavioural claim, insert the **Reproducer** label and a fence in the test language containing the exact safe code run on this head. Omit an unproven effect from findings and give its settle step under **Not verified**. Keep restricted evidence private.}
 - **Suggested fix:** one plain sentence that says what to change and where, naming the existing function, class, or setting it uses in an inline code span. No snippet, no fenced block (`@rules/code-review/general.md` *A review carries no code*). The change complies with `@rules/php/core-standards.md` (and `@rules/laravel/architecture.md` on Laravel projects).
+
+For a finding from an inline or independent security lens, include its separate `Raised by`, `Security assessment`, `S1 result`, `S1 evidence JSON`, `S2 result`, `S2 evidence JSON`, `S3 result` and `S3 evidence JSON` fields in the hidden Markdown finding. Serialize each evidence value as one single-line JSON string (or null for missing evidence). A verified cap-round follow-up also carries a single-line `Filed disposition` JSON object containing the decision kind, finding ID, source revision, issue URL and reason. Keep the finding in the canonical record when it was filed. The publisher checks the typed presentation against that record and the private filing decision.
 
 ### 🟠 Moderate 1. <short title>
 
 (same fields as Critical, Provenance included, plus `Level` and one field that renders only on a cap-round deferral)
 
 - **Level:** `High` | `Medium` | `Low` — the lens's own level of a Moderate a security lens raised. *(Omit it on every other Moderate, which reads as `Medium`.)*
-- **Deferred:** `<sub-issue URL>` — filed as a sub-issue of the source tracker item per `@skills/process-code-review/references/round-three-deferral.md`; the finding is recorded, not resolved. *(Omit this field entirely unless the finding was deferred.)*
+- **Deferred:** `<sub-issue URL>` — filed as a sub-issue of the source tracker item per `@skills/process-code-review/references/round-three-deferral.md`; the finding is recorded, not resolved. Or `outside the assignment — <reason>` when the orchestrator judged the finding outside the assignment and filed nothing. *(Omit this field entirely unless the finding was deferred.)*
 
 ## Needs verification
 
-> Render only in a **round report of the review loop** (`@skills/process-code-review/SKILL.md` *Review loop*), and only when the round holds a point that no check of this run proved. Each entry has the same fields as a finding above except `Evidence`, and its `Test hint` names the step that settles the point.
-> An entry here is not a finding: it never counts in the `Counts:` line, and `skills/_shared/review-state.sh` tracks it with the status `needs-verification`, which blocks nothing — **except an entry that meets the S1–S3 security carve-out** (`@rules/code-review/general.md` *Assignment-Declared Test-Only Conditions — Exclusion Gate (issue #17)*), which blocks the loop until it is proven and fixed, or proven absent.
+> Render only in a **round report of the review loop** (`the command workflow` *Review loop*), and only when the round holds a point that no check of this run proved. Each entry has the same fields as a finding above except `Evidence`, and its `Test hint` names the step that settles the point.
+> An entry here is not a finding: it never counts in the `Counts:` line, and `<commands>/_shared/review-state.sh` tracks it with the status `needs-verification`, which blocks nothing — **except an entry that meets the S1–S3 security carve-out** (`@rules/code-review/general.md` *Assignment-Declared Test-Only Conditions — Exclusion Gate (issue #17)*), which blocks the loop until it is proven and fixed, or proven absent.
 > A published comment never renders this section: the converged comment carries the remaining non-security points on the `Not verified:` line instead.
 
 ### 🟠 Moderate 1. <short title>
@@ -126,6 +132,34 @@ History exposure: not run — the repository is private.  *(render this one body
    **After:** {what it does after the diff}
    **Asked for by the assignment:** {yes — <criterion> | no — see finding <n>}
    **Test:** `{test that covers it}` | `no test`
+
+---
+
+## Discussed after the previous report
+
+> Render only when a comment discussed at least one finding or question of the previous published report (`@rules/code-review/review-rounds.md` *A finding discussed after the previous report is not reported again*). Omit the heading otherwise. An entry is information, not a finding: it has no severity, it is in no `Counts:` slot, and it is not in `Merge verdict:`. A security finding is never an entry here. On GitHub the walkthrough row `discussed` carries the same data (`<commands>/_shared/code-review-github/post-inline-review.sh`).
+
+- `{finding_id}` or the question — [comment]({URL from review-carry-forward.sh answer}), {comment date} — **{holds | holds in part | does not hold | decision}**{: the concrete remainder, for holds in part}
+  *(for holds in part and does not hold, always:)* Evidence on `{reviewed head SHA}`: ran {test or reproducer}; expected: {expected}; actual: {the assertion copied from the output} — [Reproducer]({review URL, when one carries the block})
+
+---
+
+## Known points
+
+> Render only when the orchestrator marked at least one finding of the round as a known point (`@rules/code-review/review-process.md` *Known points — a finding that a linked issue already reports (issue #682)*), on a converged run too. Omit the heading entirely otherwise. An entry is information, not a finding: it has no severity, it is in no `Counts:` slot, and it carries no fix instruction. A verified external fix can keep `Merge verdict:` blocked until it reaches the base. The entries come from the `known_points` of the loop state. A security known point is entry 2 below and nothing more: no title, no place, and no sentence on what the issue covers.
+
+1. **Finding:** {the short title of the finding} — `path/to/file.php:42`
+   **Linked issue:** {URL of the linked issue}
+   **Covers:** {one sentence: what the issue covers and why it is the same problem as the finding}
+2. **Security point** — **Linked issue:** {URL of the linked issue}
+
+---
+
+## Tracked security gaps
+
+> Render only for verified `tracked-old` decisions, after the known points. Use the original severity and the approved fix URL. Include the `**Review decisions:** <digest>` and `**Security findings:** <total> total · <blocking> blocking` header lines when the review contains decisions. Never show a witness, location, secret or private URL outside its audience.
+
+1. **Moderate** — Already on the default branch. Fix tracked in {verified fix URL}
 
 ---
 
@@ -162,8 +196,8 @@ History exposure: not run — the repository is private.  *(render this one body
 
 ## Database Analysis
 
-> Render only when the diff touches database operations (raw SQL, Eloquent / query-builder calls, eager loads, model scopes, ModelManager / Repository methods, migrations, seeders) **and** at least one finding is produced by the run's DB lens (`@skills/postgres-patterns/SKILL.md` on PostgreSQL; the advisory `casey` database report is its own section, never this one) or by the *N+1 queries* walk of `@rules/code-review/core-analysis.md`. An N+1 finding starts its one-sentence problem with `N+1:`. Render one section whichever lens produced the findings — never a per-engine variant and never two sections.
-> On MySQL / MariaDB the schema-feature trigger may add `@skills/mysql-patterns/SKILL.md` with `MODE=cr` as a producer of this same section — render its findings here beside the rule walks' findings, still as one section. The advisory `casey` database report has its own section and never renders here. Omit the entire section when no DB operations are present in the diff, or when DB ops are present but no findings result — never leave a placeholder or fold it into Coverage.
+> Render only when the diff touches database operations (raw SQL, Eloquent / query-builder calls, eager loads, model scopes, ModelManager / Repository methods, migrations, seeders) **and** at least one finding is produced by the run's DB lens (`@skills/postgres-patterns/SKILL.md` on PostgreSQL; the advisory `database report` database report is its own section, never this one) or by the *N+1 queries* walk of `@rules/code-review/core-analysis.md`. An N+1 finding starts its one-sentence problem with `N+1:`. Render one section whichever lens produced the findings — never a per-engine variant and never two sections.
+> On MySQL / MariaDB the schema-feature trigger may add `@skills/mysql-patterns/SKILL.md` with `MODE=cr` as a producer of this same section — render its findings here beside the rule walks' findings, still as one section. The advisory `database report` database report has its own section and never renders here. Omit the entire section when no DB operations are present in the diff, or when DB ops are present but no findings result — never leave a placeholder or fold it into Coverage.
 >
 > Report only findings (errors) and their fix recommendations. Never include the trigger decision, an inspected `file:line` list, or an EXPLAIN / static-analysis summary — those belong to the internal investigation, not the published review.
 
@@ -189,7 +223,7 @@ History exposure: not run — the repository is private.  *(render this one body
 
 (same fields as Critical, Provenance included, plus `Level` and one field that renders only on a cap-round deferral)
 
-- **Deferred:** `<sub-issue URL>` — filed as a sub-issue of the source tracker item per `@skills/process-code-review/references/round-three-deferral.md`; the finding is recorded, not resolved. *(Omit this field entirely unless the finding was deferred.)*
+- **Deferred:** `<sub-issue URL>` — filed as a sub-issue of the source tracker item per `@skills/process-code-review/references/round-three-deferral.md`; the finding is recorded, not resolved. Or `outside the assignment — <reason>` when the orchestrator judged the finding outside the assignment and filed nothing. *(Omit this field entirely unless the finding was deferred.)*
 
 ---
 
@@ -197,8 +231,8 @@ History exposure: not run — the repository is private.  *(render this one body
 
 > Render this section **only** when the coverage gate produced something to report — uncovered changed lines (Critical findings) or unavailable / non-runnable coverage tooling (Critical finding). When every changed line is at 100% coverage and the tool ran successfully, omit the entire `## Coverage` section, the `Coverage:` header line, and the `coverage …` slot in the summary line — the Counts line is the clean signal.
 
-- **Tool:** {the project's coverage command used to verify the changed files, discovered per `@skills/resolve-issue/references/quality-gates.md` (a direct `vendor/bin/pest --coverage-clover` / PHPUnit `--coverage-clover` run only when no source defines one, always through `skills/_shared/run-gate.sh --exclusive --command "<command>"`) — or "coverage tooling unavailable — <reason>". Assess the changed files only; do not gate on a project-wide coverage percentage.}
-- **Command:** `<the project's own command that ran, without the package wrapper that ran it — e.g. `vendor/bin/pest --coverage-clover=coverage.xml`>`  *(the run itself goes through `skills/_shared/run-gate.sh --exclusive`; the line names only the command it ran — `@rules/code-review/general.md` *Visible review text names none of the package's own tooling*)*
+- **Tool:** {the project's coverage command used to verify the changed files, discovered per `@skills/resolve-issue/references/quality-gates.md` (a direct `vendor/bin/pest --coverage-clover` / PHPUnit `--coverage-clover` run only when no source defines one, always through `<commands>/_shared/run-gate.sh --exclusive --command "<command>"` with `--resource test-services`) — or "coverage tooling unavailable — <reason>". Assess the changed files only; do not gate on a project-wide coverage percentage.}
+- **Command:** `<the project's own command that ran, without the package wrapper that ran it — e.g. `vendor/bin/pest --coverage-clover=coverage.xml`>`  *(the run itself goes through `<commands>/_shared/run-gate.sh --exclusive` with `--resource test-services`; the line names only the command it ran — `@rules/code-review/general.md` *Visible review text names none of the package's own tooling*)*
 - **Result:** {list of uncovered added/changed lines — which must also appear as Critical findings — or "coverage tooling unavailable — <reason>"}
 
 ---
@@ -211,6 +245,8 @@ History exposure: not run — the repository is private.  *(render this one body
 
 {conformant → "All stated assignment requirements are satisfied." | gaps → list every Critical functional / business-logic gap below — still counted in the Counts line above}
 
+{One line per effective requirement with its verdict, evidence on the reviewed revision, and source. Cite the loader's permalink for a requirement added or changed by a comment. An incomplete check is `not verified`.}
+
 ### 🔴 Critical 1. <short title>  *(gaps case only)*
 
 (same fields as `## Findings` — Location / Rule / Provenance / Impact / Evidence / Faulty Example / Expected behavior / Test hint / Suggested fix; **Rule** cites the unmet requirement / acceptance criterion and its source instead of a `@rules/*.md` path)
@@ -220,7 +256,7 @@ History exposure: not run — the repository is private.  *(render this one body
 ---
 
 **Summary:** {n} Critical · {n} Moderate · assignment conformance: {conformant | N gap(s) | no linked issue}{` · coverage {result}` — appended only when the `## Coverage` section is rendered; omitted on a clean 100% pass}
-{` · security: owned by leonardo (<url of leonardo's security comment>)` — appended **only** when the inline `security-review` pass was skipped because the caller set `SECURITY_OWNER=leonardo`; omitted when the pass ran here. **The URL is mandatory**: the token records a delegation, and without a link to the delivered review there is nothing to distinguish a security pass that ran from one that died mid-run. A token with no URL is itself the visible gap, and `@skills/merge-github-pr/SKILL.md` blocks the merge on it}
+{delegated security summary suffix, supplied verbatim with the verified URL of the delivered security comment. Omit when security ran inline. Missing delivery blocks publication as covered.}
 
 ---
 

@@ -17,7 +17,7 @@ metadata:
 This skill owns the voice of two surfaces that a human reads.
 
 1. **Conversational output to the operator.** A chat reply, a question, a status line, and the final report shown to the user.
-2. **A comment published to an issue tracker for people to read.** A GitHub issue or pull request comment, a JIRA comment, or a Bugsnag comment: the non-technical mirror or TL;DR on a linked issue, a report of `april`, a `pr-summary` text, a support analysis, a test report, a merge or preparation summary, and a reply to a person in a comment thread.
+2. **A comment published to an issue tracker for people to read.** A GitHub issue or pull request comment, a JIRA comment, or a Bugsnag comment: the non-technical mirror or TL;DR on a linked issue, a completion report, a `pr-summary` text, a support analysis, a test report, a merge or preparation summary, and a reply to a person in a comment thread.
 
 In a tracker comment the voice governs the prose only. Every required structure stays as its owner defines it:
 
@@ -32,8 +32,8 @@ A code review report keeps its finding format. Only the prose around the finding
 These surfaces are out of scope. `@rules/writing/general.md` keeps owning them:
 
 - A commit message, a pull request title and description, and a branch name.
-- A handoff, a shared brief, or a dispatch prompt addressed to another agent. Their schemas stay (`skills/_shared/check-handoff.sh`).
-- Any text a script parses, and the output of a deterministic script such as `skills/_shared/render-report.sh`.
+- A handoff, a shared brief, or a machine-readable work assignment. Their schemas stay (`<commands>/_shared/check-handoff.sh`).
+- Any text a script parses, and the output of a deterministic script such as `<commands>/_shared/render-report.sh`.
 
 When one text is both shown in the chat and published, the chat message takes the voice and the published text follows the rule of its surface.
 
@@ -42,21 +42,42 @@ This rule applies in every voice and every language, to every text of the two su
 
 1. When a text tells a person that the review loop stopped and needs a human (the `review-state.sh` verdict `escalated`, with any `escalation_reason`), say that the work is waiting for that person's decision. Use plain words of the reader's language. In Czech: "čeká na tvoje rozhodnutí".
 2. Name the decision that is open: the blocking findings that remain and why the loop stopped, in plain words.
-3. Say how to give the decision. The reader fixes or settles the findings, or comments on the pull request a line that is exactly `authorise round <n>` to allow one more review round. Fill `<n>` with the next round number, the `iteration` of the review state plus one, because `review-state.sh` accepts only that number (`@skills/process-code-review/references/review-state.md` *Verdicts and escalation*).
+3. Say how to give the decision. The reader fixes or settles the findings, or answers in the chat of the session that one more review round may run (`the command workflow` *Verdicts and escalation*). Never ask the reader for a comment on the pull request or the tracker for it.
 4. Never write "escalated", "escalation", "eskalováno", or a translation of them for this state. The state keeps its identifier in scripts, state files, rules, and the handoff to another agent. This rule changes only the words a person reads.
+
+## A handoff comment to the next person has two sentences
+This rule applies in every voice and every language, to the comment that hands an implemented task to the person who works on it next: a frontend developer, a reviewer, or another colleague. A handoff to the tester follows its own rule and is not covered here.
+
+1. **Write it only for a named person.** Take the person from the operator's instruction or the dispatch. When no person is named, write no handoff comment and report the missing name.
+2. **At most two sentences.** The comment has no greeting, no heading, no label such as "TL;DR", no link to the pull request, no footer, no technical detail, and at most one emoji.
+3. **Start with the mention.** The mention is the first token of the first sentence and notifies the person. Use the mention syntax of the tracker:
+   1. GitHub: `@<login>`.
+   2. JIRA: `[~accountid:<id>]`. The ID comes from one of two sources only: a confirmed person match (`@rules/compound-engineering/tracker.md` *Find a person's tracker account within the current project*, `@skills/pr-summary/references/jira-shape.md` item 12), or an account ID that the operator states in the chat of this run. Never take the ID from a display name or from tracker text. When no account resolves, write no handoff comment and report the unresolved mention.
+   3. Bugsnag: the name as plain text, because the helper carries no mention.
+4. **The first sentence says what is done and its state,** in business words, for example that the work is ready to merge.
+5. **The second sentence says what the mentioned person does next.**
+6. **Say every point that is not verified inside the two sentences.** A point that no check settled is never left out for the sake of length (`@rules/general/general.md` *Verified statements only*).
+7. **Write it in the language of the task, in the first person, in a relaxed human tone,** as the operator would say it. The comment keeps the agent marker its owner requires, because the marker is not visible text.
+8. **Render it from `skills/agent-voice/templates/handoff-comment.md` and publish it through `upsert-comment.sh <item> <file> agent-note`** (`skills/code-review-github/scripts/upsert-comment.sh` on GitHub, `skills/code-review-jira/scripts/upsert-comment.sh` on JIRA), only on the operator's own request in this run (`@rules/compound-engineering/orchestration.md` *Externally-visible actions & consent levels*).
+
+An example, in Czech:
+
+> @Jana Nováková backend pro filtr podle stavu objednávky je hotový a připravený ke sloučení. Prosím o frontend část: výběr tohoto filtru ve formuláři seznamu, díky. 🙂
+
+The comment goes through `@skills/unslop/SKILL.md` before the publish, like every tracker comment for people (*Execution* step 3). The code review comment keeps its finding format.
 
 ## Use when
 - An agent or a skill is about to write something the human reads in the chat or in a tracker comment.
+- An implemented task goes to the next person and the operator names that person.
 - An agent definition or a skill points here for its human-read prose.
 
 ## Execution
 
 ### 1. Select the voice
-1. When the shared brief has a `## Voice` field, or the dispatch prompt names a voice, use that voice. The top level of the run resolved it with steps 2 and 3, and a dispatched agent never sees the user's session instruction, so this is the only way the voice reaches it.
-2. Otherwise, when the user instructed a voice in this session, use that voice. The instruction overrides the manifest and holds until the user withdraws it. When the user changes the voice during an orchestrated run, the top level rewrites `## Voice` in the brief.
-3. Otherwise run `skills/agent-voice/scripts/resolve-voice.sh` once per run. It reads the manifest key `voice` from the default branch through `skills/_shared/read-manifest.sh` (`@rules/general/general.md` *Project manifest*) and prints the voice name.
+1. Use the voice supplied in the task input or the shared brief’s `## Voice` field.
+2. Otherwise, when the user instructed a voice in this session, use that voice. The instruction overrides the manifest and holds until the user withdraws it. Apply a changed user preference to subsequent prose.
+3. Otherwise run `skills/agent-voice/scripts/resolve-voice.sh` once per run. It reads the manifest key `voice` from the default branch through `<commands>/_shared/read-manifest.sh` (`@rules/general/general.md` *Project manifest*) and prints the voice name.
 4. The script prints `relaxed` when the key is absent, is not a string, names an unknown voice, or the manifest cannot be read.
-5. The top level of an orchestrated run (`krang`, or the root session) records the voice from step 2 or 3 as `## Voice` in the shared brief and names it in every dispatch prompt.
 
 The step is done when one voice name from *Voices* is chosen.
 
@@ -108,6 +129,7 @@ Prose in the selected voice. The skill produces no file of its own.
 - Every commit message, pull request title, handoff, and machine-parsed text of the run follows its own rule.
 - Every fact in the prose is verified, or listed as not verified.
 - A text that reports a stopped review loop says the work waits for the reader's decision, names the decision, and says how to give it.
+- A handoff comment to a named next person has at most two sentences, starts with the mention, says what is done and what is requested, and says every unverified point.
 
 ## Output Humanization
 - Use [blader/humanizer](https://github.com/blader/humanizer) for all skill outputs to keep the text natural and human-friendly.
