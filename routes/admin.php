@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\McpAccessController;
 use App\Http\Controllers\Admin\PasswordController;
@@ -20,7 +21,7 @@ Route::domain((string) config('admin.domain'))->group(function (): void {
             Route::post('/two-factor-challenge', [TwoFactorAuthenticatedSessionController::class, 'store'])->middleware('throttle:two-factor')->name('two-factor.login.store');
         });
 
-        Route::middleware(['auth', 'auth.session'])->group(function (): void {
+        Route::middleware(['auth', 'auth.session', 'admin.login.fresh'])->group(function (): void {
             Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
             Route::get('/two-factor/setup', TwoFactorSetupController::class)->name('admin.two-factor.setup');
 
@@ -40,6 +41,11 @@ Route::domain((string) config('admin.domain'))->group(function (): void {
 
                 Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
                 Route::put('/password', [PasswordController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
+
+                Route::middleware('can:manage-settings')->group(function (): void {
+                    Route::get('/settings', [AdminSettingsController::class, 'edit'])->name('settings.edit');
+                    Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+                });
 
                 Route::middleware('can:manage-users')->group(function (): void {
                     Route::get('/users', [UserAccountController::class, 'index'])->name('users.index');

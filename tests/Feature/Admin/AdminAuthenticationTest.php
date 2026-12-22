@@ -2,6 +2,7 @@
 
 declare(strict_types = 1);
 
+use App\Http\Middleware\EnsureAdminLoginIsFresh;
 use App\Models\UserModel;
 use Inertia\Testing\AssertableInertia;
 use PragmaRX\Google2FA\Google2FA;
@@ -23,7 +24,9 @@ test('a user with confirmed two-factor must pass the challenge before reaching t
         ->assertRedirect(adminUrl('/two-factor-challenge'));
     $this->assertGuest();
 
-    $this->post(adminUrl('/two-factor-challenge'), ['recovery_code' => 'recovery-code-one'])->assertRedirect('/');
+    $this->post(adminUrl('/two-factor-challenge'), ['recovery_code' => 'recovery-code-one'])
+        ->assertRedirect('/')
+        ->assertSessionHas(EnsureAdminLoginIsFresh::SESSION_KEY);
 
     $this->assertAuthenticatedAs($user);
 });

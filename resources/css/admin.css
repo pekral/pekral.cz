@@ -3,6 +3,22 @@
 @source '../js/admin';
 @source '../views/admin.blade.php';
 
+@font-face {
+    font-family: 'Inter';
+    src: url('../fonts/inter/InterVariable.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('../fonts/inter/InterVariable-Italic.woff2') format('woff2');
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
 /* Same palette as the public website (resources/css/fe.css), dark mode only. */
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -21,12 +37,40 @@
     --color-functional-green: hsl(152 76% 45%);
     --color-functional-red: hsl(354 82% 57%);
 
-    --radius-panel: 1.25rem;
+    --radius-panel: 1rem;
+    --color-sidebar: var(--color-card);
+    --color-sidebar-foreground: var(--color-foreground);
+    --color-sidebar-primary: var(--color-primary);
+    --color-sidebar-accent: var(--color-muted);
+    --color-sidebar-border: var(--color-border);
+    --color-field: var(--color-card-elevated);
+    --shadow-card: 0 1px 2px hsl(220 14% 2% / 0.4), 0 8px 24px -12px hsl(220 14% 2% / 0.6);
 }
 
 @layer base {
     html {
         color-scheme: dark;
+    }
+
+    body {
+        @apply bg-background font-sans text-foreground antialiased;
+    }
+
+    /* Keep editable fields compact, as wide as their content allows. */
+    :where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='hidden']), textarea, select).field {
+        max-inline-size: min(100%, 38ch);
+    }
+
+    :where(textarea).field {
+        max-inline-size: min(100%, 72ch);
+    }
+
+    :where(input[type='number'], input[type='date']).field {
+        max-inline-size: min(100%, 20ch);
+    }
+
+    :where(.field-wide).field {
+        max-inline-size: 100%;
     }
 
     :focus-visible {
@@ -36,31 +80,74 @@
 }
 
 @utility field {
-    @apply block w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none;
+    @apply block h-11 w-full min-w-0 rounded-[10px] border border-border bg-field px-3 text-base text-foreground shadow-none outline-none placeholder:text-muted-foreground md:text-sm;
+    @apply focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:opacity-60 aria-invalid:border-functional-red;
 }
 
 @utility label {
-    @apply mb-1 block text-sm font-medium text-foreground;
+    @apply mb-2 flex items-center gap-2 text-sm leading-none font-medium text-foreground select-none;
 }
 
 @utility btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-50;
 }
 
 @utility btn-primary {
-    @apply btn bg-primary text-primary-foreground hover:brightness-110;
+    @apply btn bg-primary text-primary-foreground hover:bg-primary/90;
 }
 
 @utility btn-ghost {
-    @apply btn border border-border text-foreground hover:bg-muted;
+    @apply btn border border-border bg-background hover:bg-muted;
 }
 
 @utility btn-danger {
-    @apply btn border border-functional-red/40 text-functional-red hover:bg-functional-red/10;
+    @apply btn bg-functional-red/15 text-functional-red hover:bg-functional-red/25;
 }
 
 @utility panel {
-    @apply rounded-[var(--radius-panel)] border border-border bg-card p-6;
+    @apply min-w-0 rounded-2xl border border-border bg-card px-4 py-4 shadow-card sm:px-7 sm:py-5;
+}
+
+/* Multi-line fields grow with their content instead of a fixed input height. */
+textarea.field {
+    height: auto;
+    padding-block: 0.625rem;
+}
+
+/* A field whose wrapper shows a validation error gets the error border. */
+:where(div:has(> .input-error)) > .field {
+    border-color: var(--color-functional-red);
+}
+
+/* Toasts: a countdown bar on the bottom edge that pauses while the pointer is over the toast. */
+@keyframes toast-countdown {
+    to {
+        background-size: 0% 2px;
+    }
+}
+
+.toast {
+    background-image: linear-gradient(color-mix(in srgb, var(--toast-timer) 45%, transparent), color-mix(in srgb, var(--toast-timer) 45%, transparent));
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    background-size: 100% 2px;
+    animation: toast-countdown 8s linear forwards;
+}
+
+.toast:hover {
+    animation-play-state: paused;
+}
+
+.toast-success {
+    --toast-timer: var(--color-functional-green);
+}
+
+.toast-error {
+    --toast-timer: var(--color-functional-red);
+}
+
+.toast-info {
+    --toast-timer: var(--color-instrument);
 }
 
 /* Inertia progress bar, styled here because the CSP blocks the inline style Inertia would inject. */
