@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureAdminLoginIsFresh;
 use App\Http\Middleware\EnsureTwoFactorIsConfirmed;
 use App\Http\Middleware\EnsureTwoFactorIsNotConfirmed;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SetAdminLocale;
 use App\Http\Middleware\SetLocaleFromSession;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocaleFromSession::class,
         ]);
         $middleware->group('admin', [
+            SetAdminLocale::class,
             AdminSecurityHeaders::class,
             HandleInertiaRequests::class,
         ]);

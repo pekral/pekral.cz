@@ -24,6 +24,14 @@ final class StoreMcpTokenRequest extends FormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return ['name' => __('admin.token_name')];
+    }
+
     public function tokenName(): string
     {
         return $this->string('name')->toString();

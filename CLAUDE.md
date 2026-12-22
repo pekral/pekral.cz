@@ -95,7 +95,7 @@ The admin manages the blog articles and the admin accounts. It runs on its own d
 ## Frontend conventions
 
 - Pages live in `resources/js/admin/Pages/`, shared parts in `Components/` and `Layouts/`. Pages under `Auth/` render without the admin layout.
-- The UI is Czech, minimal and dark only. The layout, sidebar, form fields and toasts follow the Aicountis admin; the colours are the site colour tokens and the font is the self-hosted Inter in `resources/fonts/inter`.
+- The UI is Czech, minimal and dark only. `SetAdminLocale` (first in the `admin` middleware group) sets the `cs` locale, so validation, login and two-factor errors come from `lang/cs/validation.php`, `lang/cs/auth.php` and `lang/cs.json`; add a Czech attribute name to `validation.attributes` for every new form field. The MCP endpoint stays English for agents. The layout, sidebar, form fields and toasts follow the Aicountis admin; the colours are the site colour tokens and the font is the self-hosted Inter in `resources/fonts/inter`.
 - Use the component classes from `admin.css` (`panel`, `field`, `field-wide`, `label`, `btn-primary`, `btn-ghost`, `btn-danger`); do not introduce a component library.
 - Success messages are toasts: redirect with `->with('status', '<key>')` and add the key to `Components/Toaster.vue`. Validation and network errors show a generic error toast automatically; field errors use `InputError`.
 - Use `useForm` for forms. File uploads use `forceFormData`; an update with a file posts with `_method: 'put'`.
