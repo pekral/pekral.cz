@@ -30,8 +30,8 @@ final class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'auth' => [
                 'user' => $user instanceof UserModel ? [
-                    'name' => $user->name,
                     'email' => $user->email,
+                    'name' => $user->name,
                     'role' => $user->role->value,
                 ] : null,
             ],

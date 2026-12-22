@@ -11,7 +11,7 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('List all blog articles (drafts included), newest first, without their Markdown body.')]
+#[Description(value: 'List all blog articles (drafts included), newest first, without their Markdown body.')]
 #[IsReadOnly]
 final class ListArticlesTool extends ArticleTool
 {

@@ -6,6 +6,7 @@ namespace App\Actions\Blog;
 
 use App\Data\ArticleData;
 use App\DataBuilders\Blog\ArticleDataBuilder;
+use App\Models\ArticleModel;
 use App\Repositories\Blog\ArticleRepository;
 use Pekral\Arch\Action\ArchAction;
 
@@ -18,7 +19,7 @@ final readonly class GetBlogArticleBySlugAction implements ArchAction
     {
         $article = $this->articleRepository->findPublishedBySlug($slug);
 
-        return $article === null ? null : $this->articleDataBuilder->build($article);
+        return !$article instanceof ArticleModel ? null : $this->articleDataBuilder->build($article);
     }
 
 }

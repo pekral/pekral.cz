@@ -25,8 +25,8 @@ final class TwoFactorSetupController extends Controller
             }
 
             return Inertia::render('Auth/TwoFactorSetup', [
-                'step' => 'recovery-codes',
                 'recoveryCodes' => $user->recoveryCodes(),
+                'step' => 'recovery-codes',
             ]);
         }
 
@@ -35,9 +35,9 @@ final class TwoFactorSetupController extends Controller
         }
 
         return Inertia::render('Auth/TwoFactorSetup', [
-            'step' => 'confirm',
             'qrCodeSvg' => $user->twoFactorQrCodeSvg(),
             'secretKey' => decrypt($user->two_factor_secret),
+            'step' => 'confirm',
         ]);
     }
 

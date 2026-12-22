@@ -10,7 +10,7 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('Read the admin settings: login_lifetime_hours is how long a login with two-factor authentication stays valid. Admin only.')]
+#[Description(value: 'Read the admin settings: login_lifetime_hours is how long a login with two-factor authentication stays valid. Admin only.')]
 #[IsReadOnly]
 final class GetAdminSettingsTool extends SettingsTool
 {

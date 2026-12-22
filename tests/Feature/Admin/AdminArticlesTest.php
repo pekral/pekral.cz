@@ -61,8 +61,8 @@ test('saving rejects an invalid slug, a duplicate slug and a non-jpeg image', fu
 
     expect(ArticleModel::query()->count())->toBe(1);
 })->with([
-    'invalid slug' => [['slug' => '../Evil Slug'], 'slug'],
     'duplicate slug' => [['slug' => 'taken'], 'slug'],
+    'invalid slug' => [['slug' => '../Evil Slug'], 'slug'],
     'svg instead of jpeg' => [['image' => UploadedFile::fake()->create('x.svg', 1, 'image/svg+xml')], 'image'],
 ]);
 

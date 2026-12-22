@@ -7,12 +7,13 @@ namespace App\Mcp\Tools;
 use App\Actions\Admin\DeleteArticleAction;
 use App\Repositories\Blog\ArticleRepository;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\Model;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
-#[Description('Permanently delete a blog article and its image.')]
+#[Description(value: 'Permanently delete a blog article and its image.')]
 #[IsDestructive]
 final class DeleteArticleTool extends ArticleTool
 {
@@ -23,7 +24,7 @@ final class DeleteArticleTool extends ArticleTool
         $validated = $request->validate(['id' => ['required', 'integer', 'min:1']]);
         $article = $articleRepository->findOneByParams(['id' => $validated['id']]);
 
-        if ($article === null) {
+        if (!$article instanceof Model) {
             return Response::error('Article not found.');
         }
 

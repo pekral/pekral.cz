@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 use App\Actions\Blog\GetBlogArticleBySlugAction;
 use App\Data\ArticleData;
+use App\Data\ArticleHeadingData;
 use App\Models\ArticleModel;
 
 test('builds article data with html, headings and reading time', function (): void {
@@ -23,7 +24,7 @@ test('builds article data with html, headings and reading time', function (): vo
         ->and($article->hasImage)->toBeTrue()
         ->and($article->readingTimeMinutes)->toBe(3)
         ->and($article->htmlContent)->toContain('<h2 id="first-section">')
-        ->and(array_map(static fn ($heading): array => [$heading->id, $heading->text], $article->headings))
+        ->and(array_map(static fn (ArticleHeadingData $heading): array => [$heading->id, $heading->text], $article->headings))
         ->toBe([['first-section', 'First section'], ['detail', 'Detail']]);
 });
 

@@ -17,10 +17,10 @@ trait UserAccountValidationRules
     protected static function newUserAccountRules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'string', 'lowercase', 'email:rfc,strict', 'max:254', Rule::unique('users', 'email')],
-            'password' => ['required', 'string', Password::defaults()],
             ...self::userRoleRules(),
+            'email' => ['required', 'string', 'lowercase', 'email:rfc,strict', 'max:254', Rule::unique('users', 'email')],
+            'name' => ['required', 'string', 'max:120'],
+            'password' => ['required', 'string', Password::defaults()],
         ];
     }
 

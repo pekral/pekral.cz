@@ -16,8 +16,8 @@ use function Laravel\Prompts\password;
 use function Laravel\Prompts\select;
 use function Laravel\Prompts\text;
 
-#[Description('Create an account for the cool.pekral.test admin')]
-#[Signature('admin:create')]
+#[Description(description: 'Create an account for the cool.pekral.test admin')]
+#[Signature(signature: 'admin:create')]
 final class CreateAdminUserCommand extends Command
 {
 
@@ -27,7 +27,9 @@ final class CreateAdminUserCommand extends Command
             name: text(label: 'Name', required: true),
             email: text(label: 'E-mail', required: true),
             password: password(label: 'Password (min. 12 characters, upper and lower case, digit and symbol)', required: true),
-            role: UserRole::from((string) select(label: 'Role', options: [UserRole::Admin->value, UserRole::Editor->value], default: UserRole::Admin->value)),
+            role: UserRole::from(
+                (string) select(label: 'Role', options: [UserRole::Admin->value, UserRole::Editor->value], default: UserRole::Admin->value),
+            ),
         );
 
         try {
@@ -40,7 +42,9 @@ final class CreateAdminUserCommand extends Command
             return self::FAILURE;
         }
 
-        $this->components->info(sprintf('Account %s (%s) created. Two-factor authentication is set up at the first login.', $user->email, $user->role->value));
+        $this->components->info(
+            sprintf('Account %s (%s) created. Two-factor authentication is set up at the first login.', $user->email, $user->role->value),
+        );
 
         return self::SUCCESS;
     }

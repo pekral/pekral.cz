@@ -16,12 +16,12 @@ trait ArticleValidationRules
     protected static function articleRules(?int $ignoreArticleId = null): array
     {
         return [
-            'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('articles', 'slug')->ignore($ignoreArticleId)],
-            'title' => ['required', 'string', 'max:200'],
             'description' => ['required', 'string', 'max:500'],
             'markdown' => ['required', 'string', 'max:200000'],
-            'published_date' => ['required', 'date_format:Y-m-d'],
             'published' => ['required', 'boolean'],
+            'published_date' => ['required', 'date_format:Y-m-d'],
+            'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('articles', 'slug')->ignore($ignoreArticleId)],
+            'title' => ['required', 'string', 'max:200'],
         ];
     }
 

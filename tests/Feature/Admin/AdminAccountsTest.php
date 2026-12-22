@@ -14,10 +14,10 @@ test('an editor cannot open or change the account settings', function (string $m
 
     $this->actingAs($editor)->json($method, adminUrl(str_replace('{id}', (string) $other->id, $path)), ['role' => 'admin'])->assertForbidden();
 })->with([
-    'list' => ['GET', '/users'],
-    'create' => ['POST', '/users'],
     'change role' => ['PUT', '/users/{id}'],
+    'create' => ['POST', '/users'],
     'delete' => ['DELETE', '/users/{id}'],
+    'list' => ['GET', '/users'],
 ]);
 
 test('an admin lists, creates, promotes and deletes accounts', function (): void {
@@ -25,7 +25,9 @@ test('an admin lists, creates, promotes and deletes accounts', function (): void
     $admin = UserModel::factory()->admin()->withConfirmedTwoFactor()->create();
 
     $this->actingAs($admin)->get(adminUrl('/users'))
-        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->component('Users/Index')->has('users', 1)->where('roles', ['admin', 'editor']));
+        ->assertInertia(
+            fn (AssertableInertia $page): AssertableInertia => $page->component('Users/Index')->has('users', 1)->where('roles', ['admin', 'editor']),
+        );
 
     $this->actingAs($admin)->post(adminUrl('/users'), [
         'name' => 'Eda Editor',
@@ -57,9 +59,9 @@ test('a new account needs a strong password and a unique email', function (array
         ...$override,
     ])->assertSessionHasErrors($errorField);
 })->with([
-    'weak password' => [['password' => 'password'], 'password'],
     'duplicate email' => [['email' => 'taken@example.com'], 'email'],
     'unknown role' => [['role' => 'owner'], 'role'],
+    'weak password' => [['password' => 'password'], 'password'],
 ]);
 
 test('an admin cannot demote or delete their own account', function (): void {

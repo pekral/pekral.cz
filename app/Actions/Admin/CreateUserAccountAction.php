@@ -13,10 +13,7 @@ use Pekral\Arch\Action\ArchAction;
 final readonly class CreateUserAccountAction implements ArchAction
 {
 
-    public function __construct(
-        private NewUserAccountDataValidator $newUserAccountDataValidator,
-        private UserModelManager $userModelManager,
-    ) {}
+    public function __construct(private NewUserAccountDataValidator $newUserAccountDataValidator, private UserModelManager $userModelManager) {}
 
     /**
      * @throws \Illuminate\Validation\ValidationException
@@ -26,8 +23,8 @@ final readonly class CreateUserAccountAction implements ArchAction
         $this->newUserAccountDataValidator->assertValid($account);
 
         return $this->userModelManager->create([
-            'name' => $account->name,
             'email' => $account->email,
+            'name' => $account->name,
             'password' => $account->password,
             'role' => $account->role,
         ]);
