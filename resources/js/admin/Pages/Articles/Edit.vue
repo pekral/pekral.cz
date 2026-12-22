@@ -2,6 +2,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import InputError from '../../Components/InputError.vue';
+import MarkdownEditor from '../../Components/MarkdownEditor.vue';
 
 const props = defineProps({ article: { type: Object, default: null } });
 
@@ -91,8 +92,8 @@ const destroy = () => {
         </section>
 
         <section class="panel">
-            <label class="label" for="markdown">Text článku (Markdown, bez nadpisu H1)</label>
-            <textarea id="markdown" v-model="form.markdown" class="field field-wide min-h-[28rem] font-mono leading-relaxed" required />
+            <label id="markdown-label" class="label" for="markdown">Text článku (Markdown, bez nadpisu H1)</label>
+            <MarkdownEditor id="markdown" v-model="form.markdown" :invalid="Boolean(form.errors.markdown)" />
             <InputError :message="form.errors.markdown" />
         </section>
 

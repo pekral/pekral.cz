@@ -96,7 +96,7 @@ test('admin pages carry the security headers and public pages are not served on 
 
     $response->assertHeader('X-Frame-Options', 'DENY')
         ->assertHeader('X-Content-Type-Options', 'nosniff')
-        ->assertHeader('Referrer-Policy', 'no-referrer')
+        ->assertHeader('Referrer-Policy', 'same-origin')
         ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
     expect((string) $response->headers->get('Content-Security-Policy'))
         ->toContain('default-src \'self\'')

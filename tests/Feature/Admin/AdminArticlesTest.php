@@ -170,3 +170,27 @@ test('a failed save removes the newly stored image', function (): void {
         ->toThrow(QueryException::class);
     expect(Storage::disk('local')->allFiles('articles'))->toBe([]);
 });
+
+test('the markdown preview renders like the website and escapes raw html', function (): void {
+    /** @var \Tests\TestCase $this */
+    $editor = UserModel::factory()->withConfirmedTwoFactor()->create();
+
+    $response = $this->actingAs($editor)->postJson(adminUrl('/articles/preview'), [
+        'markdown' => "## Sekce\n\n<script>alert(1)</script>\n\n[odkaz](javascript:alert(1))",
+    ]);
+
+    $html = $response->assertOk()->json('html');
+    assert(is_string($html));
+
+    expect($html)
+        ->toContain('<h2 id="sekce">Sekce</h2>')
+        ->toContain('&lt;script&gt;')
+        ->and(str_contains($html, 'javascript:'))->toBeFalse();
+});
+
+test('the markdown preview needs a text', function (): void {
+    /** @var \Tests\TestCase $this */
+    $editor = UserModel::factory()->withConfirmedTwoFactor()->create();
+
+    $this->actingAs($editor)->postJson(adminUrl('/articles/preview'), ['markdown' => ''])->assertJsonValidationErrors('markdown');
+});

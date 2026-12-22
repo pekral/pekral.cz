@@ -24,6 +24,7 @@ The admin manages the blog articles and the admin accounts. It runs on its own d
 - Use the component classes from `admin.css` (`panel`, `field`, `field-wide`, `label`, `btn-primary`, `btn-ghost`, `btn-danger`); do not introduce a component library.
 - Success messages are toasts: redirect with `->with('status', '<key>')` and add the key to `Components/Toaster.vue`. Validation and network errors show a generic error toast automatically; field errors use `InputError`.
 - Use `useForm` for forms. File uploads use `forceFormData`; an update with a file posts with `_method: 'put'`.
+- Article Markdown is edited in `Components/MarkdownEditor.vue` (CodeMirror 6, MIT). It reads the CSP nonce from the `csp-nonce` meta tag; never drop `EditorView.cspNonce`. Its preview posts to `/articles/preview`, which renders through `ArticleDataBuilder::renderMarkdown()`, the same converter as the website.
 
 ## AI agents (MCP)
 
