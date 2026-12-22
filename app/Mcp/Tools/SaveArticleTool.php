@@ -15,7 +15,8 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description(
-    value: 'Create a blog article (omit id) or update one (give id; omitted fields keep their value). The Markdown body must not repeat the title as an H1; use ## and ### headings.',
+    value: 'Create a blog article (omit id) or update one (give id; omitted fields keep their value). '
+        . 'The Markdown body must not repeat the title as an H1; use ## and ### headings.',
 )]
 final class SaveArticleTool extends ArticleTool
 {

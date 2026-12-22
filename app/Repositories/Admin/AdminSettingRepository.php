@@ -15,7 +15,7 @@ final readonly class AdminSettingRepository extends BaseRepository
 
     public function findCurrent(): ?AdminSettingModel
     {
-        return AdminSettingModel::query()->orderBy('id')->first();
+        return $this->findOneByParams([], orderBy: ['id' => 'asc']);
     }
 
     protected function getModelClassName(): string

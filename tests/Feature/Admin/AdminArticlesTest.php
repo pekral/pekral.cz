@@ -2,8 +2,11 @@
 
 declare(strict_types = 1);
 
+use App\Actions\Admin\SaveArticleAction;
+use App\Data\ArticleInputData;
 use App\Models\ArticleModel;
 use App\Models\UserModel;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
@@ -123,4 +126,47 @@ test('the image preview streams the file with nosniff and 404s without an image'
         ->assertOk()
         ->assertHeader('X-Content-Type-Options', 'nosniff');
     $this->actingAs($editor)->get(adminUrl('/articles/' . $withoutImage->id . '/image'))->assertNotFound();
+});
+
+test('an editor opens the new article form and the edit form of an article', function (): void {
+    /** @var \Tests\TestCase $this */
+    $article = ArticleModel::factory()->create(['slug' => 'existing', 'published' => true]);
+    $editor = UserModel::factory()->withConfirmedTwoFactor()->create();
+
+    $this->actingAs($editor)->get(adminUrl('/articles/create'))
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->component('Articles/Edit')->where('article', expected: null));
+    $this->actingAs($editor)->get(adminUrl('/articles/' . $article->id . '/edit'))
+        ->assertInertia(
+            fn (AssertableInertia $page): AssertableInertia => $page->component('Articles/Edit')
+                ->where('article.slug', 'existing')
+                ->where('article.imageUrl', expected: null)
+                ->where('article.publicUrl', route('blog.show', 'existing')),
+        );
+});
+
+test('deleting an article with a cover image deletes the image file', function (): void {
+    /** @var \Tests\TestCase $this */
+    Storage::disk('local')->put('articles/d.jpg', 'd');
+    $article = ArticleModel::factory()->create(['image_path' => 'articles/d.jpg']);
+    $editor = UserModel::factory()->withConfirmedTwoFactor()->create();
+
+    $this->actingAs($editor)->delete(adminUrl('/articles/' . $article->id));
+
+    Storage::disk('local')->assertMissing('articles/d.jpg');
+});
+
+test('a failed save removes the newly stored image', function (): void {
+    ArticleModel::factory()->create(['slug' => 'taken']);
+    $input = ArticleInputData::from([
+        'slug' => 'taken',
+        'title' => 'T',
+        'description' => 'D',
+        'markdown' => 'M',
+        'published_date' => '2026-12-01',
+        'published' => false,
+    ]);
+
+    expect(fn (): ArticleModel => app(SaveArticleAction::class)(null, $input, UploadedFile::fake()->image('c.jpg')))
+        ->toThrow(QueryException::class);
+    expect(Storage::disk('local')->allFiles('articles'))->toBe([]);
 });

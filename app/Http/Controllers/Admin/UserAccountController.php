@@ -9,7 +9,7 @@ use App\Actions\Admin\CreateUserAccountAction;
 use App\Actions\Admin\DeleteUserAccountAction;
 use App\Data\Admin\UserAccountData;
 use App\Enums\UserRole;
-use App\Exceptions\AdminAccountLockoutException;
+use App\Exceptions\AdminAccountLockout;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserAccountRequest;
 use App\Http\Requests\Admin\UpdateUserRoleRequest;
@@ -44,7 +44,7 @@ final class UserAccountController extends Controller
     {
         try {
             $changeUserRole($this->actor($request), $user, $request->role());
-        } catch (AdminAccountLockoutException $exception) {
+        } catch (AdminAccountLockout $exception) {
             throw ValidationException::withMessages(['role' => $exception->getMessage()]);
         }
 
@@ -55,7 +55,7 @@ final class UserAccountController extends Controller
     {
         try {
             $deleteUserAccount($this->actor($request), $user);
-        } catch (AdminAccountLockoutException $exception) {
+        } catch (AdminAccountLockout $exception) {
             throw ValidationException::withMessages(['user' => $exception->getMessage()]);
         }
 

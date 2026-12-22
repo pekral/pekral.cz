@@ -55,7 +55,7 @@ final class AdminSecurityHeaders
             return '';
         }
 
-        $hotUrl = trim((string) file_get_contents(public_path('hot')));
+        $hotUrl = trim((string) file_get_contents(Vite::hotFile()));
 
         return ' ' . rtrim($hotUrl, '/');
     }

@@ -7,7 +7,7 @@ namespace App\Mcp\Tools;
 use App\Actions\Admin\ChangeUserRoleAction;
 use App\Concerns\UserAccountValidationRules;
 use App\Enums\UserRole;
-use App\Exceptions\AdminAccountLockoutException;
+use App\Exceptions\AdminAccountLockout;
 use App\Repositories\User\UserRepository;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Model;
@@ -34,15 +34,13 @@ final class ChangeUserRoleTool extends UserTool
             return Response::error('User not found.');
         }
 
-        $role = UserRole::tryFrom(is_string($validated['role'] ?? null) ? $validated['role'] : '');
-
-        if ($role === null) {
-            return Response::error('Unknown role.');
-        }
+        $roleValue = $validated['role'];
+        assert(is_string($roleValue));
+        $role = UserRole::from($roleValue);
 
         try {
             $changeUserRole($actor, $user, $role);
-        } catch (AdminAccountLockoutException $exception) {
+        } catch (AdminAccountLockout $exception) {
             return Response::error($exception->getMessage());
         }
 

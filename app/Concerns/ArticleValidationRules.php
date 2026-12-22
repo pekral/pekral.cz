@@ -31,7 +31,7 @@ trait ArticleValidationRules
     protected static function articleImageRules(): array
     {
         return [
-            'image' => ['nullable', File::image()->types(['jpg', 'jpeg'])->max(5 * 1024)],
+            'image' => ['nullable', File::image()->types(['jpg', 'jpeg'])->max(5_120)],
             'remove_image' => ['sometimes', 'boolean'],
         ];
     }

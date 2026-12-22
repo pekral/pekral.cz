@@ -16,7 +16,7 @@ final readonly class RecordAdminLoginTime
 
     public function handle(Login $event): void
     {
-        if (!$this->request->hasSession()) {
+        if ($event->guard !== config()->string('fortify.guard') || !$this->request->hasSession()) {
             return;
         }
 

@@ -15,7 +15,10 @@ use App\Models\UserModel;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Server\Tool;
 use Laravel\Sanctum\Sanctum;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 test('creating an mcp token shows it once and scopes it to the role', function (string $role, array $abilities): void {
     /** @var \Tests\TestCase $this */
@@ -67,6 +70,17 @@ test('a valid editor token lists the article tools over http', function (): void
         ->assertDontSee('list-users-tool');
 });
 
+test('a valid admin token lists the account and settings tools over http', function (): void {
+    /** @var \Tests\TestCase $this */
+    $token = UserModel::factory()->admin()->create()->createToken('agent', ['articles:manage', 'users:manage', 'settings:manage'])->plainTextToken;
+
+    $response = $this->withToken($token)->postJson(adminUrl('/mcp'), ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list']);
+
+    $response->assertOk()
+        ->assertSee('list-users-tool')
+        ->assertSee('update-admin-settings-tool');
+});
+
 test('an editor token sees only the article tools and an admin token sees the user tools too', function (): void {
     $editor = UserModel::factory()->create();
     Sanctum::actingAs($editor, ['articles:manage']);
@@ -103,6 +117,7 @@ test('the article tools create, update, read and delete an article', function ()
     AdminServer::actingAs($editor)->tool(SaveArticleTool::class, ['id' => $article->id, 'published' => true])->assertOk();
     expect($article->refresh()->published)->toBeTrue()->and($article->title)->toBe('From agent');
 
+    AdminServer::actingAs($editor)->tool(ListArticlesTool::class)->assertOk()->assertSee('from-agent');
     AdminServer::actingAs($editor)->tool(GetArticleTool::class, ['id' => $article->id])->assertOk()->assertSee('## Section');
     AdminServer::actingAs($editor)->tool(DeleteArticleTool::class, ['id' => $article->id])->assertOk();
     expect(ArticleModel::query()->count())->toBe(0);
@@ -140,6 +155,27 @@ test('the image tool stores a base64 jpeg and rejects anything else', function (
         'id' => $article->id,
         'image_base64' => base64_encode('<svg onload="alert(1)"></svg>'),
     ])->assertHasErrors();
+    AdminServer::actingAs($editor)->tool(SetArticleImageTool::class, ['id' => $article->id, 'image_base64' => '!!not base64!!'])
+        ->assertHasErrors(['The image is not valid base64.']);
+});
+
+test('the tools that take an id report a missing article or account', function (Tool $tool, array $arguments): void {
+    $admin = UserModel::factory()->admin()->create();
+    Sanctum::actingAs($admin, ['articles:manage', 'users:manage']);
+
+    /** @var array<string, mixed> $arguments */
+    AdminServer::actingAs($admin)->tool($tool, $arguments)->assertHasErrors();
+})->with([
+    'change role' => [new ChangeUserRoleTool(), ['id' => 999, 'role' => 'admin']],
+    'delete article' => [new DeleteArticleTool(), ['id' => 999]],
+    'get article' => [new GetArticleTool(), ['id' => 999]],
+    'save article' => [new SaveArticleTool(), ['id' => 999, 'title' => 'T']],
+    'set article image' => [new SetArticleImageTool(), ['id' => 999, 'remove' => true]],
+]);
+
+test('a tool refuses a caller without the ability even when called directly', function (): void {
+    expect(fn (): mixed => app()->call([new ListArticlesTool(), 'handle'], ['request' => new Request()]))
+        ->toThrow(HttpException::class);
 });
 
 test('the change role tool refuses the caller own account', function (): void {
@@ -149,6 +185,7 @@ test('the change role tool refuses the caller own account', function (): void {
 
     AdminServer::actingAs($admin)->tool(ChangeUserRoleTool::class, ['id' => $admin->id, 'role' => 'editor'])->assertHasErrors();
     AdminServer::actingAs($admin)->tool(ChangeUserRoleTool::class, ['id' => $editor->id, 'role' => 'admin'])->assertOk();
+    AdminServer::actingAs($admin)->tool(ListUsersTool::class)->assertOk()->assertSee($editor->email);
 
     expect($admin->refresh()->isAdmin())->toBeTrue()->and($editor->refresh()->isAdmin())->toBeTrue();
 });

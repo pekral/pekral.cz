@@ -18,6 +18,20 @@ final readonly class SaveArticleAction implements ArchAction
     public function __construct(private ArticleModelManager $articleModelManager) {}
 
     /**
+     * @param array<string, mixed> $attributes
+     */
+    private function persist(?ArticleModel $article, array $attributes): ArticleModel
+    {
+        if (!$article instanceof ArticleModel) {
+            return $this->articleModelManager->create($attributes);
+        }
+
+        $this->articleModelManager->update($article, $attributes);
+
+        return $article;
+    }
+
+    /**
      * Creates the article when $article is null, otherwise updates it. A new image replaces the old one.
      *
      * @throws \Throwable
@@ -32,21 +46,13 @@ final readonly class SaveArticleAction implements ArchAction
             'image_path' => $imagePath,
             'markdown' => $input->markdown,
             'published' => $input->published,
-            'published_date' => $input->published_date,
+            'published_date' => $input->publishedDate,
             'slug' => $input->slug,
             'title' => $input->title,
         ];
 
         try {
-            $saved = DB::transaction(function () use ($article, $attributes): ArticleModel {
-                if (!$article instanceof ArticleModel) {
-                    return $this->articleModelManager->create($attributes);
-                }
-
-                $this->articleModelManager->update($article, $attributes);
-
-                return $article;
-            });
+            $saved = DB::transaction(fn (): ArticleModel => $this->persist($article, $attributes));
         } catch (Throwable $exception) {
             if ($newImagePath !== null) {
                 $this->articleModelManager->deleteImage($newImagePath);

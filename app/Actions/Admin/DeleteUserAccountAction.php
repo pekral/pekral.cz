@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Actions\Admin;
 
-use App\Exceptions\AdminAccountLockoutException;
+use App\Exceptions\AdminAccountLockout;
 use App\ModelManagers\User\UserModelManager;
 use App\Models\UserModel;
 use Illuminate\Support\Facades\DB;
@@ -16,12 +16,12 @@ final readonly class DeleteUserAccountAction implements ArchAction
     public function __construct(private UserModelManager $userModelManager) {}
 
     /**
-     * @throws \App\Exceptions\AdminAccountLockoutException
+     * @throws \App\Exceptions\AdminAccountLockout
      */
     public function __invoke(UserModel $actor, UserModel $user): void
     {
         if ($actor->is($user)) {
-            throw AdminAccountLockoutException::ownAccount();
+            throw AdminAccountLockout::ownAccount();
         }
 
         DB::transaction(function () use ($user): void {

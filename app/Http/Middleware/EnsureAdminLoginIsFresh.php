@@ -17,7 +17,7 @@ final readonly class EnsureAdminLoginIsFresh
 
     public const string SESSION_KEY = 'admin.logged_in_at';
 
-    private const int SECONDS_PER_HOUR = 3600;
+    private const int SECONDS_PER_HOUR = 3_600;
 
     public function __construct(private AuthFactory $auth, private GetAdminSettingsAction $getAdminSettings) {}
 
