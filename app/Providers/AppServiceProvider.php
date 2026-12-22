@@ -22,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultSimpleView('pagination::simple-tailwind');
 
         Gate::define('manage-users', static fn (UserModel $user): bool => $user->isAdmin());
+        Gate::define('manage-settings', static fn (UserModel $user): bool => $user->isAdmin());
 
         Password::defaults(function (): Password {
             $password = Password::min(12)->letters()->mixedCase()->numbers()->symbols();

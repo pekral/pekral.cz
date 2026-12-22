@@ -68,7 +68,7 @@ const destroy = () => {
         <section class="panel space-y-5">
             <div>
                 <label class="label" for="title">Titulek</label>
-                <input id="title" v-model="form.title" class="field" maxlength="200" required @blur="fillSlug">
+                <input id="title" v-model="form.title" class="field field-wide" maxlength="200" required @blur="fillSlug">
                 <InputError :message="form.errors.title" />
             </div>
             <div class="grid gap-5 sm:grid-cols-[1fr_auto]">
@@ -92,7 +92,7 @@ const destroy = () => {
 
         <section class="panel">
             <label class="label" for="markdown">Text článku (Markdown, bez nadpisu H1)</label>
-            <textarea id="markdown" v-model="form.markdown" class="field min-h-[28rem] font-mono leading-relaxed" required />
+            <textarea id="markdown" v-model="form.markdown" class="field field-wide min-h-[28rem] font-mono leading-relaxed" required />
             <InputError :message="form.errors.markdown" />
         </section>
 

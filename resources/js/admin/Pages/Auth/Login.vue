@@ -3,6 +3,8 @@ import { Head, useForm } from '@inertiajs/vue3';
 import AuthCard from '../../Components/AuthCard.vue';
 import InputError from '../../Components/InputError.vue';
 
+defineProps({ status: { type: String, default: null } });
+
 const form = useForm({ email: '', password: '' });
 
 const submit = () => form.post('/login', { onFinish: () => form.reset('password') });
@@ -11,6 +13,9 @@ const submit = () => form.post('/login', { onFinish: () => form.reset('password'
 <template>
     <Head title="Přihlášení" />
     <AuthCard title="Přihlášení">
+        <p v-if="status === 'login-expired'" role="status" class="mb-4 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm text-foreground">
+            Platnost přihlášení vypršela. Přihlas se prosím znovu.
+        </p>
         <form class="space-y-4" @submit.prevent="submit">
             <div>
                 <label class="label" for="email">E-mail</label>

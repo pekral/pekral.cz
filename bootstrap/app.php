@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AdminSecurityHeaders;
+use App\Http\Middleware\EnsureAdminLoginIsFresh;
 use App\Http\Middleware\EnsureTwoFactorIsConfirmed;
 use App\Http\Middleware\EnsureTwoFactorIsNotConfirmed;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
         ]);
         $middleware->alias([
+            'admin.login.fresh' => EnsureAdminLoginIsFresh::class,
             'two-factor.confirmed' => EnsureTwoFactorIsConfirmed::class,
             'two-factor.unconfirmed' => EnsureTwoFactorIsNotConfirmed::class,
         ]);

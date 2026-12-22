@@ -9,5 +9,6 @@ enum McpAbility: string
 
     case ManageArticles = 'articles:manage';
     case ManageUsers = 'users:manage';
+    case ManageSettings = 'settings:manage';
 
 }

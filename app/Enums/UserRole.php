@@ -16,7 +16,7 @@ enum UserRole: string
     public function mcpAbilities(): array
     {
         return match ($this) {
-            self::Admin => [McpAbility::ManageArticles, McpAbility::ManageUsers],
+            self::Admin => [McpAbility::ManageArticles, McpAbility::ManageUsers, McpAbility::ManageSettings],
             self::Editor => [McpAbility::ManageArticles],
         };
     }

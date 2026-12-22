@@ -31,7 +31,7 @@ test('creating an mcp token shows it once and scopes it to the role', function (
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->where('newToken', null));
 })->with([
     'editor' => ['editor', ['articles:manage']],
-    'admin' => ['admin', ['articles:manage', 'users:manage']],
+    'admin' => ['admin', ['articles:manage', 'users:manage', 'settings:manage']],
 ]);
 
 test('a user revokes only their own token', function (): void {

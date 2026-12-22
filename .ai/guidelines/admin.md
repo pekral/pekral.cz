@@ -6,7 +6,8 @@ The admin manages the blog articles and the admin accounts. It runs on its own d
 
 - Authentication is Laravel Fortify with a password and mandatory TOTP two-factor. There is no registration and no password reset. Create the first account with `php artisan admin:create`.
 - A signed-in user without confirmed two-factor reaches only `/two-factor/setup` (`two-factor.confirmed` middleware). Never add an admin route outside that group.
-- Roles are `App\Enums\UserRole`: `admin` manages articles, accounts and settings; `editor` manages articles only. Account routes sit behind `can:manage-users`.
+- Roles are `App\Enums\UserRole`: `admin` manages articles, accounts and settings; `editor` manages articles only. Account routes sit behind `can:manage-users`, settings routes behind `can:manage-settings`.
+- A login is valid for the hours in the admin settings (`admin_settings.login_lifetime_hours`, default `config('admin.login_lifetime_hours')`). `RecordAdminLoginTime` stores the login time in the session and `EnsureAdminLoginIsFresh` (`admin.login.fresh`) signs the user out after that time. Tests get a fresh login time through `actingAs()` in `Tests\TestCase`.
 - `AdminSecurityHeaders` sets a strict CSP with a per-request nonce, frame denial, `no-store` and `noindex`. Do not add inline scripts or inline `<style>`; put admin CSS in `resources/css/admin.css`.
 - Every admin route is inside `Route::domain(config('admin.domain'))` in `routes/admin.php`. The catch-all at the end returns 404 for anything else on that host.
 - Rate limits: `login`, `two-factor` and `mcp` limiters in `FortifyServiceProvider`, plus `throttle` on sensitive POST routes.
@@ -19,7 +20,9 @@ The admin manages the blog articles and the admin accounts. It runs on its own d
 ## Frontend conventions
 
 - Pages live in `resources/js/admin/Pages/`, shared parts in `Components/` and `Layouts/`. Pages under `Auth/` render without the admin layout.
-- The UI is Czech, minimal and dark only. Use the component classes from `admin.css` (`panel`, `field`, `label`, `btn-primary`, `btn-ghost`, `btn-danger`) and the site colour tokens; do not introduce a component library.
+- The UI is Czech, minimal and dark only. The layout, sidebar, form fields and toasts follow the Aicountis admin; the colours are the site colour tokens and the font is the self-hosted Inter in `resources/fonts/inter`.
+- Use the component classes from `admin.css` (`panel`, `field`, `field-wide`, `label`, `btn-primary`, `btn-ghost`, `btn-danger`); do not introduce a component library.
+- Success messages are toasts: redirect with `->with('status', '<key>')` and add the key to `Components/Toaster.vue`. Validation and network errors show a generic error toast automatically; field errors use `InputError`.
 - Use `useForm` for forms. File uploads use `forceFormData`; an update with a file posts with `_method: 'put'`.
 
 ## AI agents (MCP)
