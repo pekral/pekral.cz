@@ -14,6 +14,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\View;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Livewire\Volt\Volt;
 
 Route::get('/', function () {
     return view('welcome');
@@ -83,7 +84,10 @@ Route::get('robots.txt', function () {
 
         User-agent: *
         Allow: /
+        Disallow: /dashboard
+        Disallow: /settings
         Disallow: /livewire
+        Disallow: /verify-email
 
         # Sitemap location
         Sitemap: {$sitemapUrl}
@@ -298,6 +302,20 @@ Route::get('llms.txt', function (GetAllBlogArticlesAction $getAllBlogArticles, G
         'X-Robots-Tag' => 'noindex',
     ]);
 })->name('llms');
+
+Route::view('dashboard', 'dashboard')
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
+
+Route::middleware(['auth'])->group(function (): void {
+    Route::redirect('settings', 'settings/profile');
+
+    Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
+    Volt::route('settings/password', 'settings.password')->name('settings.password');
+    Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
+});
+
+require __DIR__ . '/auth.php';
 
 // Runs inside the "web" group so the 404 page is rendered in the visitor's locale.
 Route::fallback(fn () => response()->view('errors.404', [], 404));

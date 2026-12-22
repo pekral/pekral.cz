@@ -1,4 +1,3 @@
-<div>
 @if($articles->isNotEmpty())
     <section aria-labelledby="latest-from-blog-heading">
         <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -19,4 +18,3 @@
         </ul>
     </section>
 @endif
-</div>

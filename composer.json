@@ -11,19 +11,15 @@
     "require": {
         "php": "^8.5",
         "ext-gd": "*",
-        "inertiajs/inertia-laravel": "^3.8",
-        "laravel/fortify": "^1.45",
         "laravel/framework": "^13.49.0",
-        "laravel/mcp": "^1.4",
-        "laravel/sanctum": "^4.5",
         "laravel/tinker": "^3.2.0",
         "league/commonmark": "^2.11.1",
         "livewire/flux": "^2.22.0",
         "livewire/volt": "^1.11.2",
-        "pekral/arch-app-services": "dev-master",
         "spatie/laravel-cookie-consent": "^3.5.0",
-        "spatie/laravel-data": "^4.24.1",
-        "symfony/yaml": "^8.2.2"
+        "symfony/yaml": "^8.2.2",
+        "pekral/arch-app-services": "dev-master",
+        "spatie/laravel-data": "^4.24.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24.1",

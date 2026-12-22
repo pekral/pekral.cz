@@ -2,10 +2,6 @@
 
 declare(strict_types = 1);
 
-beforeEach(function (): void {
-    createBlogArticles();
-});
-
 test('rss feed lists every blog article with its permalink', function (): void {
     /** @var \Tests\TestCase $this */
     $response = $this->get('/feed.xml');
@@ -23,7 +19,7 @@ test('rss feed lists every blog article with its permalink', function (): void {
     assert(is_string($content));
     $xml = simplexml_load_string($content);
     assert($xml !== false);
-    expect($xml->channel->item)->toHaveCount(2);
+    expect($xml->channel->item)->toHaveCount(3);
 });
 
 test('guest pages link the rss feed in the head', function (): void {
