@@ -106,6 +106,13 @@ test('admin pages carry the security headers and public pages are not served on 
     $this->get(adminUrl('/blog'))->assertNotFound();
 });
 
+test('admin pages served over https enable strict transport security', function (): void {
+    /** @var \Tests\TestCase $this */
+    $response = $this->get('https://' . config()->string('admin.domain') . '/login');
+
+    $response->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+});
+
 test('the content security policy allows the vite dev server only while it runs', function (): void {
     /** @var \Tests\TestCase $this */
     $hotFile = sys_get_temp_dir() . '/vite-hot-' . bin2hex(random_bytes(8));
