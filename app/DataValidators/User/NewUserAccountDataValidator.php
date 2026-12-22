@@ -20,8 +20,8 @@ final readonly class NewUserAccountDataValidator implements ArchDataValidator
     public function assertValid(NewUserAccountData $account): void
     {
         Validator::make([
-            'name' => $account->name,
             'email' => $account->email,
+            'name' => $account->name,
             'password' => $account->password,
             'role' => $account->role->value,
         ], self::newUserAccountRules())->validate();

@@ -12,7 +12,9 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 
-#[Description('Change the admin settings. login_lifetime_hours (1 to 24) is how long a login with two-factor authentication stays valid before the next login is required. Admin only.')]
+#[Description(
+    value: 'Change the admin settings. login_lifetime_hours (1 to 24) is how long a login with two-factor authentication stays valid before the next login is required. Admin only.',
+)]
 final class UpdateAdminSettingsTool extends SettingsTool
 {
 

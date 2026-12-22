@@ -28,7 +28,6 @@ class UserModel extends Authenticatable
 {
 
     use HasApiTokens;
-
     /** @use \Illuminate\Database\Eloquent\Factories\HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
     use Notifiable;

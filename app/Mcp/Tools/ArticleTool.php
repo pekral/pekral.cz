@@ -21,15 +21,15 @@ abstract class ArticleTool extends RoleScopedTool
     protected function presentArticle(ArticleModel $article, bool $withMarkdown): array
     {
         return [
+            ...($withMarkdown ? ['markdown' => $article->markdown] : []),
+            'description' => $article->description,
+            'has_image' => $article->hasImage(),
             'id' => $article->id,
+            'public_url' => $article->published ? route('blog.show', $article->slug) : null,
+            'published' => $article->published,
+            'published_date' => $article->published_date->toDateString(),
             'slug' => $article->slug,
             'title' => $article->title,
-            'description' => $article->description,
-            'published_date' => $article->published_date->toDateString(),
-            'published' => $article->published,
-            'has_image' => $article->hasImage(),
-            'public_url' => $article->published ? route('blog.show', $article->slug) : null,
-            ...($withMarkdown ? ['markdown' => $article->markdown] : []),
         ];
     }
 

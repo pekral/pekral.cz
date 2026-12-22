@@ -25,21 +25,21 @@ final readonly class SaveArticleAction implements ArchAction
     public function __invoke(?ArticleModel $article, ArticleInputData $input, ?UploadedFile $image = null, bool $removeImage = false): ArticleModel
     {
         $previousImagePath = $article?->image_path;
-        $newImagePath = $image === null ? null : $this->articleModelManager->storeImage($image);
+        $newImagePath = !$image instanceof UploadedFile ? null : $this->articleModelManager->storeImage($image);
         $imagePath = $newImagePath ?? ($removeImage ? null : $previousImagePath);
         $attributes = [
+            'description' => $input->description,
+            'image_path' => $imagePath,
+            'markdown' => $input->markdown,
+            'published' => $input->published,
+            'published_date' => $input->published_date,
             'slug' => $input->slug,
             'title' => $input->title,
-            'description' => $input->description,
-            'markdown' => $input->markdown,
-            'published_date' => $input->published_date,
-            'published' => $input->published,
-            'image_path' => $imagePath,
         ];
 
         try {
             $saved = DB::transaction(function () use ($article, $attributes): ArticleModel {
-                if ($article === null) {
+                if (!$article instanceof ArticleModel) {
                     return $this->articleModelManager->create($attributes);
                 }
 

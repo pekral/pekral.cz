@@ -9,12 +9,13 @@ use App\Concerns\ArticleValidationRules;
 use App\Data\ArticleInputData;
 use App\Repositories\Blog\ArticleRepository;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 
-#[Description('Set or remove the cover image of a blog article. Send the image as base64 (JPEG only, at most 5 MB), or remove=true to delete it.')]
+#[Description(value: 'Set or remove the cover image of a blog article. Send the image as base64 (JPEG only, at most 5 MB), or remove=true to delete it.')]
 final class SetArticleImageTool extends ArticleTool
 {
 
@@ -32,7 +33,7 @@ final class SetArticleImageTool extends ArticleTool
         ]);
         $article = $articleRepository->findOneByParams(['id' => $validated['id']]);
 
-        if ($article === null) {
+        if (!$article instanceof Model) {
             return Response::error('Article not found.');
         }
 
@@ -40,14 +41,14 @@ final class SetArticleImageTool extends ArticleTool
         validator(['image' => $image], self::articleImageRules())->validate();
 
         $input = ArticleInputData::from([
-            'slug' => $article->slug,
-            'title' => $article->title,
             'description' => $article->description,
             'markdown' => $article->markdown,
-            'published_date' => $article->published_date->toDateString(),
             'published' => $article->published,
+            'published_date' => $article->published_date->toDateString(),
+            'slug' => $article->slug,
+            'title' => $article->title,
         ]);
-        $saved = $saveArticle($article, $input, $image, removeImage: $image === null && (bool) ($validated['remove'] ?? false));
+        $saved = $saveArticle($article, $input, $image, removeImage: !$image instanceof UploadedFile && (bool) ($validated['remove'] ?? false));
 
         return Response::json($this->presentArticle($saved, withMarkdown: false));
     }

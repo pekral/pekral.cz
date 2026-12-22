@@ -12,7 +12,7 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('List the admin accounts with their role (admin or editor) and whether two-factor authentication is set up. Admin only.')]
+#[Description(value: 'List the admin accounts with their role (admin or editor) and whether two-factor authentication is set up. Admin only.')]
 #[IsReadOnly]
 final class ListUsersTool extends UserTool
 {

@@ -62,7 +62,7 @@ final class ArticleModel extends Model
     #[Scope]
     protected function visibleOn(Builder $query, string $date): void
     {
-        $query->where('published', true)->where('published_date', '<=', $date);
+        $query->where('published', operator: true)->where('published_date', '<=', $date);
     }
 
     /**
@@ -71,9 +71,9 @@ final class ArticleModel extends Model
     protected function casts(): array
     {
         return [
-            'published_date' => 'immutable_date',
-            'published' => 'boolean',
             'created_at' => 'immutable_datetime',
+            'published' => 'boolean',
+            'published_date' => 'immutable_date',
             'updated_at' => 'immutable_datetime',
         ];
     }

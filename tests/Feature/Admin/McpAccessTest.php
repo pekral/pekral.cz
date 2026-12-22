@@ -26,12 +26,14 @@ test('creating an mcp token shows it once and scopes it to the role', function (
     $token = $user->tokens()->sole();
     expect($token->abilities)->toBe($abilities)->and($token->expires_at)->not->toBeNull();
     $this->actingAs($user)->get(adminUrl('/mcp-access'))
-        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->component('Mcp/Index')->has('tokens', 1)->whereType('newToken', 'string'));
+        ->assertInertia(
+            fn (AssertableInertia $page): AssertableInertia => $page->component('Mcp/Index')->has('tokens', 1)->whereType('newToken', 'string'),
+        );
     $this->actingAs($user)->get(adminUrl('/mcp-access'))
-        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->where('newToken', null));
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->where('newToken', expected: null));
 })->with([
-    'editor' => ['editor', ['articles:manage']],
     'admin' => ['admin', ['articles:manage', 'users:manage', 'settings:manage']],
+    'editor' => ['editor', ['articles:manage']],
 ]);
 
 test('a user revokes only their own token', function (): void {

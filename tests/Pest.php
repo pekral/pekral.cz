@@ -52,16 +52,16 @@ function createBlogArticles(): void
     Storage::disk('local')->put('articles/vibe.jpg', UploadedFile::fake()->image('vibe.jpg')->getContent());
 
     ArticleModel::factory()->create([
-        'slug' => 'vibe-coding-with-ai-good-servant-bad-master',
-        'title' => 'Vibe coding with AI — good servant, bad master?',
+        'image_path' => 'articles/vibe.jpg',
         'markdown' => "Intro about my workflow.\n\n## It starts like any other project\n\nText.",
         'published_date' => '2026-02-04',
-        'image_path' => 'articles/vibe.jpg',
+        'slug' => 'vibe-coding-with-ai-good-servant-bad-master',
+        'title' => 'Vibe coding with AI — good servant, bad master?',
     ]);
     ArticleModel::factory()->create([
+        'published_date' => '2026-01-10',
         'slug' => 'cursor-editor-ai-productivity-developer',
         'title' => 'Cursor Editor for developers',
-        'published_date' => '2026-01-10',
     ]);
 }
 

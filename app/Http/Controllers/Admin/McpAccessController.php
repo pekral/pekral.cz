@@ -26,11 +26,11 @@ final class McpAccessController extends Controller
         $user = $this->currentUser($request);
 
         return Inertia::render('Mcp/Index', [
-            'endpoint' => route('admin.mcp'),
             'abilities' => array_map(static fn (McpAbility $ability): string => $ability->value, $user->role->mcpAbilities()),
+            'endpoint' => route('admin.mcp'),
+            'newToken' => $request->session()->get('mcp_token'),
             'tokens' => $userRepository->getApiTokens($user)
                 ->map(static fn (PersonalAccessToken $token): McpTokenListItemData => McpTokenListItemData::fromModel($token)),
-            'newToken' => $request->session()->get('mcp_token'),
         ]);
     }
 

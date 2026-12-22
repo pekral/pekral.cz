@@ -27,9 +27,9 @@ final class UserAccountController extends Controller
     public function index(UserRepository $userRepository): Response
     {
         return Inertia::render('Users/Index', [
+            'roles' => array_map(static fn (UserRole $role): string => $role->value, UserRole::cases()),
             'users' => $userRepository->getAllOrderedByName()
                 ->map(static fn (UserModel $user): UserAccountData => UserAccountData::fromModel($user)),
-            'roles' => array_map(static fn (UserRole $role): string => $role->value, UserRole::cases()),
         ]);
     }
 
