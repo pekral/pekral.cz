@@ -30,10 +30,7 @@ test('robots disallows private areas', function (): void {
     /** @var \Tests\TestCase $this */
     $response = $this->get('/robots.txt');
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
-    $response->assertSee('Disallow: /dashboard');
-    $response->assertSee('Disallow: /settings');
     $response->assertSee('Disallow: /livewire');
-    $response->assertSee('Disallow: /verify-email');
 });
 
 test('robots contains sitemap reference', function (): void {

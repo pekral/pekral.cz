@@ -4,34 +4,43 @@ declare(strict_types = 1);
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\McpAbility;
+use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Str;
+use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Sanctum\HasApiTokens;
 use Override;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property \App\Enums\UserRole $role
+ * @property string|null $two_factor_secret
+ * @property \Carbon\CarbonImmutable|null $two_factor_confirmed_at
+ */
 #[UseFactory(factoryClass: UserFactory::class)]
 class UserModel extends Authenticatable
 {
 
+    use HasApiTokens;
+
     /** @use \Illuminate\Database\Eloquent\Factories\HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
     use Notifiable;
+    use TwoFactorAuthenticatable;
 
     /**
-     * The table keeps its name; Eloquent would infer "user_models" from the class name.
-     *
      * @var string
      */
     #[Override]
     protected $table = 'users';
 
     /**
-     * The attributes that are mass assignable.
-     *
      * @var list<string>
      */
     #[Override]
@@ -39,34 +48,36 @@ class UserModel extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
-     *
      * @var list<string>
      */
     #[Override]
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
-    /**
-     * Get the user's initials
-     */
-    public function initials(): string
+    public function isAdmin(): bool
     {
-        return Str::of($this->name)
-            ->explode(' ')
-            ->take(2)
-            ->map(static fn ($word) => Str::substr($word, 0, 1))
-            ->implode('');
+        return $this->role === UserRole::Admin;
+    }
+
+    public function hasConfirmedTwoFactor(): bool
+    {
+        return $this->two_factor_secret !== null && $this->two_factor_confirmed_at !== null;
+    }
+
+    public function canUseMcpAbility(McpAbility $ability): bool
+    {
+        return $this->role->allowsMcpAbility($ability) && $this->tokenCan($ability->value);
     }
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -74,6 +85,8 @@ class UserModel extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
+            'two_factor_confirmed_at' => 'immutable_datetime',
         ];
     }
 

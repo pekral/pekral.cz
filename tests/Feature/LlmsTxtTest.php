@@ -17,6 +17,7 @@ beforeEach(function (): void {
         ], 200),
         'raw.githubusercontent.com/*' => Http::response([], 404),
     ]);
+    createBlogArticles();
 });
 
 test('llms.txt describes the site, its pages and articles for ai agents', function (): void {

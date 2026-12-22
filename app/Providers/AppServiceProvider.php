@@ -4,24 +4,14 @@ declare(strict_types = 1);
 
 namespace App\Providers;
 
-use App\Repositories\BlogContentRepository;
+use App\Models\UserModel;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
-
-    /**
-     * Register any application services.
-     */
-    public function register(): void
-    {
-        $contentPath = config('blog.content_path');
-        $this->app->singleton(
-            BlogContentRepository::class,
-            static fn (): BlogContentRepository => new BlogContentRepository(is_string($contentPath) ? $contentPath : base_path('content/blog')),
-        );
-    }
 
     /**
      * Bootstrap any application services.
@@ -30,6 +20,14 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::defaultView('pagination::tailwind');
         Paginator::defaultSimpleView('pagination::simple-tailwind');
+
+        Gate::define('manage-users', static fn (UserModel $user): bool => $user->isAdmin());
+
+        Password::defaults(function (): Password {
+            $password = Password::min(12)->letters()->mixedCase()->numbers()->symbols();
+
+            return $this->app->isProduction() ? $password->uncompromised() : $password;
+        });
     }
 
 }

@@ -11,6 +11,7 @@
         <env name="APP_KEY" value="base64:5p7Qx16nOeyN49X6rasbzeDvd9SKcifmgddRF9/oL58="/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BLOG_IMPORT_PATH" value=""/>
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>

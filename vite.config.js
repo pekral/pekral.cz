@@ -4,6 +4,7 @@ import {
 } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import tailwindcss from "@tailwindcss/vite";
+import vue from '@vitejs/plugin-vue';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -41,8 +42,20 @@ export default defineConfig(({ mode }) => {
     return {
         plugins: [
             laravel({
-                input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/fe.js', 'resources/css/fe.css'],
+                input: [
+                    'resources/css/app.css',
+                    'resources/js/app.js',
+                    'resources/js/fe.js',
+                    'resources/css/fe.css',
+                    'resources/css/admin.css',
+                    'resources/js/admin/app.js',
+                ],
                 refresh: true,
+            }),
+            vue({
+                template: {
+                    transformAssetUrls: { base: null, includeAbsolute: false },
+                },
             }),
             tailwindcss(),
         ],
