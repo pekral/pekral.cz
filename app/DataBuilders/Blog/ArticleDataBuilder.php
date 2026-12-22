@@ -26,7 +26,7 @@ final readonly class ArticleDataBuilder
 
     public function build(ArticleModel $article): ArticleData
     {
-        $htmlContent = $this->createConverter()->convert($article->markdown)->getContent();
+        $htmlContent = $this->renderMarkdown($article->markdown);
 
         return new ArticleData(
             slug: $article->slug,
@@ -38,6 +38,11 @@ final readonly class ArticleDataBuilder
             readingTimeMinutes: $this->computeReadingTimeMinutes($htmlContent),
             headings: $this->extractHeadingsFromHtml($htmlContent),
         );
+    }
+
+    public function renderMarkdown(string $markdown): string
+    {
+        return $this->createConverter()->convert($markdown)->getContent();
     }
 
     /**

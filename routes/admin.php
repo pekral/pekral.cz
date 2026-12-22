@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\ArticlePreviewController;
 use App\Http\Controllers\Admin\McpAccessController;
 use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Controllers\Admin\TwoFactorSetupController;
@@ -33,6 +34,7 @@ Route::domain((string) config('admin.domain'))->group(function (): void {
             Route::middleware('two-factor.confirmed')->name('admin.')->group(function (): void {
                 Route::redirect('/', '/articles')->name('home');
                 Route::get('/articles/{article}/image', [ArticleController::class, 'image'])->name('articles.image');
+                Route::post('/articles/preview', ArticlePreviewController::class)->middleware('throttle:60,1')->name('articles.preview');
                 Route::resource('articles', ArticleController::class)->except('show');
 
                 Route::get('/mcp-access', [McpAccessController::class, 'index'])->name('mcp.index');
