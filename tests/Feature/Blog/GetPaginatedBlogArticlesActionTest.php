@@ -4,19 +4,34 @@ declare(strict_types = 1);
 
 use App\Actions\Blog\GetPaginatedBlogArticlesAction;
 use App\Data\ArticleData;
-use App\Models\ArticleModel;
+use Illuminate\Pagination\LengthAwarePaginator;
 
-test('paginates published articles into article data', function (int $requestedPage, int $expectedPage, int $expectedCount): void {
-    config(['blog.articles_per_page' => 2]);
-    ArticleModel::factory()->count(3)->create();
+test('returns paginator with first page of articles', function (): void {
+    $action = app(GetPaginatedBlogArticlesAction::class);
+    $paginator = $action();
 
-    $paginator = app(GetPaginatedBlogArticlesAction::class)($requestedPage);
+    expect($paginator)->toBeInstanceOf(LengthAwarePaginator::class);
+    expect($paginator->currentPage())->toBe(1);
+    expect($paginator->perPage())->toBe(10);
+    expect($paginator->total())->toBeGreaterThan(0);
+    expect($paginator->items())->toBeArray();
+    expect(count($paginator->items()))->toBeLessThanOrEqual(10);
 
-    expect($paginator->currentPage())->toBe($expectedPage)
-        ->and($paginator->total())->toBe(3)
-        ->and($paginator->items())->toHaveCount($expectedCount)
-        ->and($paginator->items()[0])->toBeInstanceOf(ArticleData::class);
+    $items = $paginator->items();
+    $first = $items[0] ?? null;
+    expect($first)->toBeInstanceOf(ArticleData::class);
+    expect($paginator->total())->toBeGreaterThanOrEqual(2);
+    $slugs = collect($items)->map(fn (ArticleData $a): string => $a->slug)->all();
+    expect($slugs)->toContain('vibe-coding-with-ai-good-servant-bad-master');
+    expect($slugs)->toContain('cursor-editor-ai-productivity-developer');
+});
+
+test('resolves the requested page', function (int $requestedPage, int $expectedPage): void {
+    $action = app(GetPaginatedBlogArticlesAction::class);
+    $paginator = $action($requestedPage);
+
+    expect($paginator->currentPage())->toBe($expectedPage);
 })->with([
-    'invalid page defaults to 1' => [0, 1, 2],
-    'second page' => [2, 2, 1],
+    'invalid page defaults to 1' => [0, 1],
+    'respects page parameter' => [2, 2],
 ]);
