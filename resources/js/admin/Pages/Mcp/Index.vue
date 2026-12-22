@@ -19,7 +19,7 @@ const revoke = (token) => {
 };
 
 const token = computed(() => props.newToken ?? '<TVŮJ_TOKEN>');
-const abilityLabel = { 'articles:manage': 'správa článků', 'users:manage': 'správa účtů' };
+const abilityLabel = { 'articles:manage': 'správa článků', 'users:manage': 'správa účtů', 'settings:manage': 'nastavení adminu' };
 
 const clients = computed(() => [
     {
