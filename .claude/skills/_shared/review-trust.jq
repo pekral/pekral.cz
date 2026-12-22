@@ -38,6 +38,24 @@ def review_reports:
 def newest_trusted_report:
   [review_reports[] | select(trusted_review)] | sort_by(.createdAt // "") | last // empty;
 
+# carry_forward_pr_author — the input is a trusted review candidate. True when the PR author is also its author,
+# or when its marker names the PR author. `review-carry-forward.sh decide` uses this only after selecting the newest
+# trusted report: excluding it before selection would incorrectly reuse an older report. Other consumers deliberately
+# keep `newest_trusted_report`, because this rule is specific to reuse rather than to merge evidence or finding history.
+def canonical_github_author: type == "string" and length > 0;
+def same_github_login($left; $right):
+  ($left | canonical_github_author) and ($right | canonical_github_author)
+  and (($left | ascii_downcase) == ($right | ascii_downcase));
+def carry_forward_pr_author($pr_author):
+  same_github_login(.author; $pr_author)
+  or (($pr_author | canonical_github_author) and (.body | type) == "string"
+      and ((.body | ascii_downcase) | contains("<!-- cr-comment:actor=\($pr_author | ascii_downcase) -->")));
+
+# trusted_review($pr_author) — the carry-forward overload of trusted_review. It keeps the generic zero-argument
+# predicate intact for merge evidence and finding history, while decide rejects a selected PR-author report in place.
+def trusted_review($pr_author):
+  ($pr_author | canonical_github_author) and trusted_review and (carry_forward_pr_author($pr_author) | not);
+
 # trusted_github_comment — the input is one GitHub loader comment, review submission, or line-anchored review
 # comment. True when a write-access account wrote it and it carries no agent marker.
 def trusted_github_comment:
@@ -46,7 +64,35 @@ def trusted_github_comment:
 # trusted_jira_comment($actor; $assignee) — the input is one JIRA loader comment. True when it carries no agent
 # marker and its author is the operator's account ($actor, the account ID jira-actor.sh resolves) or the issue's
 # assignee ($assignee, a display name: the weaker fallback rules/compound-engineering/tracker.md names).
+# jira_summary — the retired byline of an older summary. A summary now carries the `cr-comment:actor=` marker, which agent_marker finds; this read-only test keeps the older ones machine output.
+def jira_summary: type == "string" and (sub("^([ \\t\\u0000]*\\R)+"; "") | ltrimstr("🤖 ") | startswith("AI Olympus · "));
+
+def jira_machine_output: agent_marker or jira_summary;
+
 def trusted_jira_comment($actor; $assignee):
-  (.body | type) == "string" and (.body | agent_marker | not)
+  (.body | type) == "string" and (.body | jira_machine_output | not)
   and ((($actor | type) == "string" and $actor != "" and .authorAccountId == $actor)
     or (($assignee | type) == "string" and $assignee != "" and .author == $assignee));
+
+# Assignment candidates include the named product role and prefer Jira's stable assignee ID.
+def jira_assignment_comment($actor; $product_owner; $assignee_id; $assignee):
+  trusted_jira_comment($actor; (if $assignee_id == "" then $assignee else "" end))
+  or ((.body | type) == "string" and (.body | jira_machine_output | not)
+      and .authorAccountId != null and .authorAccountId != ""
+      and (.authorAccountId == $product_owner or .authorAccountId == $assignee_id));
+
+# This identifies a candidate for assignment review. The reviewer determines
+# whether the text contains an explicit decision before applying it.
+def jira_relayed_operator_note($actor; $digest):
+  ($actor != "" and ($digest | test("^[a-f0-9]{16}$")))
+  and .authorAccountId == $actor and (.body | type) == "string"
+  and (.body | jira_summary | not)
+  and (.body | [scan("([a-z][a-z0-9-]*):actor=") | .[0]] == ["operator-decision"])
+  and (.body | split("\n") | map(select(test("\\S"))) | last // ""
+       | test("^\\s*_?operator-decision:actor=" + $digest + "_?\\s*$"));
+
+# Jira review summaries authenticate by account ID and the publisher's collapsed actor marker.
+def trusted_jira_report($actor; $marker):
+  ($actor != "" and ($marker | test("^[a-f0-9]{16}$")))
+  and .authorAccountId == $actor and (.body | type) == "string"
+  and (.body | split("\n") | any(test("^\\s*_?cr-comment:actor=" + $marker + "(?: lines=[a-f0-9,]+)?(?: head=[a-f0-9]+)?_?\\s*$")));

@@ -2,7 +2,7 @@
 # github-target.sh — shared library: which GitHub item a wrapper writes to, and which account writes.
 #
 # Sourced, not executed, by `skills/code-review-github/scripts/upsert-comment.sh` and
-# `skills/code-review-github/scripts/post-inline-review.sh`. Both resolve the same two things before their
+# `commands/_shared/code-review-github/post-inline-review.sh`. Both resolve the same two things before their
 # first GitHub call, and both must resolve them the same way, so the code exists here once.
 #
 # The caller sets PROG (the script name its messages start with) before it calls a function.
@@ -13,7 +13,8 @@
 #   Sets OWNER, REPO, NUMBER, and NWO (`owner/repo`). On a problem it prints the message on stderr and
 #   returns 1. The caller decides the exit code; this function never exits.
 #
-# github_actor_resolve
+# github_actor_resolve <hostname-or-empty>
+#   An empty hostname keeps the GitHub CLI default for legacy callers.
 #   Sets ACTOR to the login of the account `gh` is authenticated as, through `gh api user --jq .login`.
 #   A transient failure (rate limit, network error, token refresh) is retried up to three times, and the
 #   last stderr of `gh` is part of the message. On a problem it prints the message on stderr and returns 3.
@@ -34,7 +35,8 @@ github_target_from_remote() {
     return 1
   fi
   printf '%s' "$remote" \
-    | sed -E -e 's#^git@github\.com:#https://github.com/#' -e 's#\.git$##' \
+    | sed -E -e 's#^git@github\.com:#https://github.com/#' -e 's#^ssh:/{2}git@github\.com/#https://github.com/#' \
+      -e 's#^(https?:/{2})[^/@]+@github\.com/#\1github.com/#' -e 's#\.git$##' \
     | sed -nE 's#^https?://github\.com/([^/]+)/([^/]+).*#\1 \2#p'
 }
 
@@ -71,11 +73,15 @@ github_target_resolve() {
 
 github_actor_resolve() {
   local attempt err_file err=""
+  local -a host=()
+  if [[ -n "${1:-}" ]]; then
+    host=(--hostname "$1")
+  fi
   ACTOR=""
   err_file="$(mktemp)"
   for attempt in 1 2 3; do
     : >"$err_file"
-    if ACTOR="$(gh api user --jq .login 2>"$err_file")" && [[ -n "$ACTOR" ]]; then
+    if ACTOR="$(gh api ${host[@]+"${host[@]}"} user --jq .login 2>"$err_file")" && [[ -n "$ACTOR" ]]; then
       rm -f "$err_file"
       return 0
     fi

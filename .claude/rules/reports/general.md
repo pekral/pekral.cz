@@ -8,6 +8,8 @@ paths:
 
 Every report a skill publishes to an issue tracker **must be written in the same language as the source assignment**, and **must never mix that language with another natural language inside the same comment**. When the GitHub issue / JIRA ticket / Bugsnag-linked issue description is in Czech, the published report is fully in Czech; when it is in English, the report is fully in English. Pick the assignment language and stay in it for every prose sentence of the comment — no parenthetical bilingual hints, no half-translated headings, no English boilerplate dropped into a Czech body.
 
+Open comment summaries directly with their content. Use no `TL;DR` heading or label in a published comment.
+
 The rule applies to every tracker target and every tracker output:
 
 - non-technical PR / issue / JIRA summaries (`pr-summary`, `assignment-compliance-check`, `tester-cookbook`)
@@ -36,12 +38,12 @@ The exception does **not** extend to the reports below. On GitHub, the manifest 
 - the JIRA-side comment from `code-review-jira` (delegated to `pr-summary`) — that follows the assignment language
 - the assignment-compliance comment from `assignment-compliance-check` — that follows the assignment language
 - the `pr-summary` comment, regardless of where it is posted — that follows the assignment language. GitHub and Bugsnag carry the same shape: *What changed* (Problem / Cause / Result / What I fixed, plus the conditional *Side benefit* / *Filed separately* fields), then *How to test*, then a closing line linking the PR and the source issue, plus any conditional *Clarifying questions* / *Assignment Compliance* blocks.
-JIRA carries its own shape on every run — no status line, *Acceptance criteria* only when the assignment states explicit criteria, *Review findings*, *What changed* and *Impact after deployment* as a TL;DR each, then the same closing line and a footer, with each open question inside the bullet it concerns — and no *How to test*, for the reason *A JIRA comment is written for a non-technical reader* below states (`@skills/pr-summary/SKILL.md` *The JIRA shape*). The section headings and the field labels are part of the report's prose, so they are translated too — a Czech assignment renders *Co se změnilo*, *Jak otestovat*, and *Co může změna ovlivnit po nasazení*, never an English heading above Czech prose.
-On GitHub and Bugsnag one exception replaces *How to test*: a review-only run (`/report-code-review`) passes `review-only`, and `pr-summary` renders *Review findings* in its place — a plain-language retelling of the points of the GitHub review that must be resolved, which invites the reader's feedback (`@skills/pr-summary/SKILL.md` *Review-only run*).
+JIRA follows the publication layout in `@skills/pr-summary/references/jira-shape.md`. Translate the headings. In a published Czech code review use *Nálezy z kontroly kódu*, *Co interaktivně otestovat před sloučením* when there is pending work, and *Co se změnilo a co to ovlivní*. Use ❌ for failed scenarios, ⚠️ for pending interactive work and ✅ for passed scenarios. Keep technical testing instructions on the pull request, whose description carries them under the length limit of `@rules/git/pull-requests.md` *PR Content Requirements*.
+On GitHub and Bugsnag one exception replaces *How to test*: a review-only run (`/report-code-review`) passes `review-only`, and `pr-summary` renders *Review findings* in its place — a retelling of the points of the GitHub review that must be resolved (`@skills/pr-summary/SKILL.md` *Review-only run*). On GitHub that review-only comment is technical output for programmers, so it takes the English exception above as a whole comment (`@skills/pr-summary/SKILL.md` *The GitHub shape of `Review findings`*, owner decision of 2026-12-04).
 
 ### Project override — `language.github` in the manifest
 
-A project can fix the language of everything it publishes to GitHub. It sets `language.github` in its manifest (`@rules/general/general.md` *Project manifest*). A run reads the manifest from the default branch through `skills/_shared/read-manifest.sh`, never from the working tree. When the key is set, every report published to GitHub is written in that language, whatever the assignment language is:
+A project can fix the language of everything it publishes to GitHub. It sets `language.github` in its manifest (`@rules/general/general.md` *Project manifest*). A run reads the manifest from the default branch through `<commands>/_shared/read-manifest.sh`, never from the working tree. When the key is set, every report published to GitHub is written in that language, whatever the assignment language is:
 
 - the technical code-review comment on the pull request — the exception above,
 - the non-technical mirror on a linked GitHub issue,
@@ -92,7 +94,7 @@ The section is binding on **every** comment a skill or an agent publishes to a J
 - file paths and line numbers
 - commit SHAs, diff fingerprints, branch names
 - quality-gate results, CI status, test / assertion counts, coverage figures
-- severity labels, finding counts, rule references
+- severity labels, finding counts, rule references — the one count allowed is the number of points and questions left before the merge, which the opening deploy verdict states in words; a finding shows its severity only by its icon and colour (`@skills/pr-summary/references/jira-shape.md` item 10)
 - code blocks, and the names of internal layers (Action, Repository, Data Builder)
 
 An item on this list is **removed, never annotated**. A comment that says *"the head SHA is omitted here"* has still spent the reader's attention on the head SHA.
@@ -100,16 +102,16 @@ An item on this list is **removed, never annotated**. A comment that says *"the 
 ### Three exceptions, and there is no fourth
 
 1. **A string the end user sees is quoted verbatim.** A button label, a menu item, an error message the tester has to match, a toggle name, a value typed into a field. The tester matches it character by character in the application, so a translation or a paraphrase destroys its purpose. Quoting it is not a technical note; it is the input the step needs.
-2. **One pull-request link at the end.** That is navigation, not a technical note, and the tracker must point at the work it describes.
-3. **Links to related tracker items and to the product documentation.** A link to a tracker item the reader acts on — the known issue, the duplicate, the follow-up — and a link to an article of the project's customer-facing product documentation (the help centre; the manifest key `product-docs` names it when set). They are navigation, like the pull-request link: the reader opens them to act, never to read code. A link to code, a commit, a CI run, or a log stays banned.
+2. **Links into the pull request.** The line under the findings heading that links the whole change of the pull request, and the link at the end of each finding to its file and line in the changes of the pull request, or to the pull request that fixes it. A finding about code outside the pull request that no pull request fixes ends with the link to its file and line in the task repository at the reviewed head commit, the `Reviewed revision:` of the code-review report (owner decision of 2026-11-25). That is navigation, not a technical note, and the tracker must point at the work it describes. The label of such a link is fixed text, never a path or a line number, and `@skills/pr-summary/references/jira-shape.md` owns the shape.
+3. **Links to related tracker items and to the product documentation.** A link to a tracker item the reader acts on — the known issue, the duplicate, the follow-up — and a link to an article of the project's customer-facing product documentation (the help centre; the manifest key `product-docs` names it when set). They are navigation, like the pull-request link: the reader opens them to act, never to read code. Any other link to code, a commit, a CI run, or a log stays banned.
 
 ### The technical evidence moves to the pull request; it does not disappear
 
 Nothing on the banned list is lost. Every one of those facts belongs on the **pull-request comment**, which is where `@skills/merge-github-pr/SKILL.md` reads it: the head SHA, the effective diff fingerprint, the quality-gate command and its verdict, the CI statuses, the coverage figures, the finding counts, and the severity labels. That comment is the merge gate's evidence and the reviewer's report. This section moves that content to the surface that consumes it. It never deletes it, and it is never a reason to stop producing it. Read this section as a loss of information and the next agent works around it in good faith.
 
-### Length — 3 000 characters
+### Length — 3 000 characters, 4 500 for the code-review summary
 
-A JIRA comment fits within **3 000 characters**, counted over the published body. When it overflows, shorten *What changed* first, then merge *Impact after deployment* bullets. **Never drop an *Acceptance criteria* bullet or a *Review findings* bullet**: those are what the reader decides on. A JIRA comment carries no *How to test*; the steps a tester follows live on the GitHub pull request, whose description carries them under the length limit of `@rules/git/pull-requests.md` *PR Content Requirements*.
+A JIRA comment fits within **3 000 characters**, and the `pr-summary` code-review comment within **4 500 characters**, counted over the visible text of the published body: a link counts its label, never its address. When it overflows, shorten the wording of *What changed and what it affects* first, keeping each of its facts. Retain every actionable finding and historical question in a code review. Retain every open acceptance criterion in a merge-preparation summary. Test scenarios give concrete prerequisites, actions and expected results.
 
 ### Boundary — this section and the GitHub-PR English exception never fire on the same comment
 

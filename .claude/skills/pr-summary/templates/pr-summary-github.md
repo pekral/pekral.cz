@@ -17,9 +17,13 @@
 
 ## How to test
 
-1. [The scenario's starting point, with concrete inputs — account, URL, entity name, value typed in. When the change is reachable only behind a test parameter, this step enables it, naming the exact toggle and value. Then the must-hold outcome: what the tester must see for the step to pass.]
+1. **[Scenario title]** *(local testability: yes | yes, when … | no, because …)* — [The scenario's starting point, with concrete inputs — account, URL, entity name, value typed in. When the change is reachable only behind a test parameter, this step enables it, naming the exact toggle and value. Then the must-hold outcome: what the tester must see for the step to pass.]
 2. [Next scenario step — concrete input, then its must-hold outcome. Say so in the step when this is the important one.]
-3. [Regression: the neighbouring flows the tester exercises to confirm nothing else moved, and the outcome that must stay unchanged.]
+3. [Regression: the neighbouring flows the tester exercises to confirm nothing else moved, and the outcome that must stay unchanged. When the change applies only to named test accounts, the opening sentence lists them, says other accounts are unchanged, and every scenario says `local testability: no, because the change applies only to selected test accounts`.]
+
+## Tracked security gaps
+
+- [Only when a gap was verified on the default branch and left unchanged. Give its original severity and one sentence stating that it already exists on the default branch and where the fix is tracked, with the approved fix link.]
 
 {embedded_blocks}
 
@@ -27,6 +31,8 @@
 
 <!-- ─────────────────────────────────────────────────────────────────────────────
      TEMPLATE GUIDANCE — never part of the published comment.
+
+     For a repeated review, apply *Tracker report publication* from the caller. Keep each question and its verified documentation answer in this report.
 
      Everything above this marker is the comment body. Everything below it is an
      HTML comment: GitHub renders nothing for it, so it cannot reach a reader even
@@ -40,6 +46,15 @@
        `**Příčina:**`, `**Výsledek:**`, `**Co jsem opravil:**`,
        `**Vedlejší přínos:**`, `**Na jiný ticket:**`, `## Jak otestovat`. Never mix
        an English heading with assignment-language prose.
+
+     Czech combined review and merge preparation
+       Start with the readiness verdict and follow it with `## Co se změnilo`.
+       Keep `**Příčina:**` as a separate field with one evidenced cause. When the
+       cause could not be verified, state that in the field. Omit `## Přehled`.
+       Put the technical evidence the caller requires under `## Důkazy ke sloučení`
+       before the closing links. Use the Czech merge-decision template for the
+       questions and include `### Už rozhodnuto` only when the brief has an answered
+       decision with its author and link.
 
      Length
        There is no word budget. The report is as long as the facts it carries and
@@ -63,13 +78,35 @@
        verbatim.
 
      Review findings (review-only run, in place of `How to test`)
-       The findings new in this review come first. `### Already reported in an
-       earlier review` renders only when that group has a finding. The groups, the
-       answer sentence, and the rule that each finding is a TL;DR of its solution
-       backed by evidence are owned by `@skills/pr-summary/SKILL.md`
-       *Review-only run*. The section lists only the points that must be resolved
-       before the merge: a defect or an open question. It lists every such point,
+       The comment opens with one summary paragraph: what is left before the
+       merge, one sentence with the link of each already created task that
+       covers a finding, who must act (each @login at the start of its
+       sentence), the proposed follow-up tasks, then 👍. Each finding is:
+
+         🔴 **(bug):** <what is wrong, with its evidence>
+         **How to fix:** <the fastest fix, one or two sentences>
+         **Fix in this PR:** @login please fix this in this PR, the fix is quick and no follow-up task is proposed.
+
+       or ends with `**Follow-up task:** <reason>. I am not creating the task
+       yet, I will create it when it is needed.` Icons: 🔴 Critical, 🟡
+       Moderate, 🟢 Low, ℹ️ question (last, no fix lines). A bug already on
+       the default branch has only the follow-up line. The comment is English
+       and written for programmers. The findings new in this review come
+       first. `### Already reported in an earlier review` renders only when
+       that group has a finding. The groups, the answer TL;DR, and
+       the rule that each finding is a TL;DR of its solution backed by evidence
+       are owned by `@skills/pr-summary/SKILL.md` *Review-only run* and *The GitHub
+       shape of `Review findings`*.
+       The section lists only the points that must be resolved before the
+       merge: a defect or an open question. It lists every such point,
        and never an assumption, a hypothesis, or a point with no evidence.
+
+     Known points (a finding that an already created task covers)
+       Never a section and never counted. One sentence names the already
+       created task with its link: in the opening paragraph of a review-only
+       run, otherwise as the first line of the comment, above `What changed`.
+       A security known point is only the link and one neutral sentence that a linked issue already reports it. When a distinct fix PR was verified, place `- Tracked in another task. [KEY-1](<issue URL>) [PR #42](<fix PR URL>)` in Review findings instead of the opening. Append the merge-order sentence for a pending fix and the task-owner linking instruction if the Jira link is missing. The row carries no severity, type prefix, code location, defect description or fix paragraphs. Omit the row from the fix count.
+       The rule is owned by `@skills/pr-summary/SKILL.md` *Known points*.
 
      Closing links line
        One line, the pull request and the source tracker item, separated by ` · `.

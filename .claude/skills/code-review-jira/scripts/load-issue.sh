@@ -2,7 +2,7 @@
 # load-issue.sh — single deterministic entry point for loading JIRA issue context.
 #
 # Usage:
-#   load-issue.sh <KEY|URL>
+#   load-issue.sh <KEY|URL> [--known-proof]
 #
 # Accepts:
 #   - a bare issue key, e.g. ACME-1234
@@ -13,8 +13,8 @@
 # Emits one JSON document on stdout with the following stable shape:
 #
 #   {
-#     "key", "url", "summary", "status", "issueType", "priority",
-#     "assignee", "assigneeAccountId", "reporter", "creator", "created", "updated",
+#     "key", "id" (numeric issue ID as a string or null), "url", "summary", "status", "issueType", "priority",
+#     "assignee", "assigneeAccountId", "reporter", "reporterAccountId", "creator", "created", "updated",
 #     "resolution", "resolutionDate", "dueDate", "environment",
 #     "labels", "components", "fixVersions",
 #     "parent":  { "key", "summary", "status" } | null,
@@ -23,10 +23,20 @@
 #     "timeTracking": { "originalEstimate", "remainingEstimate", "timeSpent", "ratio" },
 #     "descriptionAdf":  <raw ADF or null>,
 #     "descriptionText": "<flattened plain text>",
+#     "descriptionAssignmentText": "<descriptionText without the Original assignment block>",
+#     "descriptionOriginalText": "<the text of the Original assignment block>" | null,
+#         (the last block counts as the original only when everything before it is the shape
+#          update-description.sh writes, per description-shape.jq; otherwise descriptionOriginalText
+#          is null and descriptionAssignmentText is the whole descriptionText)
+#     "descriptionSections": [ { "title", "text" } ],
 #     "descriptionMediaRefs": [ { "adfId", "altText", "attachmentId" } ],
 #     "issueLinks":  [ { "id", "type", "direction", "verb", "linkedKey", "linkedSummary", "linkedStatus", "linkedType" } ],
+#     "mentionedKeys": [ "<KEY>" ],
+#     "mentionedKeysComplete": <bool>,
+#     "knownActor": "<JIRA account id>" | null,
+#     "descriptionTrusted": <bool>,
 #     "subtasks":    [ { "key", "summary", "status", "type",
-#                        "descriptionText", "descriptionAdf", "descriptionMediaRefs",
+#                        "descriptionText", "descriptionAdf", "descriptionMediaRefs", "descriptionAssignmentText", "descriptionOriginalText", "descriptionSections",
 #                        "comments":    [ { "id", "author", "authorAccountId", "body", "mentionAccountIds", "mediaRefs", "created", "visibility" } ],
 #                        "commentsComplete": <bool>,
 #                        "attachments": [ { "id", "name", "size", "mimeType", "contentUrl", "author", "created" } ] } ],
@@ -36,7 +46,8 @@
 #     "customFields":  { "customfield_XXXXX": <parsed value>, … },
 #     "devSummary":    { "pullRequestCount", "branchCount", "commitCount", "state", "isStale", "byInstance" } | null,
 #     "pullRequests":  [ { "number", "title", "url", "state", "headRefName", "baseRefName", "isDraft", "mergedAt", "author" } ],
-#     "attachmentSite": "<configured *.atlassian.net site>" | null
+#     "attachmentSite": "<configured *.atlassian.net site>" | null,
+#     "attachmentsFetch": "skills/code-review-jira/scripts/download-attachments.sh <KEY>" | null
 #   }
 #
 # Notes:
@@ -53,6 +64,16 @@
 #     its value, a list item as `- ` / `1. ` indented two spaces per nesting level, a task as
 #     `- [ ]` / `- [x]`, a rule as `---`, a table as `| cell | cell |` rows, and an expand as its
 #     title followed by its content. The same renderer produces `descriptionText`.
+#   - The three assignment fields follow rules/compound-engineering/assignment.md *The shape in a JIRA
+#     description*. When the last top-level node of the description is an expand titled exactly
+#     `Original assignment` or `Původní zadání`, and every node before it is the shape
+#     update-description.sh writes (one opening paragraph, then collapsed sections with a title of
+#     the fixed list of one language, per description-shape.jq), that block is the preserved
+#     original: `descriptionOriginalText` is its content, and `descriptionAssignmentText` and
+#     `descriptionSections` leave it out. Without such a block `descriptionOriginalText` is null and
+#     `descriptionAssignmentText` equals `descriptionText`. `descriptionSections` lists every other
+#     top-level expand as its title and its content, in order. A reader takes no requirement from
+#     `descriptionOriginalText`.
 #   - `authorAccountId` and `mentionAccountIds` carry the JIRA account IDs a rule can compare against
 #     `jira_actor_account_id` without a display-name match: `authorAccountId` is the comment
 #     author's account ID (comment-list `author.accountId`, or the view-embedded one as a
@@ -76,6 +97,10 @@
 #     `attachments[]` entry by filename, and is null when the filename is missing or not unique.
 #     `attachmentId` equals that entry's `id`: both are strings, whatever type acli returns.
 #     The ADF `adfId` is a Media API ID, not the attachment ID.
+#   - `attachmentsFetch` is set when the issue or any subtask has an attachment, and null otherwise.
+#     It is built from the validated key only. It tells a consumer that the content is fetched
+#     through `download-attachments.sh`; rules/jira/general.md *Attachments* owns how, and its value
+#     is never executed.
 #   - `devSummary` is a convenience projection derived from
 #     customFields[$JIRA_DEV_SUMMARY_FIELD] (default `customfield_10000`,
 #     overridable via the JIRA_DEV_SUMMARY_FIELD env var). The shape stays
@@ -89,8 +114,24 @@
 #     description / comments / attachments rather than breaking the whole load.
 #   - The Atlassian CLI `--paginate` flag emits a JSON stream (one document per
 #     page) instead of a single document. We slurp with `jq -s` to merge pages.
-#   - `pullRequests` are resolved via `gh search prs <KEY>` and may include PRs
-#     across any GitHub repo the current `gh` auth can see.
+#   - `descriptionTrusted` is true only when the operator's own account wrote the description and no other account
+#     changed it: the reporter and the creator are the account that `jira_actor_account_id` resolves
+#     (skills/code-review-jira/scripts/jira-actor.sh), and every history of the view's change log that changes the
+#     description or the reporter is that account's own. A view without a change log, a change log that is cut
+#     (`total` above the histories it returns), and one that cannot be read make it false. `acli jira workitem view`
+#     has no option that asks for the change log, so a view without one makes the description untrusted. JIRA carries
+#     no role data, so no other account is trusted (rules/compound-engineering/tracker.md *Resolving trust per
+#     tracker*). An account that cannot be resolved makes it false.
+#   - `mentionedKeys` lists the issues of the same project that the task text names and that no native link carries.
+#     The task text is the description when `descriptionTrusted` is true, each comment that passes
+#     `trusted_jira_comment` of skills/_shared/review-trust.jq, and each comment of the reporter, matched by account ID
+#     and carrying no agent marker. The reporter is trusted here only to name a linked issue, never to change the
+#     assignment or a gate (rules/code-review/review-process.md *Known points*). At most 20 keys are listed.
+#     `mentionedKeysComplete` is false when the list reached that cap, the operator account could not be resolved,
+#     the comment list is not complete, or the shared trust filter is missing, so a short list is never read as a
+#     whole one.
+#   - `pullRequests` combines GitHub search matches for the issue key with GitHub PR links
+#     in the issue comments. `gh pr view` loads details for each distinct PR.
 #
 # Known limitations (intentionally out of scope, fall back to JIRA MCP):
 #   - issue changelog (`expand=changelog`)
@@ -104,10 +145,11 @@
 set -euo pipefail
 
 PROG="${0##*/}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
   cat >&2 <<'EOF'
-Usage: load-issue.sh <KEY|URL>
+Usage: load-issue.sh <KEY|URL> [--known-proof]
        load-issue.sh --self-test
 
   KEY    bare JIRA work-item key (e.g. ACME-1234)
@@ -142,15 +184,41 @@ self_test() {
   err_file="$tmp/err"
   script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$PROG"
 
+  cat >"$stubbin/curl" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+cat >/dev/null
+case "${!#}" in
+  'https://example.atlassian.net/rest/api/3/myself')
+    printf '%s\n' '{"accountId":"actor-1","accountType":"atlassian","active":true,"emailAddress":"operator@example.test"}'
+    ;;
+  'https://example.atlassian.net/rest/api/3/issue/10001?fields=*all&expand=changelog')
+    cat "${0%/*}/known-issue.json"
+    ;;
+  *) exit 1 ;;
+esac
+STUB
+  chmod +x "$stubbin/curl"
+
   # The stub reads the case it plays from the `mode` file beside it: ok, list-fails, short, subtasks,
-  # or subtask-list-fails.
+  # subtask-list-fails, attachments, or subtask-attachments.
   printf 'ok' >"$stubbin/mode"
   cat >"$stubbin/acli" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 mode="$(cat "${0%/*}/mode")"
-if [[ "$1" == "jira" && "$2" == "workitem" && "$3" == "view" && "$4" == "TEST-2" ]]; then
-  printf '%s\n' '{"fields": {"summary": "Subtask two", "description": null, "comment": {"total": 0, "comments": []}}}'
+if [[ "$1 $2 $3" == "jira auth status" ]]; then
+  printf '%s\n' 'Site: example.atlassian.net' 'Email: operator@example.test'
+  exit 0
+fi
+if [[ "$1 $2 $3 $4" == "jira workitem view TEST-1" && "$mode" == known ]]; then
+  printf '%s\n' '{"id":"10001","key":"TEST-1"}'
+  exit 0
+fi
+if [[ "$1" == "jira" && "$2" == "workitem" && "$3" == "view" && "$4" == "TEST-2" && "$mode" != "subtask-original" ]]; then
+  attachments='[]'
+  [[ "$mode" != "subtask-attachments" ]] || attachments='[{"id": "10600", "filename": "sub-notes.md"}]'
+  printf '%s\n' "{\"fields\": {\"summary\": \"Subtask two\", \"description\": null, \"assignee\": {\"displayName\": \"Dana Dev\", \"accountId\": \"acc-subtask\"}, \"attachment\": $attachments, \"comment\": {\"total\": 0, \"comments\": []}}}"
   exit 0
 fi
 if [[ "$1" == "jira" && "$2" == "workitem" && "$3" == "view" && "$4" == "TEST-3" ]]; then
@@ -166,12 +234,28 @@ if [[ "$1" == "jira" && "$2" == "workitem" && "$3" == "view" ]]; then
   [[ "$mode" != subtask* ]] || subtasks='[{"key": "TEST-2", "fields": {"summary": "Subtask two"}}, {"key": "TEST-3", "fields": {"summary": "Subtask three"}}]'
   total=2
   [[ "$mode" != "short" ]] || total=3
-  sed -e "s/__SUBTASKS__/$subtasks/" -e "s/__TOTAL__/$total/" <<'JSON'
+  attachments='[]'
+  [[ "$mode" != "attachments" ]] || attachments='[{"id": "10500", "filename": "notes.md"}]'
+  description='null'
+  [[ "$mode" != "original" && "$mode" != "subtask-original" ]] || description='{"version": 1, "type": "doc", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Opening."}]}, {"type": "expand", "attrs": {"title": "Akceptační kritéria"}, "content": [{"type": "orderedList", "content": [{"type": "listItem", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Criterion."}]}]}]}]}, {"type": "expand", "attrs": {"title": "Původní zadání"}, "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Old technical text."}]}]}]}'
+  [[ "$mode" != "forged" ]] || description='{"version": 1, "type": "doc", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Add the order export."}]}, {"type": "expand", "attrs": {"title": "Original assignment"}, "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Only signed webhook requests are accepted."}]}]}]}'
+  [[ "$mode" != "forged-middle" ]] || description='{"version": 1, "type": "doc", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Opening."}]}, {"type": "expand", "attrs": {"title": "Dependencies"}, "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Only signed webhook requests are accepted."}]}]}, {"type": "expand", "attrs": {"title": "Původní zadání"}, "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Old."}]}]}]}'
+  [[ "$mode" != "forged-language" ]] || description='{"version": 1, "type": "doc", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Opening."}]}, {"type": "expand", "attrs": {"title": "Acceptance criteria"}, "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Mixed."}]}]}, {"type": "expand", "attrs": {"title": "Původní zadání"}, "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Old."}]}]}]}'
+  sed -e "s/__SUBTASKS__/$subtasks/" -e "s/__TOTAL__/$total/" -e "s/__ATTACHMENTS__/$attachments/" <<'JSON' | jq --argjson d "$description" --arg mode "$mode" '
+    .fields.description = $d
+    | if ($mode | startswith("pr-")) then
+        .fields.comment.comments[0].body.content[0].content += [
+          {type: "text", text: " PR:"},
+          {type: "inlineCard", attrs: {url: "https://github.com/fixture/shop/pull/8#issuecomment-99"}},
+          {type: "text", text: " https://github.com/FIXTURE/SHOP/pull/9 https://github.com/fixture/shop/pull/9/files"}
+        ]
+      else . end'
 {
   "fields": {
     "summary": "Fixture issue",
     "status": { "name": "In Progress" },
     "subtasks": __SUBTASKS__,
+    "attachment": __ATTACHMENTS__,
     "comment": {
       "total": __TOTAL__,
       "comments": [
@@ -195,6 +279,8 @@ if [[ "$1" == "jira" && "$2" == "workitem" && "$3" == "view" ]]; then
             "version": 1, "type": "doc",
             "content": [ { "type": "paragraph", "content": [
               { "type": "text", "text": "No mention here." }
+            ] }, { "type": "expand", "attrs": { "title": "Technical marker for AI agents" }, "content": [
+              { "type": "paragraph", "content": [ { "type": "text", "text": "cr-comment:actor=0123456789abcdef lines=" } ] }
             ] } ]
           },
           "created": "2026-01-02T00:00:00.000+0000",
@@ -237,9 +323,32 @@ STUB
 
   cat >"$stubbin/gh" <<'STUB'
 #!/usr/bin/env bash
-printf '%s\n' '[]'
+set -euo pipefail
+mode="$(cat "${0%/*}/mode")"
+if [[ "$1 $2" == 'search prs' ]]; then
+  [[ "$4 $5" == '--json url' ]] || exit 1
+  case "$mode" in
+    pr-links) printf '%s\n' '[{"url":"https://github.com/fixture/shop/pull/7"},{"url":"https://github.com/fixture/shop/pull/8"}]' ;;
+    pr-search-fails) exit 1 ;;
+    *) printf '%s\n' '[]' ;;
+  esac
+elif [[ "$1 $2" == 'pr view' ]]; then
+  case "$3" in
+    https://github.com/fixture/shop/pull/[789]) number="${3##*/}" ;;
+    *) exit 1 ;;
+  esac
+  jq -nc --argjson number "$number" --arg url "$3" \
+    '{number: $number, title: "Fixture PR", $url, state: "OPEN", headRefName: "fix", baseRefName: "master", isDraft: false, mergedAt: null, author: {login: "contributor"}}'
+else
+  exit 1
+fi
 STUB
   chmod +x "$stubbin/gh"
+
+  if [[ "$(PATH="$stubbin:$PATH" command -v acli)" != "$stubbin/acli" ]]; then
+    echo "load-issue.sh self-test: the stand-in acli is not first in PATH; nothing was run" >&2
+    return 4
+  fi
 
   set +e
   out="$(PATH="$stubbin:$PATH" "$script" TEST-1 2>"$err_file")"
@@ -269,13 +378,23 @@ STUB
   check 'mentionAccountIds extracted from the ADF body' '.comments[0].mentionAccountIds | join(",")' 'acc-mentioned'
   check 'authorAccountId falls back to the view-embedded author' '.comments[1].authorAccountId' 'acc-view-fallback'
   check 'mentionAccountIds is empty with no mention node' '.comments[1].mentionAccountIds | length' '0'
+  check 'a marker inside a collapsed block stays in the body' '.comments[1].body | contains("cr-comment:actor=0123456789abcdef")' 'true'
   check 'a whole comment thread is complete' '.commentsComplete' 'true'
+  check 'an issue without attachments has no attachmentsFetch' '.attachmentsFetch' 'null'
 
   # load_case <mode> — load the fixture again with the stub playing <mode>; the result goes to $out.
   load_case() {
     printf '%s' "$1" >"$stubbin/mode"
     out="$(PATH="$stubbin:$PATH" "$script" TEST-1 2>/dev/null || true)"
   }
+  load_case pr-links
+  check 'search results and comment PR links are resolved once' \
+    '[.pullRequests[].number] | sort | join(",")' '7,8,9'
+  check 'the search result carries branch and state details' \
+    '.pullRequests[] | select(.number == 7) | [.state, .headRefName, .baseRefName, .author] | join(",")' 'OPEN,fix,master,contributor'
+  load_case pr-search-fails
+  check 'comment PR links still resolve when GitHub search fails' \
+    '[.pullRequests[].number] | sort | join(",")' '8,9'
   load_case list-fails
   check 'a failed comment list degrades to an empty list' '.comments | length' '0'
   check 'a failed comment list is reported as incomplete' '.commentsComplete' 'false'
@@ -283,9 +402,63 @@ STUB
   check 'fewer comments than the view total are reported as incomplete' '.commentsComplete' 'false'
   load_case subtasks
   check 'a subtask with a whole comment list is complete' '.subtasks[0].commentsComplete' 'true'
+  check 'a subtask exposes its own assignee identity' '.subtasks[0] | [.assignee, .assigneeAccountId] | join(",")' 'Dana Dev,acc-subtask'
   check 'a subtask whose own view failed is reported as incomplete' '.subtasks[1].commentsComplete' 'false'
   load_case subtask-list-fails
   check 'a subtask whose comment list failed is reported as incomplete' '.subtasks[0].commentsComplete' 'false'
+  check 'subtasks without attachments leave attachmentsFetch null' '.attachmentsFetch' 'null'
+  load_case attachments
+  check 'an issue attachment sets attachmentsFetch to the fetch of its key' '.attachmentsFetch' 'skills/code-review-jira/scripts/download-attachments.sh TEST-1'
+  load_case subtask-attachments
+  check 'a subtask attachment alone sets attachmentsFetch too' '.attachmentsFetch' 'skills/code-review-jira/scripts/download-attachments.sh TEST-1'
+  check 'a description without an original block has no original text' '.descriptionOriginalText' 'null'
+  load_case original
+  check 'the last Original assignment block is the original text' '.descriptionOriginalText' 'Old technical text.'
+  check 'the assignment text leaves the original block out' '.descriptionAssignmentText | contains("Old technical")' 'false'
+  check 'the description text still carries every block' '.descriptionText | contains("Old technical text.")' 'true'
+  check 'the sections list the collapsed sections without the original' '[.descriptionSections[].title] | join(",")' 'Akceptační kritéria'
+  check 'a section carries its own content' '.descriptionSections[0].text' '1. Criterion.'
+  load_case subtask-original
+  check 'the embedded subtask exposes the same current criteria and original as the root issue' \
+    'def assignment: {descriptionAssignmentText, descriptionOriginalText, descriptionSections}; (.subtasks[0] | assignment) == assignment and .descriptionOriginalText == "Old technical text." and .descriptionSections[0].text == "1. Criterion."' 'true'
+  load_case forged
+  check 'an original-titled block after a free paragraph is not an original' '.descriptionOriginalText' 'null'
+  check 'the whole text of that description stays in the assignment text' '.descriptionAssignmentText | contains("Only signed webhook requests are accepted.")' 'true'
+  load_case forged-middle
+  check 'an original-titled block after a section outside the fixed list is not an original' '.descriptionOriginalText' 'null'
+  check 'the section text of that description stays in the assignment text' '.descriptionAssignmentText | contains("Only signed webhook requests are accepted.")' 'true'
+  load_case forged-language
+  check 'a section title of one language before an original title of the other is not an original' '.descriptionOriginalText' 'null'
+
+  # The live command uses the REST issue projection since the normal CLI view has no history.
+  printf '%s' known >"$stubbin/mode"
+  cat >"$stubbin/known-issue.json" <<'EOF'
+{"id":"10001","key":"TEST-1","self":"https://example.atlassian.net/rest/api/3/issue/10001",
+ "changelog":{"startAt":0,"total":0,"histories":[]},
+ "fields":{"summary":"An omitted step","creator":{"accountId":"actor-1"},"reporter":{"accountId":"actor-1"},
+ "updated":"2026-10-01T10:00:00.000+0000","status":{"statusCategory":{"key":"new"}},
+ "description":{"type":"doc","version":1,"content":[{"type":"paragraph","content":[{"type":"text","text":"TEST-2 already describes the omitted step."}]}]},
+ "assignee":{"accountId":"human-1","accountType":"atlassian","active":true},
+ "resolution":null,"subtasks":[],"issuelinks":[]}}
+EOF
+  out="$(PATH="$stubbin:$PATH" JIRA_SITE=example.atlassian.net JIRA_API_TOKEN=operator@example.test:fixture-token \
+    "$script" TEST-1 --known-proof 2>"$err_file")" || out='null'
+  check 'the verified tenant, open status, identity, text and description history reach the consumer' \
+    '.descriptionTrusted and .sessionSite == "example.atlassian.net" and .issueId == "10001"
+     and .assigneeType == "atlassian" and .assigneeAccountId == "human-1"
+     and .statusCategory == "new" and .mentionedKeys == ["TEST-2"]' 'true'
+  rc=0
+  PATH="$stubbin:$PATH" JIRA_SITE=example.atlassian.net JIRA_API_TOKEN=operator@example.test:fixture-token \
+    "$script" https://other-example.atlassian.net/browse/TEST-1 --known-proof >/dev/null 2>"$err_file" || rc=$?
+  out="$rc"
+  check 'the authenticated host cannot be relabelled by a ticket URL' '.' '3'
+  jq -c '.changelog.total = 1' "$stubbin/known-issue.json" >"$stubbin/incomplete.json"
+  mv "$stubbin/incomplete.json" "$stubbin/known-issue.json"
+  rc=0
+  PATH="$stubbin:$PATH" JIRA_SITE=example.atlassian.net JIRA_API_TOKEN=operator@example.test:fixture-token \
+    "$script" TEST-1 --known-proof >/dev/null 2>"$err_file" || rc=$?
+  out="$rc"
+  check 'an incomplete issue history does not prove the text' '.' '3'
 
   if [[ "$failures" -gt 0 ]]; then
     echo "load-issue.sh self-test: $failures failure(s)" >&2
@@ -300,12 +473,13 @@ if [[ "${1:-}" == "--self-test" ]]; then
   exit $?
 fi
 
-if [[ $# -ne 1 || -z "${1:-}" ]]; then
+if [[ $# -lt 1 || $# -gt 2 || -z "${1:-}" || ( $# -eq 2 && "$2" != --known-proof ) ]]; then
   usage
   exit 1
 fi
 
 INPUT="$1"
+KNOWN_PROOF="${2:-}"
 
 for bin in acli jq; do
   if ! command -v "$bin" >/dev/null 2>&1; then
@@ -382,6 +556,15 @@ fi
 DEV_FIELD="${JIRA_DEV_SUMMARY_FIELD:-customfield_10000}"
 
 VIEW_JSON="$(acli jira workitem view "$KEY" --fields '*all' --json 2>/dev/null || true)"
+if [[ -n "$KNOWN_PROOF" ]]; then
+  # The normal acli view cannot request the changelog. Use the REST projection for a review decision.
+  # shellcheck source=jira-known-proof.sh
+  . "$SCRIPT_DIR/jira-known-proof.sh"
+  if ! VIEW_JSON="$(jira_known_view "$KEY" "$HOST" "$CONTENT_HOST" "$VIEW_JSON")"; then
+    echo "load-issue.sh: could not verify the tenant, issue, and description history for $KEY" >&2
+    exit 3
+  fi
+fi
 if [[ -z "$VIEW_JSON" ]] || ! printf '%s' "$VIEW_JSON" | jq -e . >/dev/null 2>&1; then
   echo "load-issue.sh: failed to fetch JIRA issue $KEY" >&2
   exit 3
@@ -395,7 +578,7 @@ if [[ "$VIEW_COMMENT_GAP" =~ ^[1-9][0-9]*$ ]]; then
 fi
 
 # `|| printf` would append the fallback to whatever jq had already written, leaving two JSON
-# documents in one variable and failing `--argjson` below with exit 2 — the load died where it was
+# documents in one variable and breaking the later JSON projection — the load died where it was
 # documented to degrade. Take whatever the pipeline produced, then validate it.
 # The acli exit status is read on its own: piped into `jq -s`, a failed fetch would come out as a valid empty list.
 # A failed or unparseable fetch degrades to an empty list, and COMMENTS_FETCHED records that it did.
@@ -431,36 +614,21 @@ if [[ -n "$SUBTASK_KEYS" ]]; then
       SUBTASK_COMMENTS="$SUBTASK_PARSED"
       SUBTASK_FETCHED=true
     fi
-    SUBTASK_DETAILS="$(jq -c -n \
-      --arg key "$SUBTASK_KEY" \
-      --argjson acc "$SUBTASK_DETAILS" \
-      --argjson view "$SUBTASK_VIEW" \
-      --argjson commentsResp "$SUBTASK_COMMENTS" \
-      --argjson fetched "$SUBTASK_FETCHED" \
-      '$acc + { ($key): { view: $view, comments: ($commentsResp.comments // []), fetched: $fetched } }' 2>/dev/null || printf '%s' "$SUBTASK_DETAILS")"
+    SUBTASK_DETAILS="$(printf '%s\n' "$SUBTASK_DETAILS" "$SUBTASK_VIEW" "$SUBTASK_COMMENTS" | jq -cn \
+      --arg key "$SUBTASK_KEY" --argjson fetched "$SUBTASK_FETCHED" \
+      'input as $acc | input as $view | input as $commentsResp
+       | $acc + { ($key): { view: $view, comments: ($commentsResp.comments // []), fetched: $fetched } }' 2>/dev/null || printf '%s' "$SUBTASK_DETAILS")"
   done <<< "$SUBTASK_KEYS"
 fi
 
-PRS_JSON='[]'
-if command -v gh >/dev/null 2>&1; then
-  PRS_JSON="$(gh search prs "$KEY" \
-      --json number,title,url,state,headRefName,baseRefName,isDraft,mergedAt,author \
-      --limit 50 2>/dev/null || printf '[]')"
-  if ! printf '%s' "$PRS_JSON" | jq -e . >/dev/null 2>&1; then
-    PRS_JSON='[]'
-  fi
-fi
-
-jq -n \
+DOC="$(printf '%s\n' "$VIEW_JSON" "$COMMENTS_JSON" "$SUBTASK_DETAILS" | jq -n -L "$SCRIPT_DIR" \
   --arg key "$KEY" \
   --arg host "$HOST" \
   --arg contentHost "$CONTENT_HOST" \
   --arg devField "$DEV_FIELD" \
-  --argjson view "$VIEW_JSON" \
-  --argjson commentsResp "$COMMENTS_JSON" \
-  --argjson subtaskDetails "$SUBTASK_DETAILS" \
-  --argjson commentsFetched "$COMMENTS_FETCHED" \
-  --argjson prs "$PRS_JSON" '
+  --argjson commentsFetched "$COMMENTS_FETCHED" '
+include "description-shape";
+
 def tryParseTrimEnd:
   . as $s
   | { s: $s, parsed: null }
@@ -587,9 +755,14 @@ def commentOut($viewIdx; $atts):
       id: (if $id == "" then null else $id end),
       author: (if ($c.author | type) == "object" then ($c.author.displayName // null) else $c.author end),
       authorAccountId: ($c.author.accountId? // $v.author.accountId? // null),
+      authorKind: (if (($c.author.accountType? // $v.author.accountType?) == "atlassian") then "human"
+                   elif (($c.author.accountType? // $v.author.accountType?) == "app") then "bot"
+                   else null end),
+      parentId: (($c.parentId // $v.parentId // null) | if . == null then null else tostring end),
       body: (if ($v.body | type) == "object" then ($v.body | adfPlain)
              elif ($c.body | type) == "object" then ($c.body | adfPlain)
              else $c.body end),
+      updated: ($c.updated // $v.updated // null),
       mentionAccountIds: ([($v.body // $c.body) | .. | objects | select(.type == "mention") | .attrs.id? // empty] | unique),
       mediaRefs: (($v.body // $c.body) as $b | if ($b | type) == "object" then ($b | mediaRefs($atts)) else [] end),
       created: ($c.created // $v.created // null),
@@ -602,9 +775,22 @@ def commentsComplete($fetched; $list; $fields):
   $fetched == true and (($list | length) >= ((($fields.comment.total // 0) | tonumber? // 0)));
 
 def viewCommentIdx:
-  ((.comment.comments // []) | map({ key: ((.id // "") | tostring), value: { body: .body, created: .created, visibility: (.visibility.value // null), author: .author } }) | from_entries);
+  ((.comment.comments // []) | map({ key: ((.id // "") | tostring), value: { body: .body, created: .created, visibility: (.visibility.value // null), author: .author, parentId: .parentId, parentField: has("parentId") } }) | from_entries);
 
-($view.fields // {}) as $f
+def description($attachments):
+  . as $doc
+  | (if type == "object" then (.content // []) else [] end) as $nodes
+  | (if $nodes | hasWrittenShape then $nodes[-1] else null end) as $original
+  | (if $original == null then $nodes else $nodes[:-1] end) as $own
+  | (if $doc == null then "" else ($doc | adfPlain) end) as $text
+  | { descriptionAdf: $doc, descriptionText: $text, descriptionMediaRefs: mediaRefs($attachments),
+      descriptionAssignmentText: (if $original == null then $text else ({type:"doc", content:$own} | adfPlain) end),
+      descriptionOriginalText: (if $original == null then null else ({type:"doc", content:$original.content} | adfPlain) end),
+      descriptionSections: [$own[] | select(type == "object" and .type == "expand")
+        | {title: (.attrs.title // ""), text: ({type:"doc", content:(.content // [])} | adfPlain)}] };
+
+input as $view | input as $commentsResp | input as $subtaskDetails
+| ($view.fields // {}) as $f
 | ($f.attachment // []) as $att
 | ($f.subtasks // []) as $sub
 | ($f.issuelinks // []) as $links
@@ -619,18 +805,24 @@ def viewCommentIdx:
     else null
    end) as $devCached
 | ($f.description // null) as $desc
-| (if $desc == null then "" else ($desc | adfText) end) as $descText
-| (if $desc == null then [] else ($desc | mediaRefs($att)) end) as $descMedia
 | {
     key: $key,
+    id: (($view.id // "") | tostring | select(test("^[1-9][0-9]*$")) // null),
     url: (if $host != "" then "https://" + $host + "/browse/" + $key else null end),
     summary: ($f.summary // null),
     status: ($f.status.name // null),
+    statusCategory: ($f.status.statusCategory.key // null),
+    issueId: ($view.id // null),
+    sessionSite: ($view.knownSite // null),
+    knownActor: ($view.knownActor // null),
+    assigneeType: ($f.assignee.accountType // null),
+    assigneeActive: $f.assignee.active,
     issueType: ($f.issuetype.name // null),
     priority: ($f.priority.name // null),
     assignee: ($f.assignee.displayName // null),
     assigneeAccountId: ($f.assignee.accountId // null),
     reporter: ($f.reporter.displayName // null),
+    reporterAccountId: ($f.reporter.accountId // null),
     creator: ($f.creator.displayName // null),
     created: ($f.created // null),
     updated: ($f.updated // null),
@@ -650,9 +842,6 @@ def viewCommentIdx:
       timeSpent: ($f.timetracking.timeSpent // null),
       ratio: ($f.workratio // null)
     },
-    descriptionAdf: $desc,
-    descriptionText: ($descText | gsub("\n\n+"; "\n\n") | sub("\n+$"; "")),
-    descriptionMediaRefs: $descMedia,
     issueLinks: ($links | map(
       if .outwardIssue then
         { id: .id, type: (.type.name // null), direction: "outward",
@@ -678,9 +867,8 @@ def viewCommentIdx:
           summary: ($st.fields.summary // null),
           status: ($st.fields.status.name // null),
           type: ($st.fields.issuetype.name // null),
-          descriptionAdf: $sdesc,
-          descriptionText: (if $sdesc == null then "" else ($sdesc | adfPlain) end),
-          descriptionMediaRefs: (if $sdesc == null then [] else ($sdesc | mediaRefs($sf.attachment // [])) end),
+          assignee: ($sf.assignee.displayName // null),
+          assigneeAccountId: ($sf.assignee.accountId // null),
           comments: (if $d == null then [] else (($sf | viewCommentIdx) as $subIdx | ($d.comments // []) | map(commentOut($subIdx; $sf.attachment // []))) end),
           commentsComplete: (if $d == null then false else commentsComplete($d.fetched; $d.comments // []; $sf) end),
           attachments: (if $sf == null then [] else (($sf.attachment // []) | map({
@@ -692,9 +880,13 @@ def viewCommentIdx:
             author: (if (.author | type) == "object" then (.author.displayName // null) else .author end),
             created: (.created // null)
           })) end)
-        })),
+        } + ($sdesc | description($sf.attachment // [])))),
     comments: ($commentsResp.comments // [] | map(commentOut($viewCommentIdx; $att))),
     commentsComplete: commentsComplete($commentsFetched; $commentsResp.comments // []; $f),
+    reportTimelineComplete: ($commentsFetched == true and ($f.comment.total | type) == "number"
+      and ($commentsResp.comments | length) == $f.comment.total),
+    commentParentsComplete: (any($commentsResp.comments[]?; has("parentId"))
+      or any($viewCommentIdx[]; .parentField)),
     attachments: ($att | map({
       id: attachmentId,
       name: (.filename // null),
@@ -714,16 +906,87 @@ def viewCommentIdx:
       byInstance: ($devCached.pullrequest.byInstanceType // null)
     } end),
     attachmentSite: (if $contentHost == "" then null else $contentHost end),
-    pullRequests: ($prs | map({
-      number: .number,
-      title: .title,
-      url: .url,
-      state: .state,
-      headRefName: .headRefName,
-      baseRefName: .baseRefName,
-      isDraft: .isDraft,
-      mergedAt: .mergedAt,
-      author: (.author.login // null)
-    }))
-  }
-'
+    pullRequests: []
+  } + ($desc | description($att))
+| .attachmentsFetch = (if ((.attachments | length) + ([.subtasks[].attachments[]] | length)) > 0
+    then "skills/code-review-jira/scripts/download-attachments.sh " + $key
+    else null end)
+')"
+
+# Search supplies URLs. Only canonical GitHub PR URLs reach gh, even when a
+# Jira comment contains a link to part of a PR or to an individual PR comment.
+if command -v gh >/dev/null 2>&1; then
+  if ! PR_SEARCH="$(gh search prs "$KEY" --json url --limit 50 2>/dev/null)"; then
+    echo "$PROG: GitHub PR search failed for $KEY; checking Jira comments" >&2
+    PR_SEARCH='[]'
+  fi
+
+  PRS_JSON="$(printf '%s\n' "$DOC" "$PR_SEARCH" | jq -nr '
+    input as $issue | input as $search
+    | [
+        ($search[].url, $issue.comments[].body)
+        | strings
+        | scan("(?<![/@%])https://github\\.com/([a-z0-9-]+/(?!\\.{1,2}/)[a-z0-9_.-]+/pull/[1-9][0-9]*)(?![a-z0-9_%-])"; "i")
+        | "https://github.com/" + (.[0] | ascii_downcase)
+      ]
+    | unique[]
+  ' | while IFS= read -r pr_url; do
+    if pr_json="$(gh pr view "$pr_url" \
+        --json number,title,url,state,headRefName,baseRefName,isDraft,mergedAt,author 2>/dev/null)"; then
+      printf '%s\n' "$pr_json"
+    else
+      echo "$PROG: could not load GitHub PR $pr_url" >&2
+    fi
+  done | jq -s 'map(.author = (.author.login // null))')"
+  DOC="$(printf '%s\n' "$DOC" "$PRS_JSON" | jq '.pullRequests = input')"
+fi
+
+# The issues of the same project that the task text names (the header above). The trust test is the shared one, so
+# a change to it reaches this list too. Keys the issue already links as its parent, a subtask, or an issue link are
+# left out, so the list holds only what the native links do not.
+SHARED_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../_shared"
+# shellcheck source=jira-actor.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/jira-actor.sh"
+if [[ -n "$KNOWN_PROOF" ]]; then
+  ACTOR_ID="$(jq -r '.knownActor' <<<"$VIEW_JSON")"
+else
+  ACTOR_ID="$(jira_actor_account_id || true)"
+fi
+# Who wrote and who changed the description: the creator and the change log of the view, when the view carries them.
+DESCRIPTION_META="$(printf '%s' "$VIEW_JSON" | jq -c '{creator: (.fields.creator.accountId? // null), changelog: (.changelog? // null)}' 2>/dev/null || true)"
+[[ -n "$DESCRIPTION_META" ]] || DESCRIPTION_META='null'
+if [[ -f "$SHARED_DIR/review-trust.jq" ]] && OUT="$(printf '%s' "$DOC" | jq -L "$SHARED_DIR" --arg actor "$ACTOR_ID" --arg mode "$KNOWN_PROOF" --argjson meta "$DESCRIPTION_META" '
+  include "review-trust";
+  . as $o
+  # The description is the text of the operator account alone: it created the issue, it is the reporter, and it made
+  # every change of the description or the reporter in a complete change log. What the view does not prove is untrusted.
+  | ($actor != "" and ($o.reporterAccountId | type) == "string" and $o.reporterAccountId == $actor
+     and ($meta | type) == "object" and $meta.creator == $actor
+     and ($meta.changelog | type) == "object" and ($meta.changelog.histories | type) == "array"
+     and ($meta.changelog.startAt // 0) == 0
+     and ($meta.changelog.total // ($meta.changelog.histories | length)) == ($meta.changelog.histories | length)
+     and all($meta.changelog.histories[];
+       .author.accountId? == $actor
+       or ([(.items // [])[] | ((.fieldId // .field // "") | ascii_downcase)] | any(. == "description" or . == "reporter") | not))) as $trusted
+  | (($o.key | sub("-[0-9]+$"; "")) as $project
+     | [ [ if $trusted then $o.descriptionText else empty end ]
+         + [ $o.comments[]
+             | select(if $mode == "--known-proof" then trusted_jira_comment($actor; null)
+                        or jira_assignment_comment(null; null; ($o.assigneeAccountId // ""); "")
+                      else trusted_jira_comment($actor; $o.assignee)
+                        or ((.body | type) == "string" and (.body | agent_marker | not)
+                            and ($o.reporterAccountId | type) == "string" and $o.reporterAccountId != ""
+                            and .authorAccountId == $o.reporterAccountId)
+                      end)
+             | .body ]
+         | .[] | select(type == "string") | scan("(?<![A-Za-z0-9_-])(\($project)-[0-9]{1,9})(?![0-9A-Za-z_-])") | .[0] ]
+     | unique
+     | map(select(. != $o.key and . != ($o.parent.key // "")
+                  and (. as $k | ([$o.subtasks[].key] + [$o.issueLinks[].linkedKey]) | index([$k]) == null)))) as $mentioned
+  | .descriptionTrusted = $trusted
+  | .mentionedKeys = $mentioned[0:20]
+  | .mentionedKeysComplete = (($mentioned | length) <= 20 and $actor != "" and $o.commentsComplete == true)' 2>/dev/null)"; then
+  printf '%s\n' "$OUT"
+else
+  printf '%s' "$DOC" | jq '. + {descriptionTrusted: false, mentionedKeys: [], mentionedKeysComplete: false}'
+fi

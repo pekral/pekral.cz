@@ -3,7 +3,7 @@
 # status, and nothing else.
 #
 # Status transitions are otherwise human-only (rules/jira/general.md). This
-# script is the single sanctioned exception: it can ONLY land an issue in a
+# script is one of four sanctioned exceptions: it can ONLY land an issue in a
 # review status. It structurally refuses any other target (Done, In Progress,
 # Closed, …) so an AI agent cannot use it to push work through the board.
 #
@@ -47,7 +47,7 @@
 #
 # Audit trail:
 #   The write appends its own line to the run's `.audit` file at the moment it
-#   happens, through `skills/_shared/audit-trail.sh record`: an `external-write`
+#   happens, through `commands/_shared/audit-trail.sh record`: an `external-write`
 #   line, or a `note` line for a failed attempt, both with the acting role and
 #   the real exit status of the write. The ledger comes from AUDIT_TRAIL_FILE
 #   and AUDIT_TRAIL_ROLE; a missing ledger prints a hint on stderr and never
@@ -86,14 +86,11 @@ done
 INPUT="$1"
 TARGET="${2:-${JIRA_CODE_REVIEW_STATUS:-Code Review}}"
 
-KEY=""
-if [[ "$INPUT" =~ ^[A-Z][A-Z0-9_]+-[0-9]+$ ]]; then
-  KEY="$INPUT"
-elif [[ "$INPUT" == *"/browse/"* ]]; then
-  KEY="$(printf '%s' "$INPUT" | sed -nE 's#.*/browse/([A-Z][A-Z0-9_]+-[0-9]+).*#\1#p')"
-elif [[ "$INPUT" == *"selectedIssue="* ]]; then
-  KEY="$(printf '%s' "$INPUT" | sed -nE 's#.*selectedIssue=([A-Z][A-Z0-9_]+-[0-9]+).*#\1#p')"
-fi
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=jira-write-guards.sh
+source "$SCRIPT_DIR/jira-write-guards.sh"
+
+KEY="$(jira_extract_key "$INPUT")"
 
 if [[ -z "$KEY" ]]; then
   echo "transition-to-code-review.sh: could not extract JIRA key from input: $INPUT" >&2
@@ -107,15 +104,8 @@ target_lower="$(printf '%s' "$TARGET" | tr '[:upper:]' '[:lower:]')"
 is_review=false
 if [[ "$target_lower" == *review* ]]; then
   is_review=true
-elif [[ -n "${JIRA_CODE_REVIEW_SYNONYMS:-}" ]]; then
-  IFS=',' read -ra SYNONYMS <<<"$JIRA_CODE_REVIEW_SYNONYMS"
-  for syn in "${SYNONYMS[@]}"; do
-    syn_trimmed="$(printf '%s' "$syn" | sed -E 's#^[[:space:]]+|[[:space:]]+$##g' | tr '[:upper:]' '[:lower:]')"
-    if [[ -n "$syn_trimmed" && "$target_lower" == "$syn_trimmed" ]]; then
-      is_review=true
-      break
-    fi
-  done
+elif jira_name_in_list "$target_lower" "${JIRA_CODE_REVIEW_SYNONYMS:-}"; then
+  is_review=true
 fi
 
 if [[ "$is_review" != true ]]; then
@@ -123,7 +113,8 @@ if [[ "$is_review" != true ]]; then
   exit 1
 fi
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/../../_shared/resolve-command-helper.sh" || exit 3
+AUDIT_TRAIL="$(resolve_command_helper audit-trail.sh)" || exit 3
 
 # Read current status for the idempotence check.
 if ! ISSUE_JSON="$("$SCRIPT_DIR/load-issue.sh" "$KEY")"; then
@@ -150,8 +141,8 @@ TRANSITION_RC=0
 TRANSITION_ERR="$(acli jira workitem transition --key "$KEY" --status "$TARGET" --yes 2>&1 >/dev/null)" || TRANSITION_RC=$?
 [[ "$TRANSITION_RC" -eq 0 ]] && TRANSITION_OK=true || TRANSITION_OK=false
 # The audit line is written at the moment of the write, with the real exit status of `acli`
-# (`skills/_shared/audit-trail.sh`; a missing ledger prints a hint and changes nothing else).
-bash "$SCRIPT_DIR/../../_shared/audit-trail.sh" record --target "jira transition $KEY to $TARGET" --status "$TRANSITION_RC" || true
+# (`commands/_shared/audit-trail.sh`; a missing ledger prints a hint and changes nothing else).
+bash "$AUDIT_TRAIL" record --target "jira transition $KEY to $TARGET" --status "$TRANSITION_RC" || true
 
 # acli can return success for a "looped transition" that performs an action but
 # keeps the current status, or match a transition that does not actually land in

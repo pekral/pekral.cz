@@ -12,9 +12,12 @@
 # explicit request from the same owner; the older CHANGELOG entry stays as
 # history.
 #
-# JIRA has no hidden-comment mechanism, so the marker is a visible but
-# unobtrusive italic line at the bottom of the body:
+# JIRA has no hidden-comment mechanism, so the marker is an italic line:
 #   _cr-comment:actor=<actor-digest>_
+# A source that carries the slot line `{agent-marker}` gets the marker in place of
+# that slot, which the code-review template puts inside a collapsed block, so a
+# reader sees it only on purpose. Any other source gets the marker as the last
+# line of the body.
 #
 # The actor half is the first 16 hex characters of the SHA-256 digest of the
 # authenticated account e-mail, never the address itself. The marker is readable
@@ -24,10 +27,22 @@
 # is stable across runs, which is all the lookup needs.
 #
 # Usage:
-#   upsert-comment.sh [--create] <KEY|URL> <BODY_FILE> [<MARKER_KEY>]
-#   <body-producer> | upsert-comment.sh [--create] <KEY|URL> - [<MARKER_KEY>]
+#   upsert-comment.sh [--create | --comment-id <ID>] <KEY|URL> <BODY_FILE> [<MARKER_KEY>]
+#   <body-producer> | upsert-comment.sh [--create | --comment-id <ID>] <KEY|URL> - [<MARKER_KEY>]
+#   upsert-comment.sh --create --screenshots <MANIFEST> --slug <SLUG> <KEY|URL> <BODY_FILE> [<MARKER_KEY>]
 #
-# Inputs:
+# Optional media require an accepted GitHub finding and verified screenshot. Media and explicit operator edits use the bound public API publication context.
+# A CR summary is known by its shape (a criteria section, a findings section, and the technical marker block
+# that ends the comment with the `{agent-marker}` slot), carries no byline, and is create-only. The helper writes
+# the marker into the slot of that last block. A one-time migration of a marked comment requires its exact ID plus
+# --previous-adf with the previously verified, unmodified ADF; the update keeps the marker that comment stores.
+#
+#   --comment-id <ID>
+#               Optional. Update exactly that comment instead of the newest one of this actor and
+#               namespace. The comment must be authored by this actor and carry this actor's marker of the
+#               namespace; otherwise nothing is written and the script exits 3. `skills/merge-review-comments`
+#               uses it to put merged text into the comment that has a reply. It never combines with
+#               `--create` or with the `agent-note` namespace.
 #   --create    Optional. Always create a new comment in the given namespace and
 #               never update an existing one, so nothing is carried over from an
 #               earlier comment. The before-create snapshot still runs, because
@@ -58,9 +73,10 @@
 #      That status output carries no account ID, and no `acli` subcommand
 #      returns one for the current user, so the account ID is resolved through
 #      JQL `currentUser()` (`jira_actor_account_id` in jira-actor.sh).
-#   2. Derive the actor digest from that e-mail and append the marker line
-#      `_<namespace>:actor=<actor-digest>_` to the Wiki Markup source (only when
-#      the source does not already carry it). The raw address never leaves this
+#   2. Derive the actor digest from that e-mail and write the marker line
+#      `_<namespace>:actor=<actor-digest>_` into the Wiki Markup source (only when
+#      the source does not already carry it): in place of the last `{agent-marker}`
+#      slot line, or appended as the last line when the source has no slot. The raw address never leaves this
 #      process: it is used only for the local author comparison in step 4.
 #   3. Convert the Wiki Markup source to Atlassian Document Format (ADF).
 #   4. Read the issue's comments through `acli jira workitem view <KEY>
@@ -75,7 +91,8 @@
 #      own comment, so the author
 #      must match too, and the marker is matched against the comment body alone
 #      rather than against the whole comment object.
-#   5. Carry every top-level ADF node the operator added to the matched comment
+#   5. Carry every top-level ADF node (every child of a collapsed `expand`
+#      section) the operator added to the matched comment
 #      into the new body verbatim (`skills/_shared/carry-operator-lines.php`),
 #      mentions and formatting included. The operator posts under the same
 #      account, so a node counts as the operator's when the fingerprint of
@@ -90,10 +107,18 @@
 #      through the same `--body-adf` path. Passing ADF to both calls ensures a
 #      failed update never leaves Wiki Markup behind. `comment create --json`
 #      reports a per-work-item status and no comment ID on acli 1.3.x, so the
-#      new ID is resolved by re-reading the comments and taking the comment that
-#      was absent before the create, carries the marker, and has this author.
-#      The re-read runs up to three times, one second apart, because Jira Cloud
-#      can answer the first read after a create without the new comment.
+#      new ID is resolved by re-reading the comments. The target is the one
+#      comment that was absent before the create, has this author, and whose
+#      stored visible text equals the visible text of the ADF this run sent, the
+#      marker text left out on both sides. One such comment that carries the
+#      marker ends the re-reads; any other result waits for all three re-reads,
+#      one second apart, because Jira Cloud can answer a read after a create
+#      without the new comment. No single match leaves every comment untouched.
+#   7. Read the comment back, up to three times, and require this actor's marker
+#      in the stored body and this account as its author. A created comment that
+#      fails the read-back is deleted; an updated one is reported with its ID.
+#      Either way the helper exits 3, so no agent comment stays on the issue
+#      without a marker unannounced.
 #
 # One result is one comment, for every call without `--create`. The helper never
 # creates a comment it cannot prove is the first one, so a rerun — including a
@@ -127,7 +152,7 @@
 #
 # Audit trail:
 #   Each write appends its own line to the run's `.audit` file at the moment it
-#   happens, through `skills/_shared/audit-trail.sh record`: an `external-write`
+#   happens, through `commands/_shared/audit-trail.sh record`: an `external-write`
 #   line with the comment URL, or a `note` line for a failed attempt, both with
 #   the acting role and the real exit status of the `acli` call. The ledger
 #   comes from AUDIT_TRAIL_FILE and AUDIT_TRAIL_ROLE; a missing ledger prints a
@@ -142,9 +167,25 @@ set -euo pipefail
 
 usage() {
   cat >&2 <<'EOF'
-Usage: upsert-comment.sh [--create] <KEY|URL> <BODY_FILE|-> [<MARKER_KEY>]
+Usage: upsert-comment.sh [--create | --comment-id <ID>] <KEY|URL> <BODY_FILE|-> [<MARKER_KEY>]
+       upsert-comment.sh --create --screenshots <MANIFEST> --slug <SLUG> <KEY|URL> <BODY_FILE|-> [<MARKER_KEY>]
 
+  --questions-only <report-updated>  use with --create to post validated top-level questions without a marker
+  --merge-readiness <check arguments> --
+              use with --create and the merge-readiness namespace; pass the task's Jira summary check arguments
+  --summary   require the CR-summary path: the source ends with the technical marker block that holds the slot
+  --operator-create  with --summary and --create: requires the bound review-only publication context
+  --operator-edit
+              with --summary and --comment-id: reads the previous ADF through Jira REST using the run publication context
   --create    always create a new comment; never update an existing one
+  --comment-id <ID>
+              update exactly this comment of this actor and namespace; never create
+  --operator-decision
+              append a decision the operator explicitly asked to relay in this session
+  --screenshots <MANIFEST> --slug <SLUG>
+              with --summary, --create or a snapshot-bound --operator-edit, and the run publication context
+  --previous-adf <file>
+              previously verified stored ADF for an exact-ID migration of a marked summary
   KEY         JIRA issue key (e.g. ACME-1234)
   URL         /browse/<KEY> URL or any URL containing ?selectedIssue=<KEY>
   BODY_FILE   path to a file containing the comment body, or `-` for stdin
@@ -155,9 +196,93 @@ EOF
 }
 
 CREATE_ONLY=0
-if [[ "${1:-}" == "--create" ]]; then
-  CREATE_ONLY=1
-  shift
+TARGET_COMMENT_ID=""
+PREVIOUS_ADF=""
+SUMMARY_REQUIRED=0
+MERGE_READINESS=0
+MERGE_READINESS_ARGS=()
+OPERATOR_EDIT=0
+OPERATOR_CREATE=0
+OPERATOR_DECISION=0
+SHOTS_MANIFEST=""
+SHOTS_SLUG=""
+QUESTIONS_UPDATED=""
+while [[ "${1:-}" == --* ]]; do
+  case "$1" in
+    --screenshots)
+      if [[ $# -lt 2 ]]; then
+        usage
+        exit 1
+      fi
+      SHOTS_MANIFEST="$2"
+      shift 2
+      ;;
+    --slug)
+      if [[ $# -lt 2 ]]; then
+        usage
+        exit 1
+      fi
+      SHOTS_SLUG="$2"
+      shift 2
+      ;;
+    --questions-only)
+      [[ $# -ge 2 && -n "$2" && -z "$QUESTIONS_UPDATED" ]] || { usage; exit 1; }
+      QUESTIONS_UPDATED="$2"; shift 2 ;;
+    --merge-readiness)
+      [[ "$MERGE_READINESS" == 0 ]] || { usage; exit 1; }
+      MERGE_READINESS=1
+      shift
+      while [[ $# -gt 0 && "$1" != -- ]]; do
+        MERGE_READINESS_ARGS+=("$1")
+        shift
+      done
+      [[ $# -gt 0 && "${#MERGE_READINESS_ARGS[@]}" -gt 0 ]] || { usage; exit 1; }
+      shift
+      ;;
+    --summary) SUMMARY_REQUIRED=1; shift ;;
+    --operator-edit) OPERATOR_EDIT=1; shift ;;
+    --operator-create) OPERATOR_CREATE=1; shift ;;
+    --operator-decision) OPERATOR_DECISION=1; shift ;;
+    --previous-adf)
+      [[ $# -ge 2 && -z "$PREVIOUS_ADF" && -f "$2" && -r "$2" ]] || { usage; exit 1; }
+      PREVIOUS_ADF="$2"
+      shift 2
+      ;;
+    --create)
+      CREATE_ONLY=1
+      shift
+      ;;
+    --comment-id)
+      if [[ $# -lt 2 || -n "$TARGET_COMMENT_ID" || ! "$2" =~ ^[1-9][0-9]*$ ]]; then
+        usage
+        exit 1
+      fi
+      TARGET_COMMENT_ID="$2"
+      shift 2
+      ;;
+    *)
+      usage
+      exit 1
+      ;;
+  esac
+done
+if [[ "$OPERATOR_EDIT" == 1 && ( "$SUMMARY_REQUIRED" != 1 || "$CREATE_ONLY" == 1 || -z "$TARGET_COMMENT_ID" ) ]]; then
+  usage
+  exit 1
+fi
+if [[ "$OPERATOR_CREATE" == 1 && ( "$SUMMARY_REQUIRED" != 1 || "$CREATE_ONLY" != 1 || "$OPERATOR_EDIT" == 1 || -n "$PREVIOUS_ADF" ) ]]; then
+  usage
+  exit 1
+fi
+if [[ "$CREATE_ONLY" -eq 1 && -n "$TARGET_COMMENT_ID" ]]; then
+  usage
+  exit 1
+fi
+if [[ -n "$SHOTS_MANIFEST" || -n "$SHOTS_SLUG" ]]; then
+  if [[ -z "$SHOTS_MANIFEST" || -z "$SHOTS_SLUG" || ( "$CREATE_ONLY" -ne 1 && "$OPERATOR_EDIT" -ne 1 ) || -n "$PREVIOUS_ADF" ]]; then
+    echo "upsert-comment.sh: --screenshots and --slug need --create or a snapshot-bound --operator-edit" >&2
+    exit 1
+  fi
 fi
 
 if [[ $# -lt 2 || $# -gt 3 || -z "${1:-}" || -z "${2:-}" ]]; then
@@ -171,9 +296,44 @@ BODY_SRC="$2"
 # below); every other namespace is looked up and updated in place.
 MODE="${3:-cr-comment}"
 
+if [[ "$MODE" == merge-readiness || "$MERGE_READINESS" == 1 ]]; then
+  [[ "$MODE" == merge-readiness && "$MERGE_READINESS" == 1 && "$CREATE_ONLY" == 1 && "$OPERATOR_DECISION" == 0 \
+    && "$OPERATOR_CREATE" == 0 && "$SUMMARY_REQUIRED" == 0 && -z "$PREVIOUS_ADF$SHOTS_MANIFEST$QUESTIONS_UPDATED" ]] || { usage; exit 1; }
+fi
+
+if [[ "$OPERATOR_DECISION" == 1 ]]; then
+  if [[ $# != 2 || -n "$TARGET_COMMENT_ID$SHOTS_MANIFEST$PREVIOUS_ADF$QUESTIONS_UPDATED" || "$SUMMARY_REQUIRED" == 1 ]]; then
+    usage
+    exit 1
+  fi
+  MODE=operator-decision
+  CREATE_ONLY=1
+elif [[ "$MODE" == operator-decision ]]; then
+  echo 'upsert-comment.sh: the decision marker requires --operator-decision' >&2
+  exit 1
+fi
+
 if [[ ! "$MODE" =~ ^[a-z][a-z0-9-]*$ ]]; then
   echo "upsert-comment.sh: MARKER_KEY must match [a-z][a-z0-9-]* — got: $MODE" >&2
   exit 1
+fi
+
+if [[ -n "$TARGET_COMMENT_ID" && "$MODE" == "agent-note" ]]; then
+  echo "upsert-comment.sh: --comment-id never combines with the create-only agent-note namespace" >&2
+  exit 1
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -n "$QUESTIONS_UPDATED" ]]; then
+  [[ "$CREATE_ONLY" == 1 && "$SUMMARY_REQUIRED" == 0 && -z "$SHOTS_MANIFEST" && -z "$SHOTS_SLUG" && -z "$PREVIOUS_ADF" && $# == 2 ]] || { usage; exit 1; }
+  exec python3 -B "$SCRIPT_DIR/jira_comment_api.py" --questions-only "$INPUT" "$BODY_SRC" "$QUESTIONS_UPDATED"
+fi
+if [[ "$OPERATOR_EDIT" == 1 || "$OPERATOR_CREATE" == 1 || -n "$SHOTS_MANIFEST" ]]; then
+  [[ "$SUMMARY_REQUIRED" == 1 && "$MODE" == cr-comment ]] || { usage; exit 1; }
+  for bin in acli jq php python3; do
+    command -v "$bin" >/dev/null 2>&1 || { echo "upsert-comment.sh: required tool not found: $bin" >&2; exit 2; }
+  done
+  exec python3 -B "$SCRIPT_DIR/jira_comment_api.py" "$INPUT" "$BODY_SRC" "$TARGET_COMMENT_ID" "$PREVIOUS_ADF" "$SHOTS_MANIFEST" "$SHOTS_SLUG"
 fi
 
 for bin in acli jq php; do
@@ -212,15 +372,25 @@ if [[ -z "$BODY" ]]; then
   exit 1
 fi
 
+if [[ "$BODY" == *'operator-decision:actor='* || ( "$OPERATOR_DECISION" == 1 && ( "$BODY" == *':actor='* || "$BODY" == *'{agent-marker}'* ) ) ]]; then
+  echo 'upsert-comment.sh: the decision marker is reserved for the publisher' >&2
+  exit 1
+fi
+
 # Resolve the site from `acli jira auth status` to build the output URL.
 # The installed acli build prints them as human-readable lines:
 #   ✓ Authenticated
 #     Site: your-org.atlassian.net
 #     Email: someone@example.com
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-AUDIT_TRAIL="$SCRIPT_DIR/../../_shared/audit-trail.sh"
+# shellcheck source=../../_shared/resolve-command-helper.sh
+source "$SCRIPT_DIR/../../_shared/resolve-command-helper.sh"
+AUDIT_TRAIL="$(resolve_command_helper audit-trail.sh)" || {
+  echo 'upsert-comment.sh: command-owned audit helper is not installed' >&2
+  exit 3
+}
 # shellcheck source=jira-actor.sh
 source "$SCRIPT_DIR/jira-actor.sh"
+
 
 AUTH_STATUS="$(acli jira auth status 2>/dev/null || true)"
 SITE="$(jira_auth_status_field "$AUTH_STATUS" site)"
@@ -231,8 +401,8 @@ fi
 
 # The same status output carries the authenticated account e-mail. The marker
 # publishes a digest of it rather than the address: JIRA has no hidden-comment
-# syntax, so the marker is a visible italic line at the bottom of the body that
-# every reader of the issue can see. `php` computes the digest because this
+# syntax, so every reader of the issue can open the marker line, even when it
+# sits in a collapsed block. `php` computes the digest because this
 # script already requires it for the ADF conversion, so no further tool has to
 # be present for the publisher to work.
 EMAIL="$(jira_auth_status_field "$AUTH_STATUS" email)"
@@ -248,11 +418,70 @@ if [[ -z "$ACTOR_ID" ]]; then
 fi
 
 MARKER_TEXT="${MARKER_NAMESPACE}:actor=${ACTOR_ID}"
-if ! grep -Fq "$MARKER_TEXT" <<<"$BODY"; then
-  BODY="${BODY}
+RETIRED_BYLINE='AI Olympus · '
+MARKER_SLOT='{agent-marker}'
+SUMMARY=0
+# The PHP interpreter reads $argv, not the shell.
+# shellcheck disable=SC2016
+if [[ "$MERGE_READINESS" == 1 ]] || printf '%s' "$BODY" \
+  | php -r 'require $argv[1]; exit(jiraReviewSummaryShape((string) stream_get_contents(STDIN)) ? 0 : 1);' "$SCRIPT_DIR/../../_shared/report-check-common.php"; then
+  SUMMARY=1
+  if [[ "$INPUT" != "$KEY" && "$INPUT" != "https://${SITE}/browse/${KEY}" ]]; then
+    echo "upsert-comment.sh: summary target must be a key or its canonical URL on the authenticated site" >&2
+    exit 1
+  fi
+  if [[ "$MERGE_READINESS" == 0 && ( "$MODE" != cr-comment || ( "$CREATE_ONLY" != 1 && ( -z "$TARGET_COMMENT_ID" || -z "$PREVIOUS_ADF" ) ) ) ]]; then
+    echo "upsert-comment.sh: summaries require --create or an exact legacy comment ID with --previous-adf" >&2
+    exit 1
+  fi
+  # An edit reaches this path only as the one-time migration of a comment that still starts with the retired byline.
+  # Every other edit of a stored summary is the operator's own request and runs through --operator-edit with its bound context.
+  if [[ -n "$TARGET_COMMENT_ID" ]] && ! jq -e --arg byline "$RETIRED_BYLINE" \
+    '.content[0] | type == "object" and .type == "paragraph" and ([.content[]? | .text? // ""] | join("") | startswith($byline))' "$PREVIOUS_ADF" >/dev/null 2>&1; then
+    echo "upsert-comment.sh: a stored summary changes only through --operator-edit with the run publication context; nothing was updated" >&2
+    exit 1
+  fi
+  if [[ "$BODY" == *🤖* ]] || printf '%s\n' "$BODY" | awk 'index($0, "❌") && ($0 !~ /^# \{color:#ae2e24\}\*❌ / || gsub(/❌/, "") != 1) { invalid = 1 } END { exit !invalid }'; then
+    echo "upsert-comment.sh: summary contains a retired icon" >&2
+    exit 1
+  fi
+  # The slot of the last block is the one place the marker may stand: the rest is checked without those three lines.
+  SUMMARY_VISIBLE="$(printf '%s\n' "$BODY" | awk 'NF { lines[++n] = $0 } END { for (i = 1; i <= n - 3; i++) print lines[i] }')"
+  SUMMARY_SLOT="$(printf '%s\n' "$BODY" | awk 'NF { lines[++n] = $0 } END { print lines[n - 1] }')"
+  if [[ "$SUMMARY_SLOT" != "$MARKER_SLOT" || "$SUMMARY_VISIBLE" == *'{agent-marker}'* || "$SUMMARY_VISIBLE" == *':actor='* \
+    || "$BODY" == *'=== END OF COMMENT BODY'* || "$BODY" == *'<!--'* ]]; then
+    echo "upsert-comment.sh: summary contains technical template content outside its marker slot" >&2
+    exit 1
+  fi
+  SUMMARY_MARKER="$MARKER_TEXT"
+  if [[ -n "$TARGET_COMMENT_ID" ]]; then
+    # An edit keeps the marker the stored comment carries, lines fingerprint included.
+    SUMMARY_MARKER="$(jq -r '.content[-1].content[0].content[0].text // empty' "$PREVIOUS_ADF" 2>/dev/null || true)"
+    if [[ ! "$SUMMARY_MARKER" =~ ^${MARKER_TEXT}(\ lines=[0-9a-f]{8}(,[0-9a-f]{8})*)?$ ]]; then
+      echo "upsert-comment.sh: the stored summary carries no marker of this actor; no update" >&2
+      exit 3
+    fi
+  fi
+  BODY="$(printf '%s\n' "$BODY" | awk -v slot="$MARKER_SLOT" -v marker="_${SUMMARY_MARKER}_" '
+    { lines[NR] = $0; if ($0 == slot) { last = NR } }
+    END { for (i = 1; i <= NR; i++) { print (i == last ? marker : lines[i]) } }')"
+elif [[ "$SUMMARY_REQUIRED" == 1 || -n "$PREVIOUS_ADF" || "$BODY" == *"AI Olympus ·"* || "$BODY" == *"🤖 AI Olympus"* ]]; then
+  usage
+  exit 1
+elif ! grep -Fq "$MARKER_TEXT" <<<"$BODY"; then
+  if grep -Fxq "$MARKER_SLOT" <<<"$BODY"; then
+    BODY="$(printf '%s\n' "$BODY" | awk -v slot="$MARKER_SLOT" -v marker="_${MARKER_TEXT}_" '
+      { lines[NR] = $0; if ($0 == slot) { last = NR } }
+      END { for (i = 1; i <= NR; i++) { print (i == last ? marker : lines[i]) } }')"
+  else
+    BODY="${BODY}
 
 _${MARKER_TEXT}_"
+  fi
 fi
+
+# The slot lines of the screenshots never reach the ADF path: a comment that shows no image carries none.
+BODY="$(printf '%s\n' "$BODY" | php "$SCRIPT_DIR/screenshot-slots.php" strip)"
 
 # Build valid ADF before the external write. The create call has no dedicated
 # `--body-adf` flag, but `--body-file` accepts an ADF document. The update call
@@ -264,11 +493,30 @@ LIST_STDERR="$(mktemp)"
 UPDATE_STDERR="$(mktemp)"
 CARRIED_ADF_TMP="$(mktemp)"
 PREVIOUS_BODY_TMP="$(mktemp)"
-trap 'rm -f "$ADF_FILE_TMP" "$CREATE_STDERR" "$LIST_STDERR" "$UPDATE_STDERR" "$CARRIED_ADF_TMP" "$PREVIOUS_BODY_TMP"' EXIT
+SENT_TEXT_TMP="$(mktemp)"
+trap 'rm -rf "$ADF_FILE_TMP" "$CREATE_STDERR" "$LIST_STDERR" "$UPDATE_STDERR" "$CARRIED_ADF_TMP" "$PREVIOUS_BODY_TMP" "$SENT_TEXT_TMP"' EXIT
+
+if [[ "$MERGE_READINESS" == 1 ]]; then
+  printf '%s' "$BODY" > "$SENT_TEXT_TMP"
+  if ! php "$SCRIPT_DIR/../../pr-summary/scripts/check-jira-comment.php" --shape merge-readiness \
+    "${MERGE_READINESS_ARGS[@]}" --jira-issue "https://${SITE}/browse/${KEY}" "$SENT_TEXT_TMP" >&2; then
+    echo "upsert-comment.sh: Jira merge-readiness validation failed on $KEY, nothing was published" >&2
+    exit 3
+  fi
+fi
 
 if ! printf '%s' "$BODY" | php "$SCRIPT_DIR/wiki-markup-to-adf.php" > "$ADF_FILE_TMP"; then
   echo "upsert-comment.sh: failed to convert the JIRA comment to ADF" >&2
   exit 3
+fi
+
+if [[ "$SUMMARY" == 1 && "$MERGE_READINESS" == 0 && -z "$TARGET_COMMENT_ID" ]]; then
+  if ! python3 -B "$SCRIPT_DIR/jira_summary_layout.py" < "$ADF_FILE_TMP" > "$CARRIED_ADF_TMP"; then
+    echo "upsert-comment.sh: failed to format the JIRA review summary" >&2
+    exit 3
+  fi
+  cp "$ADF_FILE_TMP" "$PREVIOUS_BODY_TMP"
+  mv "$CARRIED_ADF_TMP" "$ADF_FILE_TMP"
 fi
 
 if ! jq -e '.version == 1 and .type == "doc" and (.content | type == "array")' "$ADF_FILE_TMP" >/dev/null; then
@@ -281,10 +529,15 @@ fi
 # the envelope differs between acli builds, hence the fallbacks and the `[]`
 # default for a shape none of them matches.
 read_comments() {
+  if [[ "$SUMMARY" == 1 ]]; then
+    read_summary_comments
+    return
+  fi
   local raw=""
   if ! raw="$(acli jira workitem view "$KEY" --fields comment --json 2>"$LIST_STDERR")"; then
     return 1
   fi
+
 
   printf '%s' "$raw" \
     | jq -s 'map(
@@ -298,6 +551,10 @@ read_comments() {
 # `author.emailAddress`, which it does whenever the account restricts its e-mail
 # visibility.
 ACCOUNT_ID="$(jira_actor_account_id)"
+if [[ "$OPERATOR_DECISION" == 1 && ( -z "$ACCOUNT_ID" || ( "$INPUT" != "$KEY" && "$INPUT" != "https://${SITE}/browse/${KEY}" ) ) ]]; then
+  echo 'upsert-comment.sh: a decision needs the authenticated account ID and a canonical Jira target' >&2
+  exit 3
+fi
 
 # `owned`: the author carries this account ID, or this e-mail when no account ID
 # was resolved, and no visible e-mail that differs. `decidable`: the response
@@ -310,11 +567,13 @@ AUTHOR_JQ="$(cat <<'JQ'
   def author_of: .author | if type == "object" then . else {} end;
   def owned: author_of as $a
     | (($a.emailAddress // "") as $e | $e == "" or $e == $email)
-      and (($account != "" and ($a.accountId // "") == $account)
-           or ($email != "" and ($a.emailAddress // "") == $email));
+      and (if $account != "" and ($a.accountId // "") != "" then $a.accountId == $account
+           else $email != "" and ($a.emailAddress // "") == $email end);
   def decidable: author_of as $a
     | ($a.emailAddress // "") != "" or ($account != "" and ($a.accountId // "") != "");
   def marked: (.body | tojson) | test("(^|[^a-z0-9-])" + $marker);
+  def visible_text: [.. | objects | select(.type? == "text") | .text? | strings
+    | select(test("(^|[^a-z0-9-])" + $marker) | not)] | join("");
 JQ
 )"
 
@@ -325,11 +584,26 @@ JQ
 # to prevent overwriting or deleting. A lookup that cannot be made publishes
 # nothing: it could hide the comment a create would duplicate, or the older
 # note the snapshot exists to protect.
+if [[ "$SUMMARY" == 1 ]]; then
+  source "$SCRIPT_DIR/publish-summary.sh"
+fi
 EXISTING_ID=""
 if ! COMMENTS_JSON="$(read_comments)" || [[ -z "$COMMENTS_JSON" ]]; then
   echo "upsert-comment.sh: comment lookup failed on $KEY, nothing was published: $(<"$LIST_STDERR")" >&2
   echo "upsert-comment.sh: a create without the lookup could duplicate a comment this actor already owns; rerun once the issue is readable" >&2
   exit 3
+fi
+
+if [[ "$SUMMARY" == 1 ]]; then
+  if [[ "$MERGE_READINESS" == 1 ]]; then
+    if ! php "$SCRIPT_DIR/../../_shared/carry-operator-lines.php" adf "$MARKER_NAMESPACE" "$ADF_FILE_TMP" > "$CARRIED_ADF_TMP"; then
+      echo "upsert-comment.sh: fingerprinting the Jira merge-readiness summary failed on $KEY, nothing was published" >&2
+      exit 3
+    fi
+    cp "$CARRIED_ADF_TMP" "$ADF_FILE_TMP"
+  fi
+  publish_summary
+  exit $?
 fi
 
 # Look for a comment this actor already published under the same marker. A
@@ -341,12 +615,18 @@ fi
 # skips the match for the same reason, in any namespace.
 if [[ "$MODE" != "agent-note" && "$CREATE_ONLY" -eq 0 ]]; then
   EXISTING_ID="$(printf '%s' "$COMMENTS_JSON" \
-    | jq -r --arg marker "$MARKER_TEXT" --arg email "$EMAIL" --arg account "$ACCOUNT_ID" "${AUTHOR_JQ}"'
+    | jq -r --arg marker "$MARKER_TEXT" --arg email "$EMAIL" --arg account "$ACCOUNT_ID" --arg target "$TARGET_COMMENT_ID" "${AUTHOR_JQ}"'
         map(select(marked and owned))
+        | map(select($target == "" or ((.id? // "") | tostring) == $target))
         | sort_by((.updated? // .created? // "") | tostring)
         | last
         | (.id? // empty)
         | tostring' 2>/dev/null || true)"
+
+  if [[ -n "$TARGET_COMMENT_ID" && "$EXISTING_ID" != "$TARGET_COMMENT_ID" ]]; then
+    echo "upsert-comment.sh: comment $TARGET_COMMENT_ID is not this actor's ${MODE} comment on $KEY, nothing was published" >&2
+    exit 3
+  fi
 
   if [[ ! "$EXISTING_ID" =~ ^[0-9]+$ ]]; then
     UNDECIDABLE_ID="$(printf '%s' "$COMMENTS_JSON" \
@@ -364,7 +644,7 @@ if [[ "$MODE" != "agent-note" && "$CREATE_ONLY" -eq 0 ]]; then
   fi
 fi
 
-if [[ "$MODE" != "agent-note" ]]; then
+if [[ "$MODE" != "agent-note" && "$OPERATOR_DECISION" == 0 ]]; then
   CARRY_ARGS=(adf "$MARKER_NAMESPACE" "$ADF_FILE_TMP")
   if [[ "$EXISTING_ID" =~ ^[0-9]+$ ]]; then
     printf '%s' "$COMMENTS_JSON" \
@@ -400,31 +680,55 @@ else
       // empty
     ) | tostring' 2>/dev/null || true)"
 
-  # acli 1.3.x reports no comment ID here. Identify the new comment by what only
-  # it can carry: absent before the create, this account's marker in the body,
-  # and this account as its author. The highest ID wins, since JIRA assigns them
-  # in ascending order. This is what keeps `agent-note` mode from resolving to
-  # an older note of this actor's: the snapshot above was taken before the
-  # create in every mode, so an older note is always "before" and never
-  # matches "absent before the create".
-  # Jira Cloud can answer the first read after a create without the new comment, so the re-read
-  # is tried three times before the ID counts as missing.
+  # acli 1.3.x reports no comment ID here. The account is shared with the operator, so a new
+  # comment of this account is the created one only when its stored visible text equals the visible
+  # text of the ADF this run sent, the marker text left out on both sides: JIRA may store the comment
+  # without the marker, and a comment that only quotes the marker must not pass. A matching comment
+  # that carries the marker wins and ends the re-reads. Any other result waits for all three
+  # re-reads, because Jira Cloud can answer a read after a create without the new comment, and the
+  # last successful read decides. No single match leaves every new comment untouched and exits 3.
+  # The snapshot above was taken before the create in every mode, so an older `agent-note` comment
+  # is always "before" and never a candidate.
+  CANDIDATE_IDS=""
   if [[ ! "$TARGET_ID" =~ ^[0-9]+$ ]]; then
+    jq -j --arg marker "$MARKER_TEXT" --arg email "$EMAIL" --arg account "$ACCOUNT_ID" "${AUTHOR_JQ}"' visible_text' \
+      "$ADF_FILE_TMP" > "$SENT_TEXT_TMP" 2>/dev/null || : > "$SENT_TEXT_TMP"
     BEFORE_IDS="$(printf '%s' "${COMMENTS_JSON:-[]}" | jq -c '[.[] | (.id? // empty) | tostring]' 2>/dev/null || echo '[]')"
+    SENT_MATCH=""
     for attempt in 1 2 3; do
-      AFTER_JSON="$(read_comments || true)"
-      TARGET_ID="$(printf '%s' "${AFTER_JSON:-[]}" \
-        | jq -r --argjson before "$BEFORE_IDS" --arg marker "$MARKER_TEXT" --arg email "$EMAIL" --arg account "$ACCOUNT_ID" "${AUTHOR_JQ}"'
-            map(select(((.id? // "") | tostring) as $id | ($before | index($id)) == null)
-                | select(marked and owned))
-            | map((.id | tostring) | select(test("^[0-9]+$")) | tonumber)
-            | max // empty
-            | tostring' 2>/dev/null || true)"
-      if [[ "$TARGET_ID" =~ ^[0-9]+$ ]]; then
-        break
+      if AFTER_JSON="$(read_comments)" && [[ -n "$AFTER_JSON" ]]; then
+        NEW_OWNED="$(printf '%s' "$AFTER_JSON" \
+          | jq -r --argjson before "$BEFORE_IDS" --arg marker "$MARKER_TEXT" --arg email "$EMAIL" --arg account "$ACCOUNT_ID" \
+              --rawfile sent "$SENT_TEXT_TMP" "${AUTHOR_JQ}"'
+              map(select(((.id? // "") | tostring) as $id | ($before | index($id)) == null)
+                  | select(owned)
+                  | {id: (.id | tostring), marked: marked, sent: ($sent != "" and (.body | visible_text) == $sent)}
+                  | select(.id | test("^[0-9]+$")))
+              | (map(select(.sent and .marked) | .id)) as $marked
+              | (map(select(.sent) | .id)) as $matched
+              | if ($marked | length) == 1 then "marked " + $marked[0]
+                elif ($marked | length) == 0 and ($matched | length) == 1 then "matched " + $matched[0]
+                else "none " + (map(.id | tonumber) | sort | map(tostring) | join(" ")) end' 2>/dev/null || true)"
+        case "$NEW_OWNED" in
+          "marked "*) TARGET_ID="${NEW_OWNED#marked }"; break ;;
+          "matched "*) SENT_MATCH="${NEW_OWNED#matched }"; CANDIDATE_IDS="" ;;
+          "none "*) SENT_MATCH=""; CANDIDATE_IDS="${NEW_OWNED#none }" ;;
+        esac
       fi
       [[ $attempt -lt 3 ]] && sleep 1
     done
+    if [[ ! "$TARGET_ID" =~ ^[0-9]+$ && "$SENT_MATCH" =~ ^[0-9]+$ ]]; then
+      TARGET_ID="$SENT_MATCH"
+    fi
+  fi
+
+  if [[ ! "$TARGET_ID" =~ ^[0-9]+$ && -n "$CANDIDATE_IDS" ]]; then
+    bash "$AUDIT_TRAIL" record --target "jira comment create on $KEY" --status 0 --detail "created, ID not resolved, ADF update aborted" || true
+    echo "upsert-comment.sh: created a comment on $KEY but its ID is missing; ADF update aborted" >&2
+    echo "upsert-comment.sh: new comments ${CANDIDATE_IDS} of this account on $KEY do not show exactly one stored body that matches the body this run sent, so none of them was updated or deleted" >&2
+    echo "upsert-comment.sh: check them and remove the created comment by hand when it shows no agent marker; a comment the operator wrote stays as it is" >&2
+    echo "upsert-comment.sh: do not fall back to a raw acli write — use the JIRA MCP server with an ADF payload" >&2
+    exit 3
   fi
 
   if [[ ! "$TARGET_ID" =~ ^[0-9]+$ ]]; then
@@ -433,7 +737,7 @@ else
     if [[ -s "$LIST_STDERR" ]]; then
       echo "upsert-comment.sh: the last of 3 re-reads failed: $(<"$LIST_STDERR")" >&2
     fi
-    echo "upsert-comment.sh: do not publish this result again — the created comment carries this actor's marker; a rerun without --create updates it or refuses, and a rerun with --create adds a second comment" >&2
+    echo "upsert-comment.sh: do not publish this result again — the created comment was not found, so its marker is not confirmed; check $KEY for it and remove it by hand when it shows no agent marker" >&2
     echo "upsert-comment.sh: do not fall back to a raw acli write — use the JIRA MCP server with an ADF payload" >&2
     exit 3
   fi
@@ -441,30 +745,100 @@ else
   ACTION="created"
 fi
 
-UPDATE_RC=0
-acli jira workitem comment update --key "$KEY" --id "$TARGET_ID" --body-adf "$ADF_FILE_TMP" >/dev/null 2>"$UPDATE_STDERR" || UPDATE_RC=$?
-if [[ "$UPDATE_RC" -ne 0 ]]; then
-  if [[ "$ACTION" == "created" ]]; then
-    # The create happened before the update: record it first, as the write it was.
-    bash "$AUDIT_TRAIL" record --target "jira comment $TARGET_ID on $KEY" --status 0 --detail "created, its ADF update failed next" || true
+{
+  UPDATE_RC=0
+  acli jira workitem comment update --key "$KEY" --id "$TARGET_ID" --body-adf "$ADF_FILE_TMP" >/dev/null 2>"$UPDATE_STDERR" || UPDATE_RC=$?
+  if [[ "$UPDATE_RC" -ne 0 ]]; then
+    if [[ "$ACTION" == "created" ]]; then
+      # The create happened before the update: record it first, as the write it was.
+      bash "$AUDIT_TRAIL" record --target "jira comment $TARGET_ID on $KEY" --status 0 --detail "created, its ADF update failed next" || true
+    fi
+    bash "$AUDIT_TRAIL" record --target "jira comment $TARGET_ID ADF update on $KEY" --status "$UPDATE_RC" || true
+    if [[ "$ACTION" == "created" ]]; then
+      # The comment this run just created may render as Wiki Markup. Remove it rather than leave an
+      # unformatted comment behind for a reader to find, then fail loudly. A comment an earlier run
+      # published is never deleted here — a failed update leaves the previous body in place.
+      DELETE_RC=0
+      acli jira workitem comment delete --key "$KEY" --id "$TARGET_ID" >/dev/null 2>&1 || DELETE_RC=$?
+      bash "$AUDIT_TRAIL" record --target "jira comment $TARGET_ID delete on $KEY" --status "$DELETE_RC" --detail "removed after the ADF update failed" || true
+      echo "upsert-comment.sh: ADF update failed on $KEY comment $TARGET_ID: $(<"$UPDATE_STDERR")" >&2
+      if [[ "$DELETE_RC" -eq 0 ]]; then
+        echo "upsert-comment.sh: the created comment was removed; do not fall back to a raw acli write — use the JIRA MCP server with an ADF payload" >&2
+      else
+        echo "upsert-comment.sh: the created comment $TARGET_ID could not be removed (acli exit $DELETE_RC); remove it by hand, and do not fall back to a raw acli write — use the JIRA MCP server with an ADF payload" >&2
+      fi
+    else
+      echo "upsert-comment.sh: ADF update failed on $KEY comment $TARGET_ID: $(<"$UPDATE_STDERR")" >&2
+      echo "upsert-comment.sh: the existing comment was left unchanged; do not fall back to a raw acli write — use the JIRA MCP server with an ADF payload" >&2
+    fi
+    exit 3
   fi
-  bash "$AUDIT_TRAIL" record --target "jira comment $TARGET_ID ADF update on $KEY" --status "$UPDATE_RC" || true
+}
+
+# Print "marked", "unmarked", or "missing" for the stored body of comment
+# $TARGET_ID, after up to three reads.
+read_back_marker() {
+  local state="missing"
+  for attempt in 1 2 3; do
+    state="$(read_comments | jq -r --arg id "$TARGET_ID" --arg marker "$MARKER_TEXT" --arg email "$EMAIL" --arg account "$ACCOUNT_ID" \
+      --arg decision "$OPERATOR_DECISION" "${AUTHOR_JQ}"'
+        [.[] | select(((.id? // "") | tostring) == $id)] | last
+        | if . == null then "missing"
+          elif (marked and owned and ($decision == "0" or .author.accountId == $account)) then "marked"
+          else "unmarked" end' 2>/dev/null || true)"
+    if [[ "$state" == "marked" || "$state" == "unmarked" ]]; then
+      break
+    fi
+    [[ $attempt -lt 3 ]] && sleep 1
+  done
+  printf '%s' "$state"
+}
+
+# An updated comment that lost the marker reads as the operator's own, so put
+# the previous body back: it carried the marker, because the update target is
+# always a marked comment of this account. The restore counts only when the
+# stored body shows the marker again.
+restore_previous_body() {
+  local restore_rc=0
+  if jq -e 'type == "object" and .type == "doc" and (.content | type == "array")' "$PREVIOUS_BODY_TMP" >/dev/null 2>&1; then
+    acli jira workitem comment update --key "$KEY" --id "$TARGET_ID" --body-adf "$PREVIOUS_BODY_TMP" >/dev/null 2>"$UPDATE_STDERR" || restore_rc=$?
+  else
+    restore_rc=65
+  fi
+  if [[ "$restore_rc" -eq 0 && "$(read_back_marker)" == "marked" ]]; then
+    bash "$AUDIT_TRAIL" record --target "jira comment $TARGET_ID restore on $KEY" --status 0 --detail "previous body put back after the marker read-back failed" || true
+    echo "upsert-comment.sh: comment $TARGET_ID on $KEY has its previous body back, and that body carries the agent marker; the new body was not published" >&2
+    return
+  fi
+  bash "$AUDIT_TRAIL" record --target "jira comment $TARGET_ID restore on $KEY" --status "$(( restore_rc == 0 ? 1 : restore_rc ))" || true
+  echo "upsert-comment.sh: comment $TARGET_ID stays on $KEY without the agent marker and reads as the operator's own: putting its previous body back failed; restore the marker or remove the comment by hand" >&2
+}
+
+# Read the stored comment back. The marker sits inside a collapsed block of the
+# body, and an agent comment whose stored body lost it reads as the operator's
+# own (rules/code-review/general.md *Authorship trust*), so the publish counts
+# only when the stored body carries the marker and the author is this account.
+STORED="$(read_back_marker)"
+
+if [[ "$STORED" != "marked" ]]; then
+  if [[ "$STORED" == "unmarked" ]]; then
+    echo "upsert-comment.sh: comment $TARGET_ID on $KEY does not carry the agent marker in its stored body" >&2
+  else
+    echo "upsert-comment.sh: comment $TARGET_ID on $KEY could not be read back to confirm the agent marker" >&2
+  fi
   if [[ "$ACTION" == "created" ]]; then
-    # The comment this run just created may render as Wiki Markup. Remove it rather than leave an
-    # unformatted comment behind for a reader to find, then fail loudly. A comment an earlier run
-    # published is never deleted here — a failed update leaves the previous body in place.
+    bash "$AUDIT_TRAIL" record --target "jira comment $TARGET_ID on $KEY" --status 0 --detail "created, its marker read-back failed next" || true
     DELETE_RC=0
     acli jira workitem comment delete --key "$KEY" --id "$TARGET_ID" >/dev/null 2>&1 || DELETE_RC=$?
-    bash "$AUDIT_TRAIL" record --target "jira comment $TARGET_ID delete on $KEY" --status "$DELETE_RC" --detail "removed after the ADF update failed" || true
-    echo "upsert-comment.sh: ADF update failed on $KEY comment $TARGET_ID: $(<"$UPDATE_STDERR")" >&2
+    bash "$AUDIT_TRAIL" record --target "jira comment $TARGET_ID delete on $KEY" --status "$DELETE_RC" --detail "removed after the marker read-back failed" || true
     if [[ "$DELETE_RC" -eq 0 ]]; then
-      echo "upsert-comment.sh: the created comment was removed; do not fall back to a raw acli write — use the JIRA MCP server with an ADF payload" >&2
+      echo "upsert-comment.sh: the created comment was removed; do not fall back to a raw acli write — use the JIRA MCP server with an ADF payload and read it back" >&2
     else
-      echo "upsert-comment.sh: the created comment $TARGET_ID could not be removed (acli exit $DELETE_RC); remove it by hand, and do not fall back to a raw acli write — use the JIRA MCP server with an ADF payload" >&2
+      echo "upsert-comment.sh: comment $TARGET_ID stays on $KEY without the agent marker and reads as the operator's own; remove it by hand (acli exit $DELETE_RC)" >&2
     fi
   else
-    echo "upsert-comment.sh: ADF update failed on $KEY comment $TARGET_ID: $(<"$UPDATE_STDERR")" >&2
-    echo "upsert-comment.sh: the existing comment was left unchanged; do not fall back to a raw acli write — use the JIRA MCP server with an ADF payload" >&2
+    bash "$AUDIT_TRAIL" record --target "https://${SITE}/browse/${KEY}?focusedCommentId=${TARGET_ID}" --status 0 --detail "updated, its marker read-back failed next" || true
+    restore_previous_body
   fi
   exit 3
 fi

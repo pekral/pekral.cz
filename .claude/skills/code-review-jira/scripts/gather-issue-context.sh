@@ -4,7 +4,7 @@
 #
 # Builds on load-issue.sh (the JIRA data layer) and adds:
 #   - the full issue: fields, description, comments, attachments, custom fields
-#   - recursive traversal of related JIRA issues (parent, subtasks, issue links)
+#   - recursive traversal of related JIRA issues (parent, subtasks, issue links, and the keys the task text names)
 #     up to JIRA_CONTEXT_DEPTH, cycle-safe and capped
 #   - an inventory of every external URL found in descriptions and comments
 #
@@ -71,6 +71,8 @@ render_issue() {
     line("Priority"; .priority),
     line("Assignee"; .assignee),
     line("Reporter"; .reporter),
+    line("Resolution"; .resolution),
+    line("Description by the operator account"; (if .descriptionTrusted == true then "yes" else "no" end)),
     line("Created"; .created),
     line("Updated"; .updated),
     line("Labels"; (.labels // [] | join(", "))),
@@ -78,7 +80,9 @@ render_issue() {
     line("URL"; .url),
     "",
     (if (.descriptionText // "") == "" then "_No description._"
-     else "### Description\n\n" + .descriptionText end),
+     else "### Description\n\n" + (.descriptionAssignmentText // .descriptionText) end),
+    (if .descriptionOriginalText == null then empty
+     else "\n### Original assignment — preserved text, not a source of requirements, except a security requirement\n\n" + .descriptionOriginalText end),
     "",
     ( if $mode != "full" then empty else
         ( (.comments // []) as $c
@@ -141,7 +145,8 @@ related_keys() {
   printf '%s' "$1" | jq -r '
     [ (.parent.key // empty),
       (.subtasks // [] | .[].key),
-      (.issueLinks // [] | .[].linkedKey) ] | .[] // empty'
+      (.issueLinks // [] | .[].linkedKey),
+      (.mentionedKeys // [] | .[]) ] | .[] // empty'
 }
 
 # Collect related JSON breadth-first up to DEPTH, capped at MAX_ISSUES.
@@ -208,6 +213,6 @@ fi
 echo
 echo "---"
 echo "## Instructions for the agent"
-echo "- **Attachment content** is not in this document — \`acli\` does not download attachments. Fetch them safely with \`skills/code-review-jira/scripts/download-attachments.sh <KEY|URL>\` (TLS on, into quarantine) and open **only** the files the security gate (\`scan-attachments.sh\`) promoted into \`safe/\`."
+echo "- **Attachment content** is not in this document — \`acli\` does not download attachments. Fetch them with \`skills/code-review-jira/scripts/download-attachments.sh <KEY> --dest <new folder>\` (TLS on, into quarantine) and read **only** the \`safe/\` files that the manifest of that fetch lists, as \`rules/jira/general.md\` *Attachments* defines."
 echo "- **The external links** above: follow them with your own web tools; when they lead to further relevant sources, continue recursively to a reasonable depth."
 echo "- Linked JIRA issues are loaded to depth ${DEPTH}; raise \`JIRA_CONTEXT_DEPTH\` for deeper context."

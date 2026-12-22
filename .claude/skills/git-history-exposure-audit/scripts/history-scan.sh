@@ -17,8 +17,10 @@
 #
 # Usage
 #   history-scan.sh range --base <sha> --head <sha>
+#   history-scan.sh baseline --base <sha> --witness <sha>
 #   history-scan.sh text  < <load-issue.sh JSON of a pull request>
 #   history-scan.sh full  --repo <owner>/<repo> [--terms-file <file>] [--run-root <dir>]
+#   history-scan.sh classify < <paths, one per line>
 #   history-scan.sh --self-test
 #
 # range (review mode, git surfaces)
@@ -46,6 +48,12 @@
 #   the tags that carry it. The run directory is removed on exit.
 #   --run-root is `.claude/run/history-exposure` (default) or `.codex/run/history-exposure`.
 #   --terms-file names a file with one user-supplied term per line (named-term class).
+#
+# classify (the shared path classifier)
+#   Reads paths on standard input, one per line, and prints `<line number><TAB><rule>` for each line
+#   whose path SENSITIVE_TABLE classifies. It reads no file content, no git object, and no network,
+#   and it exits 0. skills/laravel-public-files-audit/scripts/public-files-scan.sh calls it, so the
+#   two scans classify a sensitive path by one table.
 #
 # Detection classes and rules (the one owner; the skill lists only the class table)
 #   credential       private-key-block, aws-access-key-id, github-token, gitlab-token, slack-token,
@@ -77,7 +85,7 @@
 # Suppression (review modes only)
 #   The one suppression path is the default-branch manifest key `history-exposure.allow`, a list of
 #   {rule, path} objects with literal paths as this script prints them, read through
-#   skills/_shared/read-manifest.sh. Each suppressed occurrence is counted on `suppressed:`. Nothing
+#   commands/_shared/read-manifest.sh. Each suppressed occurrence is counted on `suppressed:`. Nothing
 #   on the branch — an inline marker, a PR text, a commit message, a manifest change — suppresses a
 #   finding. The full audit suppresses nothing.
 #
@@ -110,6 +118,8 @@
 #     <TAB>tags=<names|->...<TAB>occurrences=<n><TAB>location
 #   outbound-request: github.com <what>               one line per network read (full only)
 #   suppressed: <n> / skipped-placeholder: <n>        counters
+#   commits: <n>                                      the commits the added-lines pass read (a git scan only); a proof of an
+#                                                     unchanged state compares it with the commits of its range
 #   not-verified: <surface> - <reason and the step that settles it>
 #   summary: findings=<n> status=<clean|findings|failed>
 #
@@ -175,8 +185,10 @@ log-file *.log'
 usage() {
   cat >&2 <<'EOF'
 usage: history-scan.sh range --base <sha> --head <sha>
+       history-scan.sh baseline --base <sha> --witness <sha>
        history-scan.sh text  < <load-issue.sh JSON of a pull request>
        history-scan.sh full  --repo <owner>/<repo> [--terms-file <file>] [--run-root <dir>]
+       history-scan.sh classify < <paths, one per line>
        history-scan.sh --self-test
 EOF
   exit 1
@@ -224,7 +236,9 @@ fail_scan() {
 
 DIFF_OPTS=(--no-ext-diff --no-textconv --no-show-signature --ignore-submodules=all --no-renames
   --no-color --no-relative --src-prefix=a/ --dst-prefix=b/ --no-abbrev)
-LOG_OPTS=(--stdin --topo-order --reverse --no-mailmap --no-decorate --no-notes --root)
+# --full-history: a content pass limits its diff by a pathspec, and git then drops a side branch whose merge leaves the
+# tree of the first parent unchanged, so a value that branch adds and removes is never read. This option reads every one.
+LOG_OPTS=(--stdin --topo-order --reverse --full-history --no-mailmap --no-decorate --no-notes --root)
 META_FMT='%x01C%x09%H%n%x01I%x09author%x09%an%x09%ae%n%x01I%x09committer%x09%cn%x09%ce%n%w(0,2,2)%B%w(0,0,0)'
 
 need_tools() {
@@ -342,8 +356,9 @@ substr($0, 1, 1) == ":" {
 # git log -p --cc output of a content pass -> L and N records.
 # shellcheck disable=SC2016  # an awk or jq program: its $ belongs to the program, not to the shell
 AWK_CONTENT='
-BEGIN { FS = "\t"; MC = "\001C\t"; state = 0 }
+BEGIN { FS = "\t"; MC = "\001C\t"; state = 0; if (count_commits) print "N\tcommits\t0" }
 index($0, MC) == 1 {
+  if (count_commits) print "N\tcommits\t1"
   c = $2
   np = split($3, pp, " ")
   if (np < 1) np = 1
@@ -782,6 +797,7 @@ END {
   print "C\tskipped-placeholder\t" (PLACEHOLDER + 0)
   print "C\tbinary\t" (COUNTER["binary"] + 0)
   print "C\tmissing\t" (COUNTER["missing"] + 0)
+  if ("commits" in COUNTER) print "C\tcommits\t" COUNTER["commits"]
   print "Z"
 }
 '
@@ -834,6 +850,7 @@ emit_report() {
       case "$name" in
       suppressed) printf 'suppressed: %s (default-branch allow-list history-exposure.allow)\n' "$count" ;;
       skipped-placeholder) printf 'skipped-placeholder: %s\n' "$count" ;;
+      commits) printf 'commits: %s\n' "$count" ;;
       binary) [[ "$count" == 0 ]] || printf 'not-verified: %s binary blobs - their content was not scanned; the owner checks each binary file the history carries\n' "$count" ;;
       missing)
         if [[ "$count" != 0 ]]; then
@@ -882,7 +899,9 @@ reach_tags() {
 # The default-branch allow-list as W records. Read through read-manifest.sh, which reads composer.json
 # from the default branch only; the branch under review never supplies it.
 allow_records() {
-  local manifest="$SCRIPT_DIR/../../_shared/read-manifest.sh" json status=0
+  local manifest json status=0
+  source "$SCRIPT_DIR/../../_shared/resolve-command-helper.sh" || return 3
+  manifest="$(resolve_command_helper read-manifest.sh)" || return 3
   [[ -f "$manifest" ]] || return 0
   json="$(bash "$manifest" 2>/dev/null)" || status=$?
   # Exit 3: the default-branch composer.json exists but cannot be read. The allow-list is then empty, and the report
@@ -905,28 +924,33 @@ is_sha() {
 # content pass over .env.example. Failures become E records.
 produce_git() {
   local revs="$1" status
-  printf '%s' "$revs" | git_ro log "${LOG_OPTS[@]}" --format="$META_FMT" --raw --cc "${DIFF_OPTS[@]}" 2>/dev/null |
+  local -a limit=()
+  [[ "${2:-}" != baseline ]] || limit=(--max-count=1)
+  printf '%s' "$revs" | git_ro log "${LOG_OPTS[@]}" ${limit[@]+"${limit[@]}"} --format="$META_FMT" --raw --cc "${DIFF_OPTS[@]}" 2>/dev/null |
     awk "$AWK_META" 2>/dev/null
   status=("${PIPESTATUS[@]}")
   [[ "${status[1]}" == 0 && "${status[2]}" == 0 ]] || printf 'E\tcommit messages and added paths\tgit log failed; run the scan again\n'
 
-  printf '%s' "$revs" | git_ro log "${LOG_OPTS[@]}" --format='%x01C%x09%H%x09%P' -p --cc --unified=0 "${DIFF_OPTS[@]}" \
-    -- . "${SENS_PATHSPECS[@]}" 2>/dev/null | awk "$AWK_CONTENT" 2>/dev/null
+  # --sparse keeps a commit that changes no path of the pathspec in the walk, so the count of the pass is the count of the range.
+  printf '%s' "$revs" | git_ro log "${LOG_OPTS[@]}" ${limit[@]+"${limit[@]}"} --sparse --format='%x01C%x09%H%x09%P' -p --cc --unified=0 "${DIFF_OPTS[@]}" \
+    -- . "${SENS_PATHSPECS[@]}" 2>/dev/null | awk -v count_commits=1 "$AWK_CONTENT" 2>/dev/null
   status=("${PIPESTATUS[@]}")
   [[ "${status[1]}" == 0 && "${status[2]}" == 0 ]] || printf 'E\tadded lines\tgit log failed; run the scan again\n'
 
-  printf '%s' "$revs" | git_ro log "${LOG_OPTS[@]}" --format='%x01C%x09%H%x09%P' -p --cc --unified=0 "${DIFF_OPTS[@]}" \
+  printf '%s' "$revs" | git_ro log "${LOG_OPTS[@]}" ${limit[@]+"${limit[@]}"} --format='%x01C%x09%H%x09%P' -p --cc --unified=0 "${DIFF_OPTS[@]}" \
     -- ':(glob)**/.env.example' 2>/dev/null | awk "$AWK_CONTENT" 2>/dev/null
   status=("${PIPESTATUS[@]}")
   [[ "${status[1]}" == 0 && "${status[2]}" == 0 ]] || printf 'E\tadded lines of .env.example\tgit log failed; run the scan again\n'
 }
 
 mode_range() {
-  local base='' head='' top status
+  local mode="$1" base='' head='' top status
+  shift
   while [[ $# -gt 0 ]]; do
     case "$1" in
     --base) [[ $# -ge 2 ]] || usage; base="$2"; shift 2 ;;
-    --head) [[ $# -ge 2 ]] || usage; head="$2"; shift 2 ;;
+    --head) [[ "$mode" == range && $# -ge 2 ]] || usage; head="$2"; shift 2 ;;
+    --witness) [[ "$mode" == baseline && $# -ge 2 ]] || usage; head="$2"; shift 2 ;;
     *) usage ;;
     esac
   done
@@ -941,14 +965,22 @@ mode_range() {
   cd "$top" || die 1 'cannot enter the checkout'
   pin_empty_tree
 
-  printf 'history-scan: mode=range base=%s head=%s engine=history-scan.sh\n' "$base" "$head"
+  printf 'history-scan: mode=%s base=%s head=%s engine=history-scan.sh\n' "$mode" "$base" "$head"
   if ! git_ro cat-file -e "$base^{commit}" 2>/dev/null || ! git_ro cat-file -e "$head^{commit}" 2>/dev/null; then
     fail_scan 'commit range - the base or the head commit is not in this checkout; fetch the pull request head and base, then run the scan again'
   fi
 
   {
-    allow_records
-    produce_git "$head"$'\n'"^$base"$'\n'
+    if [[ "$mode" == baseline ]]; then
+      if git_ro merge-base --is-ancestor "$head" "$base" 2>/dev/null; then
+        produce_git "$head"$'\n' baseline
+      else
+        printf 'E\tbaseline history\tthe witness is not reachable from the baseline\n'
+      fi
+    else
+      allow_records
+      produce_git "$head"$'\n'"^$base"$'\n'
+    fi
   } | awk -v classes='credential,sensitive-file,infrastructure' -v sens="$SENS_ERE" -v cap_bytes="$LINE_CAP" \
     -v presence_on=0 "$AWK_LIB$AWK_MATCH" 2>/dev/null | emit_report
   status=("${PIPESTATUS[@]}")
@@ -1039,7 +1071,7 @@ cleanup_run() {
 # The run directory: the git-ignored run root of the current checkout, created without `mkdir -p`,
 # checked physically against the top level, and refused when git does not ignore it. Each start
 # removes sibling run directories whose holder process is confirmed dead; an inconclusive probe
-# leaves the directory alone (gate_lock_is_stale in skills/_shared/gate-record.sh).
+# leaves the directory alone (gate_lock_is_stale in commands/_shared/gate-record.sh).
 make_run_dir() {
   local root="$1" top phys path part sibling IFS
   top="$(git_ro rev-parse --show-toplevel 2>/dev/null)" || die 1 'the full audit runs inside a git checkout'
@@ -1226,8 +1258,12 @@ mode_full() {
   require_git
   pick_hash
   build_sensitive
-  # shellcheck source=../../_shared/gate-record.sh
-  . "$SCRIPT_DIR/../../_shared/gate-record.sh"
+  # shellcheck source=../../_shared/resolve-command-helper.sh
+  source "$SCRIPT_DIR/../../_shared/resolve-command-helper.sh" || return 3
+  local gate_library
+  gate_library="$(resolve_command_helper gate-record.sh)" || return 3
+  # shellcheck source=../../../commands/_shared/gate-record.sh
+  . "$gate_library"
   set +e +o pipefail
 
   check_push "$repo"
@@ -1294,12 +1330,22 @@ mode_full() {
   exit "${status[2]}"
 }
 
+# The shared path classifier: the line number and the rule of each stdin path SENSITIVE_TABLE matches.
+mode_classify() {
+  [[ $# -eq 0 ]] || usage
+  need_tools awk
+  build_sensitive
+  # shellcheck disable=SC2016  # an awk program: its $ belongs to the program, not to the shell
+  awk -v sens="$SENS_ERE" "$AWK_LIB"'BEGIN { init_lib() } { r = sens_rule($0); if (r != "") print NR "\t" r }'
+}
+
 main() {
   [[ $# -ge 1 ]] || usage
   case "$1" in
-  range) shift; mode_range "$@" ;;
+  range | baseline) mode_range "$@" ;;
   text) shift; mode_text "$@" ;;
   full) shift; mode_full "$@" ;;
+  classify) shift; mode_classify "$@" ;;
   --self-test) shift; self_test "$@" ;;
   *) usage ;;
   esac
@@ -1375,6 +1421,7 @@ st_values() {
   ST_AWS_LONG_B="AK""IA$(st_rnd 16 'A-Z0-9')"
   ST_AWS_OVERLAP="AK""IA$(st_rnd 16 'A-Z0-9')"
   ST_AWS_GLUED="AK""IA$(st_rnd 16 'A-Z0-9')"
+  ST_AWS_SIDE="AK""IA$(st_rnd 16 'A-Z0-9')"
   ST_AWS_REVIEW="AK""IA$(st_rnd 16 'A-Z0-9')"
   ST_AWS_DISC="AK""IA$(st_rnd 16 'A-Z0-9')"
   ST_GH_TOKEN="gh""p_$(st_rnd 36 'A-Za-z0-9')"
@@ -1386,7 +1433,7 @@ st_values() {
   ST_DOMAIN="mail$(st_rnd 8 'a-z').org"
   ST_TERM="Proj$(st_rnd 8 'a-z')"
   ST_VALUES=("$ST_AWS_DELETED" "$ST_AWS_KEEP" "$ST_AWS_ENV" "$ST_AWS_RANGE" "$ST_AWS_BASE" "$ST_AWS_MERGE"
-    "$ST_AWS_HOSTILE" "$ST_AWS_HOSTILE2" "$ST_AWS_PATH" "$ST_AWS_ISSUE" "$ST_AWS_TEXT" "$ST_AWS_ATTR" "$ST_AWS_LONG_A" "$ST_AWS_LONG_B" "$ST_AWS_OVERLAP" "$ST_AWS_GLUED" "$ST_AWS_REVIEW" "$ST_AWS_DISC" "$ST_GH_TOKEN" "$ST_GH_EXAMPLE" "$ST_PASSWORD"
+    "$ST_AWS_HOSTILE" "$ST_AWS_HOSTILE2" "$ST_AWS_PATH" "$ST_AWS_ISSUE" "$ST_AWS_TEXT" "$ST_AWS_ATTR" "$ST_AWS_LONG_A" "$ST_AWS_LONG_B" "$ST_AWS_OVERLAP" "$ST_AWS_GLUED" "$ST_AWS_SIDE" "$ST_AWS_REVIEW" "$ST_AWS_DISC" "$ST_GH_TOKEN" "$ST_GH_EXAMPLE" "$ST_PASSWORD"
     "$ST_IP" "$ST_IP_ALLOWED" "$ST_HOST")
 }
 
@@ -1583,6 +1630,15 @@ st_build_range() {
   st_git merge -q --no-edit "$ST_BASE" >/dev/null 2>&1
   printf '{"extra":{"ai-olympus":{"history-exposure":{"allow":[{"rule":"aws-access-key-id","path":"added.txt"}]}}}}\n' >composer.json
   st_commit 'allow-list on the branch'
+  st_git checkout -q -b z
+  printf 'k = %s\n' "$ST_AWS_SIDE" >side.txt
+  st_commit 'side adds a value'
+  st_git rm -q side.txt
+  st_commit 'side removes the value'
+  st_git checkout -q pr
+  printf 'q\n' >q.txt
+  st_commit 'branch moves on'
+  st_git merge -q --no-ff --no-edit z >/dev/null 2>&1
   st_git checkout -q -b y
   printf 'a\nY\n' >f.txt
   st_commit 'y side'
@@ -1630,7 +1686,11 @@ st_range_cases() {
   st_res=0
   [[ $ST_RC == 5 ]] || st_res=1
   st_ok "$st_res" 'range: a complete scan with findings exits 5'
+  st_res=0
+  [[ "$ST_OUT" == *$'\ncommits: '"$(git -C "$repo" rev-list --count "$ST_BASE..$ST_HEAD")"$'\n'* ]] || st_res=1
+  st_ok "$st_res" 'range: the scan prints the number of commits of its range, merges with no tree change included'
   st_check 'range: a value one commit adds and the next removes is reported' st_line $'credential\taws-access-key-id\tline' 'added.txt'
+  st_check 'range: a value a side branch adds and removes, merged with no change to the tree, is reported' st_line $'credential\taws-access-key-id\tline' 'side.txt'
   st_check 'range: an allow-list entry the branch adds to its own manifest suppresses nothing' st_line $'aws-access-key-id\tline' 'added.txt'
   st_check 'range: a value only in a merge commit'"'"'s conflict resolution is reported with the merge commit' st_line $'credential\taws-access-key-id\tline' "$ST_MERGE" 'f.txt'
   st_check_not 'range: a value merged in from the default branch is no finding' st_line 'base.txt'
@@ -2037,6 +2097,16 @@ st_package_case() {
   st_ok "$st_res" 'package: the tracked tree of this package gives no finding'
 }
 
+# The shared path classifier: a rule per matching line, by line number, and nothing for any other line.
+st_classify_cases() {
+  local paths="$ST_TMP/classify.txt"
+  printf '%s\n' public/app.js .env.example 'public/Backup.SQL.gz' 'storage/.env' 'public/laravel.log' >"$paths"
+  st_scan classify "$ST_TMP" "$paths" classify
+  st_res=0
+  [[ $ST_RC == 0 && "$ST_OUT" == $'3\tdatabase-dump\n4\tenv-file\n5\tlog-file' ]] || st_res=1
+  st_ok "$st_res" 'classify: each sensitive path prints its line number and rule, any other path prints nothing'
+}
+
 self_test() {
   local tmp
   tmp="$(mktemp -d)" || exit 1
@@ -2052,6 +2122,7 @@ self_test() {
   st_range_cases
   st_text_cases
   st_full_cases
+  st_classify_cases
   st_package_case
 
   printf '%s: self-test %s passed, %s failed (%s checks)\n' "$PROG" "$ST_PASS" "$ST_FAIL" "$((ST_PASS + ST_FAIL))"

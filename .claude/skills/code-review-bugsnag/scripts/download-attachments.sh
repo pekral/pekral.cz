@@ -29,7 +29,7 @@ usage() {
   cat >&2 <<'EOF'
 Usage: download-attachments.sh <URL|ORG_SLUG/PROJECT_SLUG/ERROR_ID> [--dest DIR]
 
-  --dest   quarantine root (default: $CLAUDE_SCRATCHPAD_DIR/attachments)
+  --dest   quarantine root (default: a new private folder under $CLAUDE_SCRATCHPAD_DIR)
 
 Auth: export BUGSNAG_TOKEN (Data Access API token) to read the error.
 EOF
@@ -56,8 +56,6 @@ if [[ -z "${BUGSNAG_TOKEN:-${BUGSNAG_AUTH_TOKEN:-}}" ]]; then
   echo "${PROG}: BUGSNAG_TOKEN is not set (export a Data Access API token)." >&2
   exit 2
 fi
-
-[[ -z "$DEST" ]] && DEST="$(att_default_dest)/bugsnag"
 
 # stderr suppressed: the loader's own diagnostics are noise; its result is validated on the next line.
 ERROR_JSON="$("${SCRIPT_DIR}/load-issue.sh" "$REF" 2>/dev/null || true)"
