@@ -8,6 +8,7 @@ beforeEach(function (): void {
     Http::fake([
         'api.github.com/*' => Http::response([], 200),
     ]);
+    createBlogArticles();
 });
 
 test('blog index page loads successfully', function (): void {

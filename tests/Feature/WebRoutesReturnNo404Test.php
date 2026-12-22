@@ -8,6 +8,7 @@ beforeEach(function (): void {
     Http::fake([
         'api.github.com/*' => Http::response([], 200),
     ]);
+    createBlogArticles();
 });
 
 /**
@@ -32,10 +33,6 @@ test('all public page routes return success or redirect', function (): void {
         ['GET', '/robots.txt', 'robots'],
         ['GET', '/sitemap.xml', 'sitemap'],
         ['GET', '/skills', 'skills'],
-        ['GET', '/login', 'login'],
-        ['GET', '/register', 'register'],
-        ['GET', '/forgot-password', 'password.request'],
-        ['GET', '/reset-password/valid-token-placeholder', 'password.reset'],
     ];
 
     foreach ($publicRoutes as [$method, $uri, $name]) {
@@ -46,32 +43,4 @@ test('all public page routes return success or redirect', function (): void {
 
         expect($status)->not->toBe(404, sprintf('Route [%s] (%s) must not return 404', $name, $uri));
     }
-});
-
-test('auth-required routes redirect to login when guest', function (): void {
-    $protectedRoutes = [
-        ['GET', '/dashboard', 'dashboard'],
-        ['GET', '/settings/profile', 'settings.profile'],
-        ['GET', '/settings/password', 'settings.password'],
-        ['GET', '/settings/appearance', 'settings.appearance'],
-        ['GET', '/verify-email', 'verification.notice'],
-        ['GET', '/confirm-password', 'password.confirm'],
-    ];
-
-    foreach ($protectedRoutes as [$method, $uri, $name]) {
-        /** @var \Tests\TestCase $this */
-        $response = $this->get($uri);
-        /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
-        $status = $response->getStatusCode();
-
-        expect($status)->not->toBe(404, sprintf('Route [%s] (%s) must not return 404', $name, $uri));
-    }
-});
-
-test('settings redirect route works', function (): void {
-    /** @var \Tests\TestCase $this */
-    $response = $this->get('/settings');
-    /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
-    $response->assertRedirect();
-    expect($response->getStatusCode())->not->toBe(404);
 });

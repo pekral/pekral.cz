@@ -4,23 +4,24 @@ declare(strict_types = 1);
 
 namespace App\Http\Controllers;
 
-use App\Repositories\BlogContentRepository;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Symfony\Component\HttpFoundation\Response;
+use App\Actions\Blog\GetPublishedArticleImagePathAction;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class BlogImageController extends Controller
 {
 
-    public function show(BlogContentRepository $blogContentRepository, string $slug): BinaryFileResponse|Response
+    public function show(GetPublishedArticleImagePathAction $getPublishedArticleImagePath, string $slug): StreamedResponse
     {
-        $path = $blogContentRepository->getImagePath($slug);
+        $imagePath = $getPublishedArticleImagePath($slug);
 
-        if ($path === null) {
+        if ($imagePath === null) {
             abort(404);
         }
 
-        return response()->file($path, [
-            'Content-Type' => 'image/jpeg',
+        return Storage::disk('local')->response($imagePath, headers: [
+            'Cache-Control' => 'public, max-age=86400',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

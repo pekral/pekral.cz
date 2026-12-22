@@ -71,6 +71,67 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ===
 
 <laravel-boost-guidelines>
+=== .ai/admin rules ===
+
+# Admin (cool.pekral.test)
+
+The admin manages the blog articles and the admin accounts. It runs on its own domain, `config('admin.domain')` (`ADMIN_DOMAIN`), and is built with Inertia v3 and Vue 3. The public website never loads admin code.
+
+## Security model — keep every layer
+
+- Authentication is Laravel Fortify with a password and mandatory TOTP two-factor. There is no registration and no password reset. Create the first account with `php artisan admin:create`.
+- A signed-in user without confirmed two-factor reaches only `/two-factor/setup` (`two-factor.confirmed` middleware). Never add an admin route outside that group.
+- Roles are `App\Enums\UserRole`: `admin` manages articles, accounts and settings; `editor` manages articles only. Account routes sit behind `can:manage-users`.
+- `AdminSecurityHeaders` sets a strict CSP with a per-request nonce, frame denial, `no-store` and `noindex`. Do not add inline scripts or inline `<style>`; put admin CSS in `resources/css/admin.css`.
+- Every admin route is inside `Route::domain(config('admin.domain'))` in `routes/admin.php`. The catch-all at the end returns 404 for anything else on that host.
+- Rate limits: `login`, `two-factor` and `mcp` limiters in `FortifyServiceProvider`, plus `throttle` on sensitive POST routes.
+
+## Backend conventions
+
+- Controllers in `app/Http/Controllers/Admin/` stay thin: a FormRequest in `app/Http/Requests/Admin/`, an Action in `app/Actions/Admin/`, an `Inertia::render()` with DTO props from `app/Data/Admin/`.
+- Reads go through Repositories, writes through ModelManagers. Article rules live in `App\Concerns\ArticleValidationRules`, account rules in `App\Concerns\UserAccountValidationRules`; the HTTP forms and the MCP tools share them.
+
+## Frontend conventions
+
+- Pages live in `resources/js/admin/Pages/`, shared parts in `Components/` and `Layouts/`. Pages under `Auth/` render without the admin layout.
+- The UI is Czech, minimal and dark only. Use the component classes from `admin.css` (`panel`, `field`, `label`, `btn-primary`, `btn-ghost`, `btn-danger`) and the site colour tokens; do not introduce a component library.
+- Use `useForm` for forms. File uploads use `forceFormData`; an update with a file posts with `_method: 'put'`.
+
+## AI agents (MCP)
+
+- `App\Mcp\Servers\AdminServer` is served at `https://<admin domain>/mcp` behind `auth:sanctum` and `throttle:mcp`. Users create tokens on the "AI agenti" page; a token gets the abilities of the user's role (`App\Enums\McpAbility`) and expires after `config('admin.mcp_token_lifetime_days')`.
+- Every tool extends `ArticleTool` or `UserTool` (both `RoleScopedTool`). A tool is listed only when both the role and the token allow its ability, and it checks again when called. A new tool must follow the same pattern and must call the same Actions as the HTTP controllers.
+
+## Testing
+
+- Admin tests live in `tests/Feature/Admin/` and call admin URLs through `adminUrl('/path')`.
+- Use `UserModel::factory()->withConfirmedTwoFactor()` for a signed-in user, `->admin()` for the admin role, and `AdminServer::actingAs($user)` together with `Sanctum::actingAs($user, $abilities)` for MCP tools.
+
+=== .ai/frontend rules ===
+
+# Public website frontend (pekral.cz)
+
+The public website is server-rendered. It uses Livewire 4 class components, Blade views, Alpine, and Tailwind CSS 4. Vue is used only in the admin (see the admin guideline).
+
+## Structure
+
+- A page is a Livewire class in `app/Livewire/Guest/` and a Blade view in `resources/views/livewire/guest/`. Do not add Volt single-file components.
+- Every Livewire view has exactly one root element. A view that renders nothing in some state still keeps the root `<div>`.
+- Shared pieces live in `resources/views/components/` (for example `x-article-row`, `x-section-heading`). Reuse them before writing new markup.
+- Styles live in `resources/css/fe.css`. The colour tokens in its `@theme` block are the single source of the site palette; the admin copies the same tokens.
+
+## Content and text
+
+- Every user-visible string goes through `__()` with keys in `lang/en/*.php` and `lang/cs/*.php`. Add each new key to both locales.
+- Blog articles are rows of the `articles` table, edited in the admin or through the admin MCP server. Never add Markdown files for new articles. The public site reads them only through `ArticleRepository` and the Blog Actions, and shows only published articles whose `published_date` is today or earlier.
+- Article Markdown is rendered with raw HTML escaped and unsafe links dropped (`ArticleDataBuilder`). Do not loosen that.
+- A cover image is a JPEG on the `local` disk, served by `BlogImageController` only for a published article.
+
+## Testing
+
+- Tests that render blog pages call `createBlogArticles()` from `tests/Pest.php` instead of relying on real content.
+- Fake outbound HTTP (`Http::fake()`) in every test that renders a page with the GitHub sections.
+
 === .ai/test-redundancy rules ===
 
 # Redundant tests — never add a test another test already proves
@@ -213,6 +274,29 @@ Before relying on a package's API, confirm its installed version:
 - Test the changed behavior and its important failure modes, but do not add tests beyond them.
 - Read the `testing-best-practices` skill before writing tests.
 
+=== inertia-laravel/core rules ===
+
+# Inertia
+
+- Inertia creates fully client-side rendered SPAs without modern SPA complexity, leveraging existing server-side patterns.
+- Components live in `resources/js/Pages` (unless specified in `vite.config.js`). Use `Inertia::render()` for server-side routing instead of Blade views.
+- ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
+- IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
+
+# Inertia v3
+
+- Use all Inertia features from v1, v2, and v3. Check the documentation before making changes to ensure the correct approach.
+- New v3 features: standalone HTTP requests (`useHttp` hook), optimistic updates with automatic rollback, layout props (`useLayoutProps` hook), instant visits, simplified SSR via `@inertiajs/vite` plugin, custom exception handling for error pages.
+- Carried over from v2: deferred props, infinite scroll, merging props, polling, prefetching, once props, flash data.
+- When using deferred props, add an empty state with a pulsing or animated skeleton.
+- Axios has been removed. Use the built-in XHR client with interceptors, or install Axios separately if needed.
+- `Inertia::lazy()` / `LazyProp` has been removed. Use `Inertia::optional()` instead.
+- Prop types (`Inertia::optional()`, `Inertia::defer()`, `Inertia::merge()`) work inside nested arrays with dot-notation paths.
+- SSR works automatically in Vite dev mode with `@inertiajs/vite` - no separate Node.js server needed during development.
+- Event renames: `invalid` is now `httpException`, `exception` is now `networkError`.
+- `router.cancel()` replaced by `router.cancelAll()`.
+- The `future` configuration namespace has been removed - all v2 future options are now always enabled.
+
 === laravel/core rules ===
 
 # Do Things the Laravel Way
@@ -285,5 +369,12 @@ Before relying on a package's API, confirm its installed version:
 - Run the narrowest set of tests that covers the change. Pass a file path or `--filter=testName` to `php artisan test --compact`.
 - Rerun a test after each change to it.
 - Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
+
+=== inertia-vue/core rules ===
+
+# Inertia + Vue
+
+Vue components must have a single root element.
+- IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
 
 </laravel-boost-guidelines>

@@ -20,6 +20,7 @@ beforeEach(function (): void {
         ], 200),
         'raw.githubusercontent.com/*' => Http::response([], 404),
     ]);
+    createBlogArticles();
 });
 
 test('homepage loads successfully', function (): void {

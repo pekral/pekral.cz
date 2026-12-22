@@ -4,34 +4,31 @@ declare(strict_types = 1);
 
 namespace App\Actions\Blog;
 
-use App\Repositories\BlogContentRepository;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Pagination\LengthAwarePaginator as LengthAwarePaginatorConcrete;
+use App\Data\ArticleData;
+use App\DataBuilders\Blog\ArticleDataBuilder;
+use App\Models\ArticleModel;
+use App\Repositories\Blog\ArticleRepository;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Pekral\Arch\Action\ArchAction;
 
 final readonly class GetPaginatedBlogArticlesAction implements ArchAction
 {
 
-    public function __construct(private BlogContentRepository $blogContentRepository) {}
+    private const int DEFAULT_PER_PAGE = 10;
+
+    public function __construct(private ArticleRepository $articleRepository, private ArticleDataBuilder $articleDataBuilder) {}
 
     /**
-     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator<int, \App\Data\ArticleData>
+     * @return \Illuminate\Pagination\LengthAwarePaginator<int, \App\Data\ArticleData>
      */
-    public function __invoke(?int $page = null): LengthAwarePaginator
+    public function __invoke(int $page): LengthAwarePaginator
     {
-        $all = $this->blogContentRepository->getAll();
-        $perPageRaw = config('blog.articles_per_page', 10);
-        $perPage = is_int($perPageRaw) ? $perPageRaw : (int) (is_numeric($perPageRaw) ? $perPageRaw : 10);
-        $perPage = max(1, $perPage);
-        $page = max(1, $page ?? request()->integer('page', 1));
+        $perPageConfig = config('blog.articles_per_page', self::DEFAULT_PER_PAGE);
+        $perPage = is_numeric($perPageConfig) ? max(1, (int) $perPageConfig) : self::DEFAULT_PER_PAGE;
 
-        return new LengthAwarePaginatorConcrete(
-            $all->forPage($page, $perPage)->values(),
-            $all->count(),
-            $perPage,
-            $page,
-            ['path' => request()->url(), 'query' => request()->query()],
-        );
+        return $this->articleRepository
+            ->paginatePublished(perPage: $perPage, page: max(1, $page))
+            ->through(fn (ArticleModel $article): ArticleData => $this->articleDataBuilder->build($article));
     }
 
 }

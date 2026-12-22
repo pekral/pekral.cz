@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types = 1);
+
+namespace App\Mcp\Servers;
+
+use App\Mcp\Tools\ChangeUserRoleTool;
+use App\Mcp\Tools\DeleteArticleTool;
+use App\Mcp\Tools\GetArticleTool;
+use App\Mcp\Tools\ListArticlesTool;
+use App\Mcp\Tools\ListUsersTool;
+use App\Mcp\Tools\SaveArticleTool;
+use App\Mcp\Tools\SetArticleImageTool;
+use Laravel\Mcp\Server;
+use Laravel\Mcp\Server\Attributes\Instructions;
+use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Server\Attributes\Version;
+
+#[Instructions('Manage the blog articles of pekral.cz. Articles are Markdown without the H1 title; the website renders the title itself. Drafts (published=false) are not visible on the website. Accounts with the admin role also see the account tools.')]
+#[Name('pekral.cz admin')]
+#[Version('1.0.0')]
+final class AdminServer extends Server
+{
+
+    /**
+     * @var array<int, class-string<\Laravel\Mcp\Server\Tool>>
+     */
+    protected array $tools = [
+        ListArticlesTool::class,
+        GetArticleTool::class,
+        SaveArticleTool::class,
+        SetArticleImageTool::class,
+        DeleteArticleTool::class,
+        ListUsersTool::class,
+        ChangeUserRoleTool::class,
+    ];
+
+}
