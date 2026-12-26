@@ -21,6 +21,15 @@ jobs:
           persist-credentials: false
       - run: composer instruction-check
 
+      - name: Reject a modified checker before execution
+        run: |
+          printf '%s\n' '#!/bin/sh' 'touch checker-ran' > vendor/bin/ai-instruction-checker-*
+          if composer instruction-check > check.log 2>&1; then
+            exit 1
+          fi
+          grep -F 'SHA-256 mismatch' check.log
+          test ! -e checker-ran
+
   phpcs-check:
     name: "Run PHP CodeSniffer – coding standards (PHP ${{ matrix.php-version }})"
     runs-on: ubuntu-latest
