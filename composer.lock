@@ -8762,12 +8762,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/pekral/ai-olympus.git",
-                "reference": "84d44955ff406d86add556450e70a7440a92e751"
+                "reference": "9de16977d81cd82e8a380f1d63578993aaba94f7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/pekral/ai-olympus/zipball/84d44955ff406d86add556450e70a7440a92e751",
-                "reference": "84d44955ff406d86add556450e70a7440a92e751",
+                "url": "https://api.github.com/repos/pekral/ai-olympus/zipball/9de16977d81cd82e8a380f1d63578993aaba94f7",
+                "reference": "9de16977d81cd82e8a380f1d63578993aaba94f7",
                 "shasum": ""
             },
             "require": {
@@ -8782,7 +8782,7 @@
                 "pekral/phpstan-rules": "dev-master",
                 "pekral/rector-rules": "^0.7",
                 "pekral/test-redundancy": "^0.2.6",
-                "pestphp/pest": "^5.4.0",
+                "pestphp/pest": "^5.5.0",
                 "pestphp/pest-plugin": "^5.0",
                 "pestphp/pest-plugin-type-coverage": "^5.1.2",
                 "phpstan/extension-installer": "^1.4.4",
@@ -8799,7 +8799,8 @@
             },
             "default-branch": true,
             "bin": [
-                "bin/ai-olympus"
+                "bin/ai-olympus",
+                "bin/cockpit"
             ],
             "type": "composer-plugin",
             "extra": {
@@ -8808,6 +8809,7 @@
                     "pr-gate": [
                         "composer fix"
                     ],
+                    "timezone": "Europe/Prague",
                     "fast-checks": [
                         {
                             "files": "\\.php$",
@@ -8891,8 +8893,8 @@
                 "issues": "https://github.com/pekral/ai-olympus/issues",
                 "source": "https://github.com/pekral/ai-olympus"
             },
-            "time": "2026-12-18T23:31:25+00:00",
-            "published-time": "2026-12-18T23:31:33+00:00"
+            "time": "2026-12-26T14:33:52+00:00",
+            "published-time": "2026-12-26T14:33:56+00:00"
         },
         {
             "name": "pekral/phpcs-rules",

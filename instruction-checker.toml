@@ -1,0 +1,3 @@
+[aliases]
+"@rules" = ".claude/rules"
+"@skills" = ".claude/skills"

@@ -977,13 +977,19 @@ cmd_answer() {
     '. + {repository_public: ($private | not), github_allowed: ((.restricted | not) or $private)}' <<<"$found"
 }
 
+# The independent parts of the self-test, in the order they run. skills/_shared/self-test-parts.sh owns the contract:
+# `--self-test <part>` runs one part, `--self-test` runs them all, and `--self-test-parts` lists them.
+SELF_TEST_PARTS=(decide header body context)
+
 # The fixtures are Markdown and JSON that carry backticks and dollar signs; none of it is meant to expand.
-# shellcheck disable=SC2016
+# The helpers that self_test defines are called by the part functions below, which run in its scope.
+# shellcheck disable=SC2016,SC2329
 self_test() {
-  local failures=0 checks=0 tmp out rc
-  tmp="$(mktemp -d)"
-  # shellcheck disable=SC2064
-  trap "rm -rf '$tmp'" EXIT
+  local failures=0 checks=0 tmp out rc only="${1:-}"
+  self_test_check_part "$only" || return 2
+  OLYMPUS_EXIT_DIR="$(mktemp -d)"
+  trap 'rm -rf -- "$OLYMPUS_EXIT_DIR"' EXIT
+  tmp="$OLYMPUS_EXIT_DIR"
   local work="$tmp/work" origin="$tmp/origin.git" fx="$tmp/fx"
   mkdir -p "$fx"
 
@@ -1134,13 +1140,6 @@ EOF
   pr_fixture "$head" /dev/null
   afp="$(cd "$work" && cmd_assignment_fingerprint --pr-url "$pr_url")"
   afp="$(jq -r '.assignment_fingerprint' <<<"$afp")"
-  out="$fp $afp"
-  expect 'the fixture fingerprints are well formed' "$([[ "$fp" =~ ^[0-9a-f]{40}$ && "$afp" =~ ^[0-9a-f]{64}$ ]] && echo 0 || echo 1)"
-  local afp_source
-  afp_source="$(cd "$work" && cmd_assignment_fingerprint --pr-url "$pr_url" --source "$issue_url/")"
-  out="$afp $afp_source"
-  expect 'a closed issue passed as --source gives the same assignment fingerprint as no --source' \
-    "$([[ "$(jq -r '.assignment_fingerprint' <<<"$afp_source")" == "$afp" ]] && echo 0 || echo 1)"
 
   review "$head" "$fp" "$afp" >"$fx/good.md"
   marked "$fx/good.md" leonardo-bot
@@ -1156,6 +1155,44 @@ EOF
     done
     printf '%s' "$cond"
   }
+
+
+  # header_case <label> <jq-condition> <body-file> — the review in <body-file> is the only one.
+  header_case() {
+    marked "$3" leonardo-bot
+    comment leonardo-bot OWNER 2026-10-02T10:00:00Z "$3" 1 >"$fx/c.jsonl"
+    pr_fixture "$head" "$fx/c.jsonl"
+    decide_case "$1" "$2" -- --pr-url "$pr_url"
+  }
+  # shape_case <label> <jq-condition> <awk-program> — rewrite the canonical review with <awk-program>, then decide.
+  shape_case() {
+    review "$head" "$fp" "$afp" | LC_ALL=C awk "$3" >"$fx/h.md"
+    header_case "$1" "$2" "$fx/h.md"
+  }
+  local HI
+  HI="$(round_with 'header invalid')"
+
+  self_test_run_parts "$only"
+
+  if [[ "$failures" -gt 0 ]]; then
+    echo "review-carry-forward self-test: $failures failure(s) of $checks" >&2
+    return 4
+  fi
+  echo "review-carry-forward self-test: PASS ($checks checks)"
+  return 0
+}
+
+# The decision on a pull request, from the matching review to the rebase and the stacked cases.
+# Reads the helpers and counters of self_test, which calls it.
+# shellcheck disable=SC2016
+self_test_decide() {
+  out="$fp $afp"
+  expect 'the fixture fingerprints are well formed' "$([[ "$fp" =~ ^[0-9a-f]{40}$ && "$afp" =~ ^[0-9a-f]{64}$ ]] && echo 0 || echo 1)"
+  local afp_source
+  afp_source="$(cd "$work" && cmd_assignment_fingerprint --pr-url "$pr_url" --source "$issue_url/")"
+  out="$afp $afp_source"
+  expect 'a closed issue passed as --source gives the same assignment fingerprint as no --source' \
+    "$([[ "$(jq -r '.assignment_fingerprint' <<<"$afp_source")" == "$afp" ]] && echo 0 || echo 1)"
 
   # Everything matches.
   pr_fixture "$head" "$fx/c-good.jsonl"
@@ -1281,6 +1318,8 @@ EOF
   decide_case 'a fetched head that is not the loader head runs the round' "$(round_for 'head unverified')" -- --pr-url "$pr_url"
   pr_fixture "$head" "$fx/c-good.jsonl" '.baseRefName = "--upload-pack=touch '"$tmp"'/pwned"'
   decide_case 'a base branch off its pattern runs the round' "$(round_for 'head unverified')" -- --pr-url "$pr_url"
+  out=''
+  expect 'the --upload-pack value in a base branch name is never executed' "$([[ ! -e "$tmp/pwned" ]] && echo 0 || echo 1)"
   pr_fixture "$head" "$fx/c-good.jsonl" '.headRefOid = "HEAD"'
   decide_case 'a head that is not a SHA runs the round' "$(round_for 'head unverified')" -- --pr-url "$pr_url"
   pr_fixture "$head" "$fx/c-good.jsonl" ".baseRefOid = \"$changed\""
@@ -1343,16 +1382,12 @@ EOF
   pr_fixture "$head" "$fx/c.jsonl"
   decide_case 'a malformed newest review beside an older valid one runs the round' \
     "$(round_with 'newest review unusable: report unreadable')" -- --pr-url "$pr_url"
+}
 
+# The header of a review report: missing, duplicated, fenced, and off-pattern lines.
+# shellcheck disable=SC2016
+self_test_header() {
   # The header: missing, duplicated, fenced, or off-pattern lines.
-  # header_case <label> <jq-condition> <body-file> — the review in <body-file> is the only one.
-  header_case() {
-    marked "$3" leonardo-bot
-    comment leonardo-bot OWNER 2026-10-02T10:00:00Z "$3" 1 >"$fx/c.jsonl"
-    pr_fixture "$head" "$fx/c.jsonl"
-    decide_case "$1" "$2" -- --pr-url "$pr_url"
-  }
-  # shape <sed-or-awk-output> — helper fixtures are written by the callers below.
   awk -v fp="$fp" '{ print } /^\*\*Reviewed diff fingerprint:\*\*/ { print "**Reviewed diff fingerprint:** " fp }' \
     <(review "$head" "$fp" "$afp") >"$fx/h.md"
   header_case 'a duplicated fingerprint line runs the round' "$(round_for 'header invalid')" "$fx/h.md"
@@ -1379,13 +1414,6 @@ EOF
   header_case 'a review whose gate green CI carried (a Gate basis line) carries forward' '.decision == "carry-forward"' "$fx/h.md"
 
   # The shape classes below, none of them the exact canonical form of a header line, start the round.
-  # shape_case <label> <jq-condition> <awk-program> — rewrite the canonical review with <awk-program>, then decide.
-  shape_case() {
-    review "$head" "$fp" "$afp" | LC_ALL=C awk "$3" >"$fx/h.md"
-    header_case "$1" "$2" "$fx/h.md"
-  }
-  local HI
-  HI="$(round_with 'header invalid')"
   shape_case 'shape: a header line without the bold runs the round' "$HI" '/^\*\*Counts:\*\*/ { sub(/^\*\*Counts:\*\*/, "Counts:") } { print }'
   shape_case 'shape: a colon outside the bold names a mode and runs the round' "$HI" \
     '/^\*\*Status:\*\*/ { print "**Mode**: HOTFIX \342\200\224 coverage waived" } { print }'
@@ -1442,6 +1470,11 @@ EOF
     '/^\*\*Status:\*\*/ { print "**Overview:** Adds a quick overview to the review comment." } { print } /^## TL;DR/ { print "- Reviewed."; print "## Changed areas"; print "| Layer | Files | Summary |"; print "|---|---|---|"; print "| rules | 1 | text |" } END { print "## Prompt to fix all issues"; print "````text"; print "1. [Moderate] a.php:1 \342\200\224 problem. Fix: change it"; print "````" }'
   shape_case 'body: a Critical finding heading inside a fence changes nothing' "$CF" \
     '{ print } /^## TL;DR/ { print "```"; print "### Critical 1. quoted"; print "```" }'
+}
+
+# The body after the header block: decision labels, fences, and values that carry no decision.
+# shellcheck disable=SC2016
+self_test_body() {
   # A decision label followed by a colon after the block, one case per shape of the closed list in the header.
   # body_label_case <label> <line> — insert <line> after `## TL;DR`; the round runs with header invalid.
   body_label_case() {
@@ -1594,7 +1627,11 @@ EOF
   # A value is never searched for words.
   shape_case 'value: mode and HOTFIX inside a Not verified value carry forward' "$CF" \
     '{ print } /^\*\*Review scope:\*\*/ { print "**Not verified:** GNU mktemp mode; the HOTFIX path was not exercised" }'
+}
 
+# The run directory, the context, the assignment, reviewer feedback, a JIRA source, answers, and the modes.
+# shellcheck disable=SC2016
+self_test_context() {
   # The run directory: a leftover of a killed run is removed by the next decide, a live one is kept.
   local scratch="$work/.claude/run/review-carry-forward" dead_pid
   mkdir -p "$scratch/run.killed" "$scratch/run.live"
@@ -1833,21 +1870,13 @@ EOF
   mode_case 'an unknown argument is a usage error' 1 -- "$HERE/$PROG" decide --pr-url "$pr_url" --bogus
   mode_case '--fresh outside decide is a usage error' 1 -- "$HERE/$PROG" assignment-fingerprint --pr-url "$pr_url" --fresh
   mode_case 'an unknown mode is a usage error' 1 -- "$HERE/$PROG" skip --pr-url "$pr_url"
-  out=''
-  expect 'the --upload-pack value in a base branch name is never executed' "$([[ ! -e "$tmp/pwned" ]] && echo 0 || echo 1)"
-
-  if [[ "$failures" -gt 0 ]]; then
-    echo "review-carry-forward self-test: $failures failure(s) of $checks" >&2
-    return 4
-  fi
-  echo "review-carry-forward self-test: PASS ($checks checks)"
-  return 0
 }
 
 main() {
   case "${1:-}" in
     report-mode) shift; exec python3 -B "$HERE/review-report-mode.py" "$SKILL_ROOT/_shared" "$@" ;;
-  --self-test) require_tools; self_test; return $? ;;
+  --self-test) require_tools; self_test "${2:-}"; return $? ;;
+  --self-test-parts) self_test_list_parts; return 0 ;;
   decide) shift; require_tools; cmd_decide "$@" ;;
   assignment-fingerprint) shift; require_tools; cmd_assignment_fingerprint "$@" ;;
   comments) shift; require_tools; cmd_comments "$@" ;;
@@ -1856,5 +1885,13 @@ main() {
   *) die_usage "unknown mode: $(safe_display "${1:-}")" ;;
   esac
 }
+
+# The part contract of the self-test is loaded for a self-test run only.
+case "${1:-}" in
+--self-test | --self-test-parts)
+  # shellcheck source=../../skills/_shared/self-test-parts.sh
+  source "$SKILL_ROOT/_shared/self-test-parts.sh"
+  ;;
+esac
 
 main "$@"
