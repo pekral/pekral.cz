@@ -2,6 +2,14 @@
 
 Expanded procedure for `@skills/resolve-issue/SKILL.md` *Pull request*.
 
+## Contents
+
+- [Creating the pull request](#creating-the-pull-request)
+- [Bug preparation body](#bug-preparation-body)
+  - [Repair during merge preparation](#repair-during-merge-preparation)
+
+## Creating the pull request
+
 **Creating the pull request is the default, mandatory final step.** Once the Pre-PR self-check is clean, open the PR automatically — applying the valid git rules and PR definitions in this section — **without asking the user for confirmation**. The skill is not finished until the PR exists.
 
 **Opt-out — the user must explicitly ask to skip the PR.** Only when the user's request explicitly states that no pull request should be created (e.g. "don't open a PR", "no PR", "just implement locally", "leave it on the branch") do you skip PR creation. A silent or ambiguous request is **not** an opt-out — when in doubt, create the PR. When the user did opt out:

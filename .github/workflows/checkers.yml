@@ -10,6 +10,17 @@ on:
 # PHP versions to test against
 
 jobs:
+  instruction-check:
+    name: Run AI Instruction Checker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: composer instruction-check
+
   phpcs-check:
     name: "Run PHP CodeSniffer – coding standards (PHP ${{ matrix.php-version }})"
     runs-on: ubuntu-latest

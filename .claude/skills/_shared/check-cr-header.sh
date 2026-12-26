@@ -14,8 +14,12 @@
 #
 # Usage
 #   check-cr-header.sh --file <body-file|->
-#   check-cr-header.sh --self-test
+#   check-cr-header.sh --self-test [<part>]
+#   check-cr-header.sh --self-test-parts
 #
+#   --self-test  runs the checks of every part, or of the one part that is named. Each part is independent of the
+#                others, so scripts/run-shell-self-tests.sh runs the parts as separate jobs. --self-test-parts
+#                prints the part names, one per line.
 #   --file  the rendered comment body (Markdown), or `-` to read it from standard input.
 #
 # What is checked
@@ -64,12 +68,17 @@ source "$HERE/json-string.sh"
 usage() {
   cat >&2 <<'EOF'
 Usage: check-cr-header.sh --file <body-file|->
-       check-cr-header.sh --self-test
+       check-cr-header.sh --self-test [<part>]
+       check-cr-header.sh --self-test-parts
 
 Exit 3 when the `Merge verdict:` or the `Security assessment:` header line is missing or malformed, or when
 a security known point carries more than its link.
 EOF
 }
+
+# The independent parts of the self-test, in the order they run (skills/_shared/self-test-parts.sh owns the contract).
+# The two timing parts are the slow ones.
+SELF_TEST_PARTS=(scenarios timing-ascii timing-multibyte)
 
 NOT_APPLICABLE='not applicable — the diff changes no code'
 VERDICT_SHAPE='^(yes|no) — assignment met: (yes|no|no linked issue) · open Critical: ([0-9]+)( · (.+))?$'
@@ -180,6 +189,8 @@ check_line() {
 # indented line that continues it, is refused, wherever it stands outside a fence.
 check_security_points() {
   local line after=0
+  # Every problem below starts on a line that holds `**Security point**`. A body without one skips the walk.
+  [[ "$1" == *'**Security point**'* ]] || return 0
   cr_header_fence_reset
   while IFS= read -r line || [[ -n "$line" ]]; do
     line="${line%$'\r'}"
@@ -194,7 +205,8 @@ check_security_points() {
       return 0
     fi
     after=0
-    if [[ "$line" =~ $SECURITY_POINT_SHAPE ]]; then
+    # The shape holds the literal `**Security point**`, so a line without it skips the pattern.
+    if [[ "$line" == *'**Security point**'* && "$line" =~ $SECURITY_POINT_SHAPE ]]; then
       if [[ ! "$line" =~ $SECURITY_POINT_LINE ]]; then
         printf '%s\n' 'Known points: a security known point carries only its link: <n>. **Security point** — **Linked issue:** <URL>'
         return 0
@@ -204,13 +216,40 @@ check_security_points() {
   done <<<"$1"
 }
 
+# check_review_decisions <body> — the decision digest, the security counts it needs, and the tracked security gaps.
+# One walk of the body reads the digest and the decision rows (known_record_step) and the rows of the tracked gaps;
+# the problems are reported after it, in the order of the checks.
 check_review_decisions() {
-  local body="$1" line rows digest sections=0 section=0 index=0 counts=0 value total blocking
-  if ! digest="$(known_record_read <(printf '%s\n' "$body"))"; then
+  local body="$1" line digest sections=0 section=0 index=0 counts=0 value total blocking tracked=0 owned=0 bad_gap=0
+  # Every problem below needs a `**Review decisions:**` line, a `## Tracked security gaps` section, or a row that holds
+  # `tracked-old:`, because a Known points row whose URL holds it counts as tracked too. A body with none of the three
+  # has an empty digest, no tracked row, and no section, so it skips the walk.
+  [[ "$body" == *'**Review decisions:**'* || "$body" == *'## Tracked security gaps'* || "$body" == *'tracked-old:'* ]] || return 0
+  cr_header_fence_reset
+  known_record_reset
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    cr_header_fence_step "$line" && continue
+    if [[ -z "$CR_HTML_END" ]]; then
+      known_record_step "$line"
+      [[ "$KR_ROW" != *tracked-old:* ]] || tracked=1
+      [[ "$KR_ROW" != *owned-security* ]] || owned=1
+    fi
+    case "$line" in
+      '## Tracked security gaps') section=1; sections=$((sections + 1)) ;;
+      '## '*|---) section=0 ;;
+      '') ;;
+      *)
+        if [[ "$section" -eq 1 && "$bad_gap" -eq 0 && ! "$line" =~ ^[1-9][0-9]{0,2}\.\ \*\*(High|Moderate|Low)\*\*\ —\ Already\ on\ the\ default\ branch\.\ Fix\ tracked\ in\ https://(github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(issues|pull)/[1-9][0-9]{0,8}|[a-z0-9][a-z0-9-]*\.atlassian\.net/browse/[A-Z][A-Z0-9_]*-[1-9][0-9]{0,8})$ ]]; then
+          bad_gap=1
+        fi
+        ;;
+    esac
+  done <<<"$body"
+  if [[ "$KR_MALFORMED" -eq 1 ]]; then
     echo 'Review decisions: the decision digest is malformed or repeated'
     return
   fi
-  rows="$(known_record_rows <(printf '%s\n' "$body"))"
+  digest="$KR_DIGEST"
   for line in ${CR_HEADER_LABELS[@]+"${CR_HEADER_LABELS[@]}"}; do
     if [[ "$line" == 'Security findings' && "${CR_HEADER_BLOCK[index]}" == 1 ]]; then
       value="${CR_HEADER_VALUES[index]}"
@@ -218,7 +257,7 @@ check_review_decisions() {
     fi
     index=$((index + 1))
   done
-  if [[ "$rows" == *tracked-old:* || ( "$rows" == *owned-security* && -n "$digest" ) ]]; then
+  if [[ "$tracked" -eq 1 || ( "$owned" -eq 1 && -n "$digest" ) ]]; then
     local counts_shape='^([0-9]{1,6}) total · ([0-9]{1,6}) blocking$'
     if [[ "$counts" -ne 1 || ! "${value:-}" =~ $counts_shape ]]; then
       echo 'Security findings: show a total and a blocking count for the review decisions'
@@ -230,22 +269,11 @@ check_review_decisions() {
       return
     fi
   fi
-  cr_header_fence_reset
-  while IFS= read -r line || [[ -n "$line" ]]; do
-    cr_header_fence_step "$line" && continue
-    case "$line" in
-      '## Tracked security gaps') section=1; sections=$((sections + 1)) ;;
-      '## '*|---) section=0 ;;
-      '') ;;
-      *)
-        if [[ "$section" -eq 1 && ! "$line" =~ ^[1-9][0-9]{0,2}\.\ \*\*(High|Moderate|Low)\*\*\ —\ Already\ on\ the\ default\ branch\.\ Fix\ tracked\ in\ https://(github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(issues|pull)/[1-9][0-9]{0,8}|[a-z0-9][a-z0-9-]*\.atlassian\.net/browse/[A-Z][A-Z0-9_]*-[1-9][0-9]{0,8})$ ]]; then
-          echo 'Tracked security gaps: each row carries the original severity and a fix URL only'
-          return
-        fi
-        ;;
-    esac
-  done <<<"$body"
-  if [[ "$sections" -gt 1 ]] || { [[ "$sections" -eq 1 ]] && [[ "$rows" != *tracked-old:* ]]; }; then
+  if [[ "$bad_gap" -eq 1 ]]; then
+    echo 'Tracked security gaps: each row carries the original severity and a fix URL only'
+    return
+  fi
+  if [[ "$sections" -gt 1 ]] || { [[ "$sections" -eq 1 ]] && [[ "$tracked" -eq 0 ]]; }; then
     echo 'Tracked security gaps: use one section with a verified row for each gap'
   elif [[ "$sections" -eq 1 && -z "$digest" ]]; then
     echo 'Review decisions: tracked security gaps require a decision digest'
@@ -315,23 +343,29 @@ check() {
   return 0
 }
 
+# The helpers that self_test defines are called by the part functions below, which run in its scope.
+# shellcheck disable=SC2329
 self_test() {
-  local failures=0 script tmp
+  local failures=0 script tmp only="${1:-}"
+  self_test_check_part "$only" || return 2
   script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$PROG"
-  tmp="$(mktemp -d)"
-  # shellcheck disable=SC2064
-  trap "rm -rf '$tmp'" EXIT
+  OLYMPUS_EXIT_DIR="$(mktemp -d)"
+  trap 'rm -rf -- "$OLYMPUS_EXIT_DIR"' EXIT
+  tmp="$OLYMPUS_EXIT_DIR"
 
   local verdict_ok='**Merge verdict:** yes — assignment met: yes · open Critical: 0'
   local assessment_ok='**Security assessment:** untrusted data: none · public exposure: none · regression test: not required · automatic rule: not applicable'
 
-  # Render a comment body from the two lines under test; an empty argument leaves its line out.
+  # Render a comment body from the two lines under test; an empty argument leaves its line out. An optional third
+  # argument adds its lines to the end of the header block.
   render() {
     printf '**Status:** needs-fix\n**Counts:** Critical 0 · Moderate 0\n'
     [[ -z "$1" ]] || printf '%s\n' "$1"
     printf '**Reuse (DRY):** no duplication found\n'
     [[ -z "$2" ]] || printf '%s\n' "$2"
-    printf '**Reviewed revision:** 0123456789abcdef\n\n## TL;DR\n- changed one line\n'
+    printf '**Reviewed revision:** 0123456789abcdef\n'
+    [[ -z "${3:-}" ]] || printf '%s\n' "$3"
+    printf '\n## TL;DR\n- changed one line\n'
   }
 
   # Run the script on a body and compare the exit code; a non-empty $4 must also appear in the output.
@@ -350,6 +384,18 @@ self_test() {
     fi
   }
 
+  self_test_run_parts "$only"
+
+  if [[ "$failures" -gt 0 ]]; then
+    echo "check-cr-header self-test: $failures failure(s)" >&2
+    return 4
+  fi
+  echo 'check-cr-header self-test: PASS'
+  return 0
+}
+
+# The checks of the header lines. Reads the helpers and counters of self_test, which calls it.
+self_test_scenarios() {
   scenario 'a body with both well-formed lines is valid' 0 "$(render "$verdict_ok" "$assessment_ok")" '"valid": true'
   scenario 'the not-applicable security value is valid' 0 \
     "$(render "$verdict_ok" '**Security assessment:** not applicable — the diff changes no code')"
@@ -479,46 +525,6 @@ self_test() {
   usage_error 'a --file without a value is a usage error' --file
   usage_error 'an unreadable body is refused' --file "$tmp/does-not-exist.md"
 
-  # The time grows with the body in a straight line. A body five times longer may take at most eight times as long;
-  # a parse that walks its whole array on every header line takes about eleven times as long under bash 3.2.
-  # Each body is timed twice and the faster run counts. The case fails only when all three attempts exceed the limit,
-  # so a burst of load on a busy machine does not fail it, while a quadratic parse exceeds the limit on every attempt.
-  # The second body has values that end with a non-ASCII character, which the parser trims again in the locale.
-  many_lines() {
-    local i
-    render "$verdict_ok" "$assessment_ok"
-    for ((i = 0; i < $1; i++)); do
-      printf '**Label %s:** value %s\n' "$i" "$2"
-    done
-  }
-  fastest() {
-    local first second TIMEFORMAT=%R
-    first="$({ time "$script" --file "$1" >/dev/null 2>&1; } 2>&1)"
-    second="$({ time "$script" --file "$1" >/dev/null 2>&1; } 2>&1)"
-    awk -v a="$first" -v b="$second" 'BEGIN { print (a < b ? a : b) }'
-  }
-  local short long suffix label linear _
-  for suffix in ascii 'é'; do
-    many_lines 4000 "$suffix" >"$tmp/short.md"
-    many_lines 20000 "$suffix" >"$tmp/long.md"
-    linear=1
-    for _ in 1 2 3; do
-      short="$(fastest "$tmp/short.md")"
-      long="$(fastest "$tmp/long.md")"
-      if awk -v s="$short" -v l="$long" 'BEGIN { exit !(l <= 8 * (s > 0.01 ? s : 0.01)) }'; then
-        linear=0
-        break
-      fi
-    done
-    label="a five times longer body takes at most eight times as long ($suffix)"
-    if [[ $linear -eq 0 ]]; then
-      printf 'ok    %-62s %ss / %ss\n' "$label" "$short" "$long"
-    else
-      printf 'FAIL  %-62s %ss / %ss\n' "$label" "$short" "$long" >&2
-      failures=$((failures + 1))
-    fi
-  done
-
   # A check that dies before its end never reports a valid body: the subshell that runs it is read for its exit code.
   local died
   render "$verdict_ok" "$assessment_ok" >"$tmp/died.md"
@@ -538,17 +544,71 @@ self_test() {
     printf 'FAIL  %-62s expected exit 2, got %s\n' 'a check that dies is a refusal, never a valid body' "$rc" >&2
     failures=$((failures + 1))
   fi
-
-  if [[ "$failures" -gt 0 ]]; then
-    echo "check-cr-header self-test: $failures failure(s)" >&2
-    return 4
-  fi
-  echo 'check-cr-header self-test: PASS'
-  return 0
 }
 
+# The time grows with the body in a straight line. A body five times longer may take at most eight times as long;
+# a parse that walks its whole array on every header line takes about eleven times as long under bash 3.2.
+# Each body is timed twice and the faster run counts. The case fails only when all three attempts exceed the limit,
+# so a burst of load on a busy machine does not fail it, while a quadratic parse exceeds the limit on every attempt.
+# The multibyte part has values that end with a non-ASCII character, which the parser trims again in the locale.
+# linear_time_check <value suffix> — one body shape; reads the helpers and counters of self_test, which calls it.
+linear_time_check() {
+  local suffix="$1" short long label linear _
+  # The body carries a decision digest and one security known point, so the walks of check_security_points and
+  # check_review_decisions read every line of it, as the parser and check_line do.
+  many_lines() {
+    local i
+    render "$verdict_ok" "$assessment_ok" \
+      "**Security findings:** 1 total · 0 blocking"$'\n'"**Review decisions:** $(printf '%064d' 0)"
+    for ((i = 0; i < $1; i++)); do
+      printf '**Label %s:** value %s\n' "$i" "$2"
+    done
+    printf '\n## Known points\n\n1. **Security point** — **Linked issue:** https://github.com/o/r/issues/1\n'
+  }
+  fastest() {
+    local first second TIMEFORMAT=%R
+    first="$({ time "$script" --file "$1" >/dev/null 2>&1; } 2>&1)"
+    second="$({ time "$script" --file "$1" >/dev/null 2>&1; } 2>&1)"
+    awk -v a="$first" -v b="$second" 'BEGIN { print (a < b ? a : b) }'
+  }
+  many_lines 4000 "$suffix" >"$tmp/short.md"
+  many_lines 20000 "$suffix" >"$tmp/long.md"
+  linear=1
+  for _ in 1 2 3; do
+    short="$(fastest "$tmp/short.md")"
+    long="$(fastest "$tmp/long.md")"
+    if awk -v s="$short" -v l="$long" 'BEGIN { exit !(l <= 8 * (s > 0.01 ? s : 0.01)) }'; then
+      linear=0
+      break
+    fi
+  done
+  label="a five times longer body takes at most eight times as long ($suffix)"
+  if [[ $linear -eq 0 ]]; then
+    printf 'ok    %-62s %ss / %ss\n' "$label" "$short" "$long"
+  else
+    printf 'FAIL  %-62s %ss / %ss\n' "$label" "$short" "$long" >&2
+    failures=$((failures + 1))
+  fi
+}
+
+self_test_timing_ascii() { linear_time_check ascii; }
+self_test_timing_multibyte() { linear_time_check 'é'; }
+
+# The part contract of the self-test is loaded for a self-test run only.
+case "${1:-}" in
+--self-test | --self-test-parts)
+  # shellcheck source=self-test-parts.sh
+  source "$HERE/self-test-parts.sh"
+  ;;
+esac
+
+if [[ "${1:-}" == "--self-test-parts" ]]; then
+  self_test_list_parts
+  exit 0
+fi
+
 if [[ "${1:-}" == "--self-test" ]]; then
-  self_test
+  self_test "${2:-}"
   exit $?
 fi
 
