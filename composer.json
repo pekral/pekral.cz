@@ -33,7 +33,7 @@
         "pekral/ai-olympus": "dev-master",
         "pekral/phpcs-rules": "^0.5",
         "pekral/rector-rules": "dev-master",
-        "pekral/test-redundancy": "^0.2.6",
+        "pekral/test-redundancy": "^0.3.0",
         "pestphp/pest": "^5.5.0",
         "phpstan/phpstan": "^2.4.1",
         "phpstan/phpstan-deprecation-rules": "^2.0.7",
