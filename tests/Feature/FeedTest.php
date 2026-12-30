@@ -2,6 +2,8 @@
 
 declare(strict_types = 1);
 
+use App\Actions\Blog\GetAllBlogArticlesAction;
+
 test('rss feed lists every blog article with its permalink', function (): void {
     /** @var \Tests\TestCase $this */
     $response = $this->get('/feed.xml');
@@ -19,7 +21,11 @@ test('rss feed lists every blog article with its permalink', function (): void {
     assert(is_string($content));
     $xml = simplexml_load_string($content);
     assert($xml !== false);
-    expect($xml->channel->item)->toHaveCount(3);
+    $articles = app(GetAllBlogArticlesAction::class)();
+    expect($xml->channel->item)->toHaveCount($articles->count());
+    foreach ($articles as $article) {
+        $response->assertSee('<guid isPermaLink="true">' . route('blog.show', $article->slug) . '</guid>', escape: false);
+    }
 });
 
 test('guest pages link the rss feed in the head', function (): void {
