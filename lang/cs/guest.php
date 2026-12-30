@@ -50,6 +50,17 @@ return [
     'common' => [
         'back_to_home' => 'Zpátky na úvod',
     ],
+    'agentic_vibes' => [
+        'role' => 'Jsem maintainer organizace Agentic Vibes a spravuji všechny její repozitáře na GitHubu.',
+        'github' => 'Agentic Vibes na GitHubu',
+        'repositories' => 'Všechny repozitáře Agentic Vibes',
+        'tools' => 'Nástroje pro vývoj s AI',
+        'intro' => 'Když agent upraví kód i test, chci vědět, jestli test pořád odhalí původní chybu. V Agentic Vibes vyvíjím nástroje, které mi s takovými kontrolami pomáhají.',
+        'skill-checker' => 'Kontroluje strukturu a odkazy v dovednostech AI agentů bez volání jazykového modelu.',
+        'ai-instruction-checker' => 'Ukáže, které instrukce v projektu načte Codex nebo Claude Code.',
+        'ai-test-integrity' => 'V rozdílech mezi verzemi hledá oslabené testy a kontroly v CI.',
+        'personal' => 'Moje vlastní repozitáře',
+    ],
     'projects' => [
         'title' => 'Projekty',
         'view_all_repositories' => 'Zobrazit všechna repozitáře',
@@ -127,10 +138,10 @@ return [
         ],
         'focus' => [
             'Stavím webové aplikace v Laravelu a PHP, které unesou růst',
-            'Čistý kód a SOLID, aby se v projektu dalo žít i za rok',
-            'Backendová architektura a API, které dávají smysl i bez vysvětlování',
-            'Automatické testy a CI, protože ručně to nikdo klikat nechce',
-            'Výkon a refaktoring, když aplikace začne skřípat',
+            'AI agentům nastavuji pravidla pro práci s kódem a jejich změny ověřuji testy.',
+            'V kyberbezpečnosti se zaměřuji na oprávnění uživatelů, práci se vstupy a zranitelné závislosti.',
+            'Při optimalizaci kódu měřím, kde aplikace ztrácí čas, od PHP až po databázové dotazy.',
+            'Odolnost aplikací ověřuji i při výpadku externí služby nebo opakovaném doručení požadavku.',
         ],
     ],
     'hero' => [
@@ -167,7 +178,7 @@ return [
     'work' => [
         'eyebrow' => 'Jak pracuji',
         'heading' => 'Laravel, čistá architektura a AI agenti, kteří znají své hranice',
-        'intro' => 'AI u mě píše kód, ale rozhoduji já. Každá změna projde plánem, testy, code review a bezpečnostní kontrolou. Teprve pak ji pustím dál.',
+        'intro' => 'Při vývoji používám AI agenty. Sám kontroluji bezpečnost změn, měřím výkon kódu a zkouším, jak se aplikace zachová při výpadku služby.',
         'ai_heading' => 'Agentní workflow s AI',
         'ai_intro' => 'Pro PHP týmy skládám <strong class="text-foreground">hlídané AI workflow</strong>: plán, testy, review, bezpečnost a lidské schválení. Agenti odmakají rutinu, já hlídám směr a kvalitu. A upřímně, baví mě to.',
         'ai_tools' => 'Claude Code, Codex a Cursor v Laravel projektech',

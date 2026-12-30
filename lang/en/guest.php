@@ -50,6 +50,17 @@ return [
     'common' => [
         'back_to_home' => 'Back to home',
     ],
+    'agentic_vibes' => [
+        'role' => 'I’m the maintainer of Agentic Vibes. I manage every repository in the GitHub organization.',
+        'github' => 'Agentic Vibes on GitHub',
+        'repositories' => 'All Agentic Vibes repositories',
+        'tools' => 'Tools for AI-assisted development',
+        'intro' => 'When an agent changes both the code and its test, I want to know whether the test still catches the original bug. I build tools at Agentic Vibes to help answer questions like that.',
+        'skill-checker' => 'Checks the structure and links in agent skills without calling a language model.',
+        'ai-instruction-checker' => 'Shows which project instructions Codex or Claude Code will load.',
+        'ai-test-integrity' => 'Reviews Git changes for weakened tests and CI checks.',
+        'personal' => 'My personal repositories',
+    ],
     'projects' => [
         'title' => 'Projects',
         'view_all_repositories' => 'View all repositories',
@@ -127,10 +138,10 @@ return [
         ],
         'focus' => [
             'Building web applications with Laravel & PHP that can take growth',
-            'Clean code and SOLID, so the project is still livable a year later',
-            'Backend architecture and APIs that make sense without a manual',
-            'Automated tests and CI, because nobody wants to click through it by hand',
-            'Performance and refactoring, for when the application starts to creak',
+            'I set ground rules for AI agents and test the changes they make.',
+            'My cybersecurity work focuses on access control, input validation and vulnerable dependencies.',
+            'I optimize code by measuring where requests spend time, from PHP to database queries.',
+            'I test application resilience by checking what happens when an external service fails or a request arrives twice.',
         ],
     ],
     'hero' => [
@@ -167,7 +178,7 @@ return [
     'work' => [
         'eyebrow' => 'How I work',
         'heading' => 'Laravel, clean architecture and AI agents that know their limits',
-        'intro' => 'The AI writes code for me, but I make the calls. Every change goes through a plan, tests, code review and a security check before I let it through.',
+        'intro' => 'I use AI agents to help write code. I review changes for security issues, measure performance and test how the application behaves when a service goes down.',
         'ai_heading' => 'Agentic AI workflow',
         'ai_intro' => 'I put together <strong class="text-foreground">guarded AI workflows</strong> for PHP teams: planning, tests, review, security and human approval. The agents grind through the routine, I keep an eye on direction and quality. And honestly, I enjoy it.',
         'ai_tools' => 'Claude Code, Codex and Cursor in Laravel projects',

@@ -16,6 +16,8 @@ return [
     */
 
     'website' => 'https://pekral.cz',
+    'agentic_vibes' => 'https://github.com/agentic-vibes',
+    'agentic_vibes_repositories' => 'https://github.com/orgs/agentic-vibes/repositories',
     'github' => 'https://github.com/pekral',
     'x' => 'https://x.com/kral_petr_88',
     'linkedin' => 'https://cz.linkedin.com/in/petr-kral-88-php',

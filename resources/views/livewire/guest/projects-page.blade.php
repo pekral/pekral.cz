@@ -11,6 +11,32 @@
                     'php_community' => __('guest.projects.php_community'),
                 ]) }}
             </p>
+        </x-slot:lead>
+    </x-page-header>
+
+    <section id="agentic-vibes" class="mb-16 scroll-mt-28" aria-labelledby="agentic-vibes-heading">
+        <x-section-heading :eyebrow="__('guest.agentic_vibes.tools')" id="agentic-vibes-heading" :text="__('guest.agentic_vibes.role')">
+            <a href="{{ config('social.agentic_vibes') }}" class="hover:text-primary">Agentic Vibes <span class="text-primary" aria-hidden="true">↗</span></a>
+        </x-section-heading>
+        <p class="mt-4 max-w-2xl text-muted-foreground leading-relaxed">{{ __('guest.agentic_vibes.intro') }}</p>
+        <ul class="mt-8 grid gap-4 md:grid-cols-3" role="list">
+            @foreach(['skill-checker' => 'Skill Checker', 'ai-instruction-checker' => 'AI Instruction Checker', 'ai-test-integrity' => 'AI Test Integrity'] as $slug => $name)
+                <li class="reveal">
+                    <a href="{{ config('social.agentic_vibes') }}/{{ $slug }}" class="project-card project-card-lift group block h-full">
+                        <h3 class="font-mono font-semibold text-foreground group-hover:text-primary">{{ $name }} <span aria-hidden="true" class="text-primary">↗</span></h3>
+                        <p class="mt-3 text-sm text-muted-foreground leading-relaxed">{{ __('guest.agentic_vibes.' . $slug) }}</p>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+        <a href="{{ config('social.agentic_vibes_repositories') }}" class="btn btn-ghost mt-6">
+            {{ __('guest.agentic_vibes.repositories') }}
+        </a>
+    </section>
+
+    <section aria-labelledby="personal-projects" class="mb-16">
+        <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <h2 id="personal-projects" class="display-sm">{{ __('guest.agentic_vibes.personal') }}</h2>
             @if($projects->isNotEmpty())
                 <p class="flex flex-wrap items-center gap-2 text-sm">
                     <span class="tag">{{ __('guest.projects.loaded_from_github') }}</span>
@@ -18,10 +44,7 @@
                     <span class="tag">★ {{ trans_choice('guest.projects.stars_count', $starCount, ['count' => $starCount]) }}</span>
                 </p>
             @endif
-        </x-slot:lead>
-    </x-page-header>
-
-    <section aria-label="{{ __('guest.projects.title') }}" class="mb-16">
+        </div>
         @if($projects->isEmpty())
             <p class="text-muted-foreground">
                 {{ __('guest.projects.empty') }}
