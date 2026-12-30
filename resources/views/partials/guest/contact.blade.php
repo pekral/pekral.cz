@@ -1,6 +1,6 @@
 <section id="contact" aria-labelledby="contact-heading" class="reveal">
-    <div class="project-card relative overflow-hidden p-8 md:p-14 text-center">
-        <div class="aurora opacity-70" aria-hidden="true"></div>
+    <div class="text-center">
+        <img src="/assets/paper-plane.webp" alt="" width="480" height="320" loading="lazy" class="mx-auto mb-6 w-36 md:w-48">
 
         <h2 id="contact-heading" class="display-sm">
             {{ __('guest.contact.heading') }}

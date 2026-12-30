@@ -140,7 +140,7 @@ return [
         'name' => 'Petr Král',
         'first_name' => 'Petr',
         'role' => 'Senior PHP vývojář',
-        'bio' => 'Ahoj, jsem Petr, senior PHP vývojář s více než 25 lety praxe. Vyvíjím a zabezpečuji webové aplikace. Pomáhám firmám zjednodušit práci pomocí AI a ukazuji, jak ji využít i v osobním životě.',
+        'bio' => 'Ahoj, jsem Petr, senior PHP vývojář s více než 25 lety praxe. Stavím bezpečné webové aplikace a hledám, kde vám AI ušetří čas.',
         'img_alt' => ':name – PHP vývojář',
         'headline_lead' => 'Webové aplikace a bezpečnost.',
         'headline_accent' => 'AI v práci i doma.',
@@ -157,24 +157,24 @@ return [
         'heading' => 'S čím vám můžu pomoct',
         'applications' => [
             'heading' => 'Webové aplikace',
-            'text' => 'Vyvíjím aplikace na míru a zrychluji ty stávající. Když se objednávka ukládá pomalu, změřím, kolik času zabere kód, databáze a volání dalších služeb.',
+            'text' => 'Stavím aplikace na míru. U těch stávajících hledám, proč se třeba objednávka ukládá několik vteřin.',
         ],
         'security' => [
             'heading' => 'Bezpečnost webových aplikací',
-            'text' => 'Kontroluji oprávnění a práci s daty. U zákaznického portálu třeba ověřím, že se každý dostane jen ke svým fakturám, i když má přímý odkaz na cizí doklad.',
+            'text' => 'Kontroluji, že se zákazník dostane jen ke svým fakturám, i když má odkaz na cizí doklad.',
         ],
         'business' => [
             'heading' => 'AI ve firemních procesech',
-            'text' => 'Pomáhám týmům zkrátit čas od přijetí poptávky k odpovědi. AI může shrnout zadání, vypsat chybějící údaje a připravit návrh, který obchodník před odesláním zkontroluje.',
+            'text' => 'AI shrne poptávku, upozorní na chybějící údaje a připraví odpověď. Obchodník ji zkontroluje a odešle.',
         ],
         'personal' => [
             'heading' => 'AI v osobním životě',
-            'text' => 'Ukazuji, jak si s AI naplánovat výlet podle rozpočtu, času a zájmů rodiny. Nechám si navrhnout dvě trasy a před cestou ověřím spoje a otevírací dobu.',
+            'text' => 'Ukážu vám, jak s AI naplánovat rodinný výlet podle rozpočtu, času a zájmů dětí.',
         ],
     ],
     'contact' => [
         'heading' => 'Pojďme spolu něco postavit',
-        'text' => 'Chcete zrychlit nebo zabezpečit aplikaci? Hledáte způsob, jak si s AI usnadnit práci ve firmě nebo doma? Napište mi, co řešíte.',
+        'text' => 'Co byste chtěli zlepšit? Napište mi pár vět.',
         'email' => 'E-mail',
     ],
     'gdpr' => [
