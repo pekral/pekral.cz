@@ -165,7 +165,7 @@ return [
         'contributing' => 'Contributing to the PHP and Laravel ecosystem',
         'view_projects_github' => 'Have a look at my GitHub',
         'eyebrow' => 'Laravel × AI agents',
-        'headline_lead' => 'Laravel web applications,',
+        'headline_lead' => 'Web applications,',
         'headline_accent' => 'built with AI agents.',
         'cta_contact' => 'Say hi',
         'cta_projects' => 'Browse my open source',

@@ -2,7 +2,7 @@
 
 return [
     'title' => [
-        'home' => 'Petr Král | Vývoj webových aplikací v Laravelu s AI agenty | Senior PHP vývojář',
+        'home' => 'Petr Král | Webové aplikace s AI agenty | Senior PHP vývojář',
         'about' => 'O Petru Královi | Senior PHP vývojář stavějící na Laravelu',
         'skills' => 'Dovednosti PHP vývojáře | Laravel, Symfony, Open Source | Petr Král',
         'projects' => 'Open source PHP projekty | Petr Král - PHP vývojář',
@@ -15,7 +15,7 @@ return [
         'default' => 'Petr Král | PHP vývojář stavějící na Laravelu',
     ],
     'description' => [
-        'home' => 'Petr Král je senior PHP vývojář s 25+ lety zkušeností, který staví webové aplikace v Laravelu s pomocí hlídaných AI agentů: plán, testy, code review, bezpečnost a lidské schválení. Open source nástroje pro PHP týmy.',
+        'home' => 'Petr Král, senior PHP vývojář s více než 25 lety praxe. Vyvíjím webové aplikace s AI agenty, řeším bezpečnost a výkon kódu a spravuji repozitáře Agentic Vibes.',
         'about' => 'Seznamte se s Petrem Králem - nadšeným PHP vývojářem s více než 25 lety zkušeností, který staví aplikace na Laravelu. Přispěvatel do open source, backendový architekt a zastánce čistého kódu.',
         'skills' => 'Technické dovednosti Petra Krále, PHP vývojáře: Laravel, Symfony, PHP 8, vývoj REST API, MySQL, PostgreSQL, Docker. Zkušený programátor zaměřený na open source a osvědčené postupy.',
         'projects' => 'Open source PHP projekty vývojáře Petra Krále. Aplikace stavěné na Laravelu, PHP knihovny, Rector pravidla a vývojářské nástroje. Aktivní přispěvatel do PHP a open source komunity.',

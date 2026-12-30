@@ -165,7 +165,7 @@ return [
         'contributing' => 'Přispívání do PHP a Laravel ekosystému',
         'view_projects_github' => 'Mrknout na můj GitHub',
         'eyebrow' => 'Laravel × AI agenti',
-        'headline_lead' => 'Webové aplikace v Laravelu,',
+        'headline_lead' => 'Webové aplikace,',
         'headline_accent' => 'stavěné s AI agenty.',
         'cta_contact' => 'Napište mi',
         'cta_projects' => 'Mrkněte na open source',

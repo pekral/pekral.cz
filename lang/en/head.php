@@ -2,7 +2,7 @@
 
 return [
     'title' => [
-        'home' => 'Petr Král | Laravel Web Development with AI Agents | Senior PHP Developer',
+        'home' => 'Petr Král | Web Applications with AI Agents | Senior PHP Developer',
         'about' => 'About Petr Král | Senior PHP Developer building with Laravel',
         'skills' => 'PHP Developer Skills | Laravel, Symfony, Open Source | Petr Král',
         'projects' => 'Open Source PHP Projects | Petr Král - PHP Developer',
@@ -15,7 +15,7 @@ return [
         'default' => 'Petr Král | PHP Developer building with Laravel',
     ],
     'description' => [
-        'home' => 'Petr Král is a Senior PHP Developer with 25+ years of experience who builds Laravel web applications with guarded AI agents: planning, tests, code review, security and human approval. Open source tooling for PHP teams.',
+        'home' => 'Petr Král, Senior PHP Developer with 25+ years of experience. I build web applications with AI agents, review code for security and maintain Agentic Vibes projects.',
         'about' => 'Meet Petr Král - a passionate PHP developer with over 25 years of experience, building applications with Laravel. Open source contributor, backend architect, and advocate for clean code practices.',
         'skills' => 'Technical skills of Petr Král, PHP developer: Laravel, Symfony, PHP 8, REST API development, MySQL, PostgreSQL, Docker. Experienced programmer focused on open source and best practices.',
         'projects' => 'Open source PHP projects by developer Petr Král. Applications built with Laravel, PHP libraries, Rector rules, and developer tools. Active contributor to the PHP and open source community.',
