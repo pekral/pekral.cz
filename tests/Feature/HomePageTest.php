@@ -74,7 +74,7 @@ test('homepage shows latest from the blog section when articles exist', function
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
     $response->assertSuccessful();
     $response->assertSee('Latest from the blog');
-    $response->assertSee('View all articles');
+    $response->assertSeeTextInOrder(['View all articles', 'Let\'s build something together']);
     $response->assertSee(route('blog.index'));
 });
 
@@ -112,9 +112,10 @@ test('homepage shows the open source repositories loaded from github', function 
     $response->assertSuccessful();
     $response->assertSee('Open Source PHP Projects');
     $response->assertSee('ai-olympus');
-    $response->assertSee('Agentic AI framework for Laravel');
+    $response->assertSee('AI development team in Claude Code');
     $response->assertSee('href="' . route('projects.show', 'ai-olympus') . '"', escape: false);
-    $response->assertSee('src="' . route('projects.social-image', 'ai-olympus') . '"', escape: false);
+    $response->assertSeeHtml('src="/assets/packages.webp"');
+    $response->assertDontSeeHtml('src="' . route('projects.social-image', 'ai-olympus') . '"');
 });
 
 test('homepage presents four areas of work and the Agentic Vibes organization', function (): void {

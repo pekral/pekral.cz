@@ -1,15 +1,19 @@
 <section id="open-source" aria-labelledby="open-source-heading">
-    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <x-section-heading :eyebrow="__('guest.projects.loaded_from_github')" id="open-source-heading">
-            {{ __('guest.projects.open_source_php_projects') }}
-        </x-section-heading>
+    <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+        <img src="/assets/packages.webp" alt="" width="512" height="512" loading="lazy"
+             class="size-28 md:order-last md:size-44">
+        <div>
+            <x-section-heading :eyebrow="__('guest.projects.loaded_from_github')" id="open-source-heading">
+                {{ __('guest.projects.open_source_php_projects') }}
+            </x-section-heading>
 
-        @if($repositoryCount > 0)
-            <div class="flex flex-wrap items-center gap-2 reveal">
-                <span class="tag">{{ trans_choice('guest.projects.repositories_count', $repositoryCount, ['count' => $repositoryCount]) }}</span>
-                <span class="tag">★ {{ trans_choice('guest.projects.stars_count', $starCount, ['count' => $starCount]) }}</span>
-            </div>
-        @endif
+            @if($repositoryCount > 0)
+                <p class="mt-4 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
+                    <span>{{ trans_choice('guest.projects.repositories_count', $repositoryCount, ['count' => $repositoryCount]) }}</span>
+                    <span>★ {{ trans_choice('guest.projects.stars_count', $starCount, ['count' => $starCount]) }}</span>
+                </p>
+            @endif
+        </div>
     </div>
 
     @if($repositories->isEmpty())
@@ -18,31 +22,28 @@
             <a href="{{ config('social.github') }}" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline font-mono">github.com/pekral</a>
         </p>
     @else
-        <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+        <ul class="mt-8 grid gap-x-14 md:grid-cols-2" role="list">
             @foreach($repositories as $repository)
                 <li class="reveal">
-                    <x-repo-card :repository="$repository" :with-image="true" class="h-full" />
+                    <x-repo-card :repository="$repository" :compact="true" class="h-full" />
                 </li>
             @endforeach
         </ul>
     @endif
 
-    <div class="mt-8 flex flex-wrap gap-3 reveal">
-        <a href="{{ route('projects') }}" class="btn btn-ghost" wire:navigate>
-            {{ __('guest.projects.view_all_open_source') }}
+    <div class="mt-5 flex flex-wrap gap-x-6 text-sm font-medium">
+        <a href="{{ route('projects') }}" class="inline-flex min-h-11 items-center gap-2 text-primary hover:underline" wire:navigate>
+            {{ __('guest.projects.view_all_open_source') }} <span aria-hidden="true">→</span>
         </a>
-        <a href="https://github.com/pekral?tab=repositories" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-2 text-sm text-muted-foreground hover:text-primary transition-colors font-mono link-underline">
-            {{ __('guest.projects.view_all_repositories') }}
-            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                <polyline points="15 3 21 3 21 9"></polyline>
-                <line x1="10" x2="21" y1="14" y2="3"></line>
-            </svg>
+        <a href="{{ config('social.github') }}?tab=repositories" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 hover:text-primary">
+            {{ __('guest.projects.view_all_repositories') }} <span aria-hidden="true">↗</span>
         </a>
     </div>
 
-    <p class="mt-8 leading-relaxed">{{ __('guest.agentic_vibes.role') }}</p>
-    <a href="{{ config('social.agentic_vibes') }}" class="mt-2 block w-fit font-mono text-sm text-primary hover:underline">
-        {{ __('guest.agentic_vibes.github') }} <span aria-hidden="true">↗</span>
-    </a>
+    <div class="mt-6 border-t border-border pt-6">
+        <p class="text-muted-foreground leading-relaxed">{{ __('guest.agentic_vibes.role') }}</p>
+        <a href="{{ config('social.agentic_vibes') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:underline">
+            {{ __('guest.agentic_vibes.github') }} <span aria-hidden="true">↗</span>
+        </a>
+    </div>
 </section>

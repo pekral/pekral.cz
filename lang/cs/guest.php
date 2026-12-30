@@ -63,7 +63,7 @@ return [
     ],
     'projects' => [
         'title' => 'Projekty',
-        'view_all_repositories' => 'Zobrazit všechna repozitáře',
+        'view_all_repositories' => 'Všechny repozitáře na GitHubu',
         'view_all_open_source' => 'Zobrazit všechny open source PHP projekty',
         'open_source_php_projects' => 'Open source PHP projekty',
         'hero_description' => 'Tady najdete nástroje, které používám při kontrole kódu, automatickém refaktorování a práci s AI agenty.',
@@ -89,6 +89,9 @@ return [
             'readme_missing' => 'README se teď nepodařilo načíst. Najdete ho přímo v repozitáři na',
         ],
         'section_items' => [
+            'github-readme-generator' => 'Generuje README podle skutečného kódu, příkazů a testů v repozitáři.',
+            'cursor-rules' => 'Archiv pravidel pro práci s AI v editoru. Vývoj pokračuje v AI Olympus.',
+            'test-redundancy' => 'Porovná pokrytí testů a ukáže, co každý z nich ověřuje navíc.',
             'rector-rules' => 'Vlastní Rector pravidla pro automatické refaktorování a upgrade PHP.',
             'arch-app-services' => 'Jednoduchá architektura pro PHP služby s čistým oddělením odpovědností.',
             'ai-olympus' => 'AI vývojářský tým v Claude Code s pravidly pro psaní a kontrolu kódu.',

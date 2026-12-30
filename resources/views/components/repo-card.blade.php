@@ -1,4 +1,4 @@
-@props(['repository', 'withImage' => false])
+@props(['repository', 'compact' => false])
 
 @php
     $languageColors = [
@@ -14,23 +14,13 @@
 <a
     href="{{ route('projects.show', $repository->name) }}"
     aria-label="{{ __('guest.projects.open_detail', ['name' => $repository->name]) }}"
-    {{ $attributes->merge(['class' => 'project-card group flex flex-col gap-4 no-underline']) }}
+    {{ $attributes->class([
+        'group flex flex-col no-underline',
+        'gap-3 border-t border-border py-6' => $compact,
+        'project-card gap-4' => !$compact,
+    ]) }}
     wire:navigate
 >
-    @if($withImage)
-        <div class="repo-cover" aria-hidden="true">
-            <img
-                src="{{ route('projects.social-image', $repository->name) }}"
-                alt=""
-                width="640"
-                height="320"
-                loading="lazy"
-                decoding="async"
-                fetchpriority="low"
-            >
-        </div>
-    @endif
-
     <div class="flex items-start justify-between gap-3">
         <h3 class="font-mono text-foreground font-semibold group-hover:text-primary transition-colors flex items-center gap-2 min-w-0">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground shrink-0" aria-hidden="true">
@@ -47,10 +37,10 @@
     </div>
 
     <p class="text-sm text-muted-foreground leading-relaxed line-clamp-3 flex-1">
-        {{ $repository->summary() }}
+        {{ $compact ? (__('guest.projects.section_items')[$repository->name] ?? $repository->summary()) : $repository->summary() }}
     </p>
 
-    @if($repository->hasDistinctComposerDescription())
+    @if(!$compact && $repository->hasDistinctComposerDescription())
         <p class="text-xs text-muted-foreground/70 font-mono line-clamp-2">
             {{ $repository->composerDescription }}
         </p>
