@@ -26,8 +26,6 @@ return [
         'title' => 'Blog',
         'subtitle' => 'Anglicky píšu o kvalitě kódu, bezpečnosti a zkušenostech s AI při vývoji.',
         'no_articles' => 'Zatím tu nic není, ale pracuju na tom.',
-        'latest_from_blog' => 'Nejnovější z blogu',
-        'view_all_articles' => 'Zobrazit všechny články',
         'toc_heading' => 'Obsah',
         'toc_aria' => 'Obsah článku',
         'eyebrow' => 'Blog',

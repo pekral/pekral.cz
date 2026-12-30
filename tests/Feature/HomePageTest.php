@@ -68,30 +68,26 @@ test('homepage contains sitemap link in head', function (): void {
     $response->assertSee('<link rel="sitemap" type="application/xml" title="Sitemap" href="' . url('/sitemap.xml') . '">', escape: false);
 });
 
-test('homepage shows latest from the blog section when articles exist', function (): void {
+test('homepage links to the blog without a latest articles section', function (): void {
     /** @var \Tests\TestCase $this */
     $response = $this->get('/');
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
     $response->assertSuccessful();
-    $response->assertSee('Latest from the blog');
-    $response->assertSeeTextInOrder(['View all articles', 'Let\'s build something together']);
-    $response->assertSee(route('blog.index'));
+    $response->assertDontSee('Latest from the blog');
+    $response->assertSeeTextInOrder(['My projects', 'Let\'s build something together']);
+    $response->assertSeeHtml('href="' . route('blog.index') . '"');
 });
 
-test('homepage shows at most three latest articles with links', function (): void {
+test('homepage omits article titles and detail links', function (): void {
     /** @var \Tests\TestCase $this */
     $response = $this->get('/');
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
     $response->assertSuccessful();
     $articles = app(GetAllBlogArticlesAction::class)();
 
-    foreach ($articles->take(3) as $article) {
-        $response->assertSee(route('blog.show', $article->slug));
-        $response->assertSee($article->title);
-    }
-
-    foreach ($articles->skip(3) as $article) {
+    foreach ($articles as $article) {
         $response->assertDontSee(route('blog.show', $article->slug));
+        $response->assertDontSee($article->title);
     }
 });
 

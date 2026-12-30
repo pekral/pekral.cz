@@ -1,4 +1,4 @@
-@props(['article', 'headingLevel' => 'h2'])
+@props(['article'])
 
 <a href="{{ route('blog.show', $article->slug) }}" {{ $attributes->merge(['class' => 'project-card group block no-underline']) }} wire:navigate>
     <div class="flex flex-col sm:flex-row sm:items-start gap-5">
@@ -20,9 +20,9 @@
                 <span aria-hidden="true">·</span>
                 <span>{{ __('guest.blog.min_read', ['minutes' => $article->readingTimeMinutes]) }}</span>
             </p>
-            <{{ $headingLevel }} class="font-mono text-foreground group-hover:text-primary transition-colors font-semibold text-lg mt-2 leading-snug">
+            <h2 class="font-mono text-foreground group-hover:text-primary transition-colors font-semibold text-lg mt-2 leading-snug">
                 {{ $article->title }}
-            </{{ $headingLevel }}>
+            </h2>
             @if($article->description)
                 <p class="text-sm text-muted-foreground mt-2 line-clamp-2 leading-relaxed">
                     {{ $article->description }}
