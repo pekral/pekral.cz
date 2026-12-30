@@ -258,7 +258,7 @@ it('displays github link', function (): void {
 
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(ProjectsPage::class);
-    $component->assertSee('View all open source PHP projects');
+    $component->assertSee('My repositories on GitHub');
 });
 
 it('handles empty repositories list', function (): void {

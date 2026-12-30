@@ -1,6 +1,6 @@
 <div>
     <x-page-header :eyebrow="__('guest.projects.eyebrow')" :back="route('home')" :back-label="__('guest.common.back_to_home')">
-        {{ __('guest.projects.open_source_php_projects') }}
+        {{ __('guest.projects.my_projects') }}
         <x-slot:artwork>
             <img src="/assets/packages.webp" alt="" class="w-full" width="512" height="512">
         </x-slot:artwork>
@@ -13,20 +13,7 @@
         <x-section-heading :eyebrow="__('guest.agentic_vibes.tools')" id="agentic-vibes-heading" :text="__('guest.agentic_vibes.role')">
             <a href="{{ config('social.agentic_vibes') }}" class="hover:text-primary">Agentic Vibes <span class="text-primary" aria-hidden="true">↗</span></a>
         </x-section-heading>
-        <p class="mt-4 max-w-2xl text-muted-foreground leading-relaxed">{{ __('guest.agentic_vibes.intro') }}</p>
-        <ul class="mt-8 grid gap-4 md:grid-cols-3" role="list">
-            @foreach(['skill-checker' => 'Skill Checker', 'ai-instruction-checker' => 'AI Instruction Checker', 'ai-test-integrity' => 'AI Test Integrity'] as $slug => $name)
-                <li class="reveal">
-                    <a href="{{ config('social.agentic_vibes') }}/{{ $slug }}" class="project-card project-card-lift group block h-full">
-                        <h3 class="font-mono font-semibold text-foreground group-hover:text-primary">{{ $name }} <span aria-hidden="true" class="text-primary">↗</span></h3>
-                        <p class="mt-3 text-sm text-muted-foreground leading-relaxed">{{ __('guest.agentic_vibes.' . $slug) }}</p>
-                    </a>
-                </li>
-            @endforeach
-        </ul>
-        <a href="{{ config('social.agentic_vibes_repositories') }}" class="btn btn-ghost mt-6">
-            {{ __('guest.agentic_vibes.repositories') }}
-        </a>
+        <x-agentic-vibes-tools />
     </section>
 
     <section aria-labelledby="personal-projects" class="mb-16">
@@ -73,7 +60,7 @@
                         ]) !!}
                     </p>
                     <a href="https://github.com/pekral?tab=repositories" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
-                        {{ __('guest.projects.view_all_open_source') }}
+                        {{ __('guest.projects.view_all_repositories') }}
                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
                             <polyline points="15 3 21 3 21 9"></polyline>

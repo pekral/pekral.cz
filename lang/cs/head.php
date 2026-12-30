@@ -5,7 +5,7 @@ return [
         'home' => 'Petr Král | Webové aplikace, bezpečnost a AI',
         'about' => 'O Petru Královi | Senior PHP vývojář',
         'skills' => 'Technologie a dovednosti | Petr Král',
-        'projects' => 'Open source PHP projekty | Petr Král - PHP vývojář',
+        'projects' => 'Moje projekty | Petr Král',
         'project' => ':name | Open source projekt | Petr Král',
         'privacy-policy' => 'Zásady ochrany osobních údajů | Petr Král - PHP vývojář',
         'blog' => [

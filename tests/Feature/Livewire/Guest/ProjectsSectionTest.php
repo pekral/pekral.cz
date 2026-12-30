@@ -41,6 +41,6 @@ it('displays ai-olympus project', function (): void {
 it('displays view all repositories link', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(ProjectsSection::class);
-    $component->assertSee('View all repositories');
+    $component->assertSee('My repositories on GitHub');
     $component->assertSeeHtml('href="https://github.com/pekral?tab=repositories"');
 });

@@ -38,7 +38,7 @@ it('shows at most six repositories with the total counts', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(OpenSourceSection::class);
     $component->assertStatus(200);
-    $component->assertSee('Open Source PHP Projects');
+    $component->assertSee('My projects');
     $component->assertSee('7 repositories');
     $component->assertSee('28 stars');
     $component->assertSee('repo-7');
