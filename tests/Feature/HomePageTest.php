@@ -105,12 +105,14 @@ test('homepage contains contact section with id and CTA', function (): void {
     $document = HTMLDocument::createFromString($response->content(), LIBXML_NOERROR);
 
     foreach (['section[aria-labelledby="hero-heading"]', '#contact'] as $section) {
-        $button = $document->querySelector($section . ' button[data-recipient]');
+        $link = $document->querySelector($section . ' a[data-email-link]');
 
-        expect($button?->getAttribute('type'))->toBe('button')
-            ->and($button?->getAttribute('data-recipient'))->toBe(base64_encode('kral.petr.88@gmail.com'))
-            ->and($button?->getAttribute('x-on:click'))->toContain('$event.isTrusted', 'mailto:');
+        expect($link?->getAttribute('href'))->toBe(route('privacy-policy') . '#contact-email');
     }
+
+    $response->assertSeeHtml(base64_encode('kral.petr.88@gmail.com'));
+    $response->assertSeeHtml('event.isTrusted');
+    $response->assertSeeHtml('mailto:');
 });
 
 test('homepage shows the open source repositories loaded from github', function (): void {

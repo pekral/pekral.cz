@@ -32,7 +32,7 @@
                                 <p class="text-muted-foreground"><span class="text-primary">Address:</span> Družstevní 709, 503 51 Chlumec nad Cidlinou, Czech Republic</p>
                                 <p class="text-muted-foreground">Registered as a sole proprietor in the Trade Register</p>
                                 <p class="text-muted-foreground">Non-VAT payer</p>
-                                <p class="text-muted-foreground mt-2">
+                                <p id="contact-email" class="text-muted-foreground mt-2">
                                     <span class="text-primary">Email:</span> <x-obfuscated-email class="text-primary hover:underline" />
                                 </p>
                                 <p class="text-muted-foreground">
