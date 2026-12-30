@@ -33,11 +33,11 @@ test('homepage loads successfully', function (): void {
 test('homepage shows one portrait of Petr', function (): void {
     /** @var \Tests\TestCase $this */
     $response = $this->get('/');
-    /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
+    /** @var \Illuminate\Testing\TestResponse<\Illuminate\Http\Response> $response */
     $response->assertSee('Petr Král');
     $response->assertSee('PHP Developer');
     $response->assertSeeHtml('href="' . route('about') . '"');
-    expect(substr_count($response->getContent(), 'src="/assets/profile-photo.jpg"'))->toBe(1);
+    expect(substr_count($response->content(), 'src="/assets/profile-photo.jpg"'))->toBe(1);
 });
 
 test('homepage contains navigation', function (): void {
