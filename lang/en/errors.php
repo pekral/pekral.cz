@@ -11,8 +11,6 @@ return [
         'blog' => 'Blog',
         'projects' => 'Projects',
         'kicker' => 'Error 404',
-        'command' => 'cd :path',
-        'output' => 'bash: cd: :path: No such file or directory',
         'latest_heading' => 'Or read something from the blog',
     ],
 ];

@@ -14,11 +14,7 @@
 <a
     href="{{ route('projects.show', $repository->name) }}"
     aria-label="{{ __('guest.projects.open_detail', ['name' => $repository->name]) }}"
-    {{ $attributes->class([
-        'group flex flex-col no-underline',
-        'gap-3 border-t border-border py-6' => $compact,
-        'project-card gap-4' => !$compact,
-    ]) }}
+    {{ $attributes->class(['group flex flex-col no-underline gap-3 border-t border-border py-6 [overflow-wrap:anywhere]']) }}
     wire:navigate
 >
     <div class="flex items-start justify-between gap-3">
@@ -55,7 +51,7 @@
             <span class="tag" title="PHP {{ $repository->phpVersion }}">php ≥ {{ $repository->phpVersion }}</span>
         @endif
         @foreach($repository->topics as $topic)
-            <span class="tag">#{{ $topic }}</span>
+            <span class="tag max-w-full whitespace-normal">#{{ $topic }}</span>
         @endforeach
     </div>
 </a>

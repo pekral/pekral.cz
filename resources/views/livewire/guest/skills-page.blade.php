@@ -9,14 +9,14 @@
         </x-slot:lead>
     </x-page-header>
 
-    <div class="grid gap-5 md:grid-cols-2">
+    <div class="grid gap-x-14 gap-y-10 md:grid-cols-2">
         @foreach($this->getSkillsByCategory() as $categoryKey => $categorySkills)
-            <section class="project-card reveal {{ $categoryKey === 'tools' ? 'md:col-span-2' : '' }}" aria-labelledby="skills-{{ $categoryKey }}">
+            <section class="border-t border-border pt-6 reveal {{ $categoryKey === 'tools' ? 'md:col-span-2' : '' }}" aria-labelledby="skills-{{ $categoryKey }}">
                 <div class="flex items-center justify-between gap-3 mb-5">
-                    <h2 id="skills-{{ $categoryKey }}" class="font-mono text-lg font-semibold text-foreground">
-                        <span class="text-primary">#</span> {{ __('guest.skills.' . $categoryKey) }}
+                    <h2 id="skills-{{ $categoryKey }}" class="text-xl font-semibold text-foreground">
+                        {{ __('guest.skills.' . $categoryKey) }}
                     </h2>
-                    <span class="hud-label">{{ sprintf('%02d', $loop->iteration) }}</span>
+                    <span class="eyebrow">{{ sprintf('%02d', $loop->iteration) }}</span>
                 </div>
                 <div class="flex flex-wrap gap-2.5">
                     @foreach($categorySkills as $skill)

@@ -71,7 +71,6 @@ body {
 }
 
 /* Panel hairline - a lit top edge, the signature of the HUD panels */
-.terminal-window::before,
 .project-card::before {
     content: '';
     position: absolute;
@@ -422,109 +421,6 @@ body {
 @keyframes halo-spin {
     from { transform: translate(-50%, -50%) rotate(0deg); }
     to { transform: translate(-50%, -50%) rotate(360deg); }
-}
-
-/* Terminal window */
-.terminal-window {
-    position: relative;
-    background: linear-gradient(180deg, var(--color-card-elevated), var(--color-card));
-    border-radius: var(--radius-panel);
-    border: 1px solid var(--color-border);
-    overflow: hidden;
-    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.5);
-}
-
-.terminal-header {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem;
-    background: hsl(220 10% 14% / 0.6);
-    border-bottom: 1px solid var(--color-border);
-    box-shadow: 0 1px 0 hsl(190 85% 52% / 0.16);
-}
-
-.terminal-dot {
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 9999px;
-}
-
-.terminal-dot-red {
-    background-color: var(--color-functional-red);
-}
-
-.terminal-dot-yellow {
-    background-color: rgb(234 179 8);
-}
-
-.terminal-dot-green {
-    background-color: var(--color-functional-green);
-}
-
-.terminal-content {
-    padding: 1.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    line-height: 1.625;
-}
-
-.terminal-prompt {
-    color: var(--color-primary);
-    font-weight: 600;
-}
-
-.terminal-command {
-    color: var(--color-foreground);
-}
-
-.terminal-output {
-    color: var(--color-muted-foreground);
-    margin-top: 0.5rem;
-}
-
-.terminal-step {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    color: var(--color-muted-foreground);
-    opacity: 0;
-    animation: fadeIn 0.4s ease-out forwards;
-}
-
-.terminal-step-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.125rem;
-    height: 1.125rem;
-    border-radius: 9999px;
-    border: 1px solid hsl(152 76% 45% / 0.5);
-    background: hsl(152 76% 45% / 0.12);
-    color: var(--color-functional-green);
-    font-size: 0.625rem;
-    flex-shrink: 0;
-}
-
-.terminal-step-pending .terminal-step-mark {
-    border-color: hsl(24 89% 57% / 0.5);
-    background: hsl(24 89% 57% / 0.12);
-    color: var(--color-primary);
-}
-
-.terminal-step:nth-child(1) { animation-delay: 0.6s; }
-.terminal-step:nth-child(2) { animation-delay: 1.2s; }
-.terminal-step:nth-child(3) { animation-delay: 1.8s; }
-.terminal-step:nth-child(4) { animation-delay: 2.4s; }
-
-.terminal-cursor {
-    display: inline-block;
-    width: 0.55em;
-    height: 1.1em;
-    margin-left: 0.25rem;
-    vertical-align: text-bottom;
-    background: var(--color-primary);
-    animation: blink 1s step-end infinite;
 }
 
 /* Glow effects - orange stays the identity colour */
@@ -881,27 +777,6 @@ a.project-card:hover,
     width: 100%;
 }
 
-/* 404 */
-.glitch-404 {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: clamp(6rem, 22vw, 15rem);
-    line-height: 0.9;
-    letter-spacing: -0.06em;
-    color: transparent;
-    -webkit-text-stroke: 1px hsl(24 89% 57% / 0.7);
-    text-shadow: 0 0 40px hsl(24 89% 57% / 0.25);
-    animation: flicker 6s linear infinite;
-}
-
-@keyframes flicker {
-    0%, 92%, 100% { opacity: 1; }
-    93% { opacity: 0.4; }
-    94% { opacity: 1; }
-    96% { opacity: 0.6; }
-    97% { opacity: 1; }
-}
-
 /* Entrance animations */
 .animate-fade-in {
     animation: fadeIn 0.6s ease-out forwards;
@@ -1120,8 +995,6 @@ a.project-card:hover,
     .hero-halo::before,
     .aurora::before,
     .aurora::after,
-    .glitch-404,
-    .terminal-cursor,
     .animate-blink,
     .animate-fade-in,
     .animate-fade-in-up,
@@ -1130,7 +1003,6 @@ a.project-card:hover,
     .animate-fade-in-delay-3,
     .animate-fade-in-delay-4,
     .animate-fade-in-delay-5,
-    .terminal-step,
     .reveal {
         animation: none;
         opacity: 1;
