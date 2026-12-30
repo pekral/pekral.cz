@@ -11,7 +11,7 @@
         </a>
     @endif
 
-    <div class="grid grid-cols-[1fr_auto] items-center gap-x-5 md:grid-cols-[minmax(0,1fr)_26%] md:gap-x-10">
+    <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 md:grid-cols-[minmax(0,1fr)_26%] md:gap-x-10">
         @if($eyebrow)
             <p class="eyebrow">{{ $eyebrow }}</p>
         @endif
@@ -20,10 +20,10 @@
             {{ $artwork }}
         </div>
 
-        <h1 class="display intro-heading col-span-full mt-5 md:col-span-1">{{ $slot }}</h1>
+        <h1 class="display intro-heading [overflow-wrap:anywhere] col-span-full mt-5 md:col-span-1">{{ $slot }}</h1>
 
         @isset($lead)
-            <div class="col-span-full md:col-span-1 mt-6 text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl space-y-4">
+            <div class="col-span-full md:col-span-1 mt-6 text-base md:text-lg text-muted-foreground leading-relaxed [overflow-wrap:anywhere] max-w-2xl space-y-4">
                 {{ $lead }}
             </div>
         @endisset

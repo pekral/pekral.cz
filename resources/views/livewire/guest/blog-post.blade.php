@@ -8,7 +8,7 @@
     </a>
 
     @if($article)
-        <article class="max-w-3xl">
+        <article class="max-w-3xl mx-auto [overflow-wrap:anywhere]">
             <header class="mb-10 animate-fade-in-up">
                 <p class="hud-label flex flex-wrap items-center gap-x-1.5 gap-y-1">
                     <time datetime="{{ $article->date->toIso8601String() }}">{{ $article->date->format('F j, Y') }}</time>
@@ -25,7 +25,7 @@
                     </button>
                     <span data-copy-feedback class="hidden text-primary font-medium" aria-live="polite">{{ __('guest.blog.copied') }}</span>
                 </p>
-                <h1 class="display-sm mt-4">
+                <h1 class="display intro-heading mt-4">
                     {{ $article->title }}
                 </h1>
                 @if($article->description)
@@ -49,9 +49,9 @@
             @endif
 
             @if(count($article->headings) > 0)
-                <nav aria-label="{{ __('guest.blog.toc_aria') }}" class="mb-10 project-card p-5">
-                    <p class="hud-label text-foreground mb-3"><span class="text-primary">#</span> {{ __('guest.blog.toc_heading') }}</p>
-                    <ol class="space-y-1.5 text-sm font-mono text-muted-foreground list-decimal list-inside marker:text-primary/70">
+                <nav aria-label="{{ __('guest.blog.toc_aria') }}" class="mb-10 border-y border-border py-6">
+                    <p class="eyebrow mb-3">{{ __('guest.blog.toc_heading') }}</p>
+                    <ol class="space-y-1.5 text-base text-muted-foreground list-decimal list-inside marker:text-primary/70">
                         @foreach($article->headings as $heading)
                             <li>
                                 <a href="#{{ $heading->id }}" class="hover:text-primary transition-colors underline-offset-2 hover:underline">{{ $heading->text }}</a>

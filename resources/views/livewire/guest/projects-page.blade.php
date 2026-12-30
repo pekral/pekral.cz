@@ -33,7 +33,7 @@
                 <a href="{{ config('social.github') }}" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline font-mono">github.com/pekral</a>
             </p>
         @else
-            <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+            <ul class="grid gap-x-14 md:grid-cols-2" role="list">
                 @foreach($projects as $project)
                     <li class="reveal">
                         <x-repo-card :repository="$project" class="h-full" />
@@ -44,7 +44,7 @@
     </section>
 
     <section class="reveal">
-        <div class="project-card">
+        <div class="border-t border-border pt-6">
             <div class="flex items-start gap-4">
                 <span class="project-card-icon shrink-0" aria-hidden="true">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

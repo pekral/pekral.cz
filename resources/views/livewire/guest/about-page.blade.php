@@ -34,7 +34,7 @@
                     <div class="career-marker" aria-hidden="true">
                         <span class="career-year">{{ $yearMatch[0] ?? '' }}</span>
                     </div>
-                    <article class="project-card career-card">
+                    <article class="career-card border-t border-border pt-6">
                         <p class="hud-label mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
                             <time>{{ $exp['period'] }}</time>
                             @if($exp['location'] !== '')
@@ -42,7 +42,7 @@
                                 <span>{{ $exp['location'] }}</span>
                             @endif
                         </p>
-                        <h3 class="font-mono text-foreground font-semibold text-lg leading-snug">{{ $exp['role'] }}</h3>
+                        <h3 class="text-foreground font-semibold text-xl leading-snug">{{ $exp['role'] }}</h3>
                         <p class="text-primary font-mono text-sm mt-1">
                             @if($exp['website'] !== '')
                                 <a href="{{ $exp['website'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:underline">
@@ -86,9 +86,9 @@
             {{ __('guest.about.focus_heading') }}
         </h2>
 
-        <ul class="grid gap-4 sm:grid-cols-2" role="list">
+        <ul class="grid gap-x-14 gap-y-8 sm:grid-cols-2" role="list">
             @foreach($focus as $item)
-                <li class="project-card project-card-lift flex items-start gap-3 reveal">
+                <li class="border-t border-border pt-6 flex items-start gap-3 reveal">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary shrink-0 mt-0.5" aria-hidden="true">
                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                         <polyline points="22 4 12 14.01 9 11.01"></polyline>
@@ -104,8 +104,8 @@
             {{ __('guest.about.connect_heading') }}
         </h2>
 
-        <div class="grid gap-4 md:grid-cols-2">
-            <div class="project-card project-card-lift reveal">
+        <div class="grid gap-x-14 gap-y-8 md:grid-cols-2">
+            <div class="border-t border-border pt-6 reveal">
                 <div class="flex items-start gap-4">
                     <span class="project-card-icon shrink-0" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -123,7 +123,7 @@
                 </div>
             </div>
 
-            <div class="project-card project-card-lift reveal">
+            <div class="border-t border-border pt-6 reveal">
                 <div class="flex items-start gap-4">
                     <span class="project-card-icon shrink-0" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
