@@ -96,7 +96,7 @@ return [
     ],
     'skills' => [
         'title' => 'Dovednosti',
-        'hero_title' => 'Moje dovednosti aneb s čím pracuji nejradši',
+        'hero_title' => 'S čím pracuji',
         'hero_description' => 'Tyhle technologie používám při vývoji webových aplikací, testování jejich bezpečnosti a automatizaci práce s AI.',
         'languages' => 'Jazyky',
         'frameworks' => 'Frameworky',
@@ -138,10 +138,8 @@ return [
     ],
     'hero' => [
         'name' => 'Petr Král',
-        'first_name' => 'Petr',
         'role' => 'Senior PHP vývojář',
         'bio' => 'Ahoj, jsem Petr, senior PHP vývojář s více než 25 lety praxe. Stavím bezpečné webové aplikace a hledám, kde vám AI ušetří čas.',
-        'img_alt' => ':name – PHP vývojář',
         'headline_lead' => 'Webové aplikace a bezpečnost.',
         'headline_accent' => 'AI v práci i doma.',
         'cta_contact' => 'Napište mi',

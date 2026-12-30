@@ -3,7 +3,7 @@
     <div class="container max-w-5xl mx-auto px-6">
         <div class="animate-fade-in-up grid grid-cols-[1fr_auto] items-center md:grid-cols-[3fr_2fr] md:gap-x-8">
             <p class="hud-label flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span class="text-foreground">{{ __('guest.hero.first_name') }}</span>
+                <span class="text-foreground">{{ $name }}</span>
                 <span aria-hidden="true">·</span>
                 <span>{{ $role }}</span>
             </p>
@@ -16,10 +16,7 @@
                 <em class="block">{{ __('guest.hero.headline_accent') }}</em>
             </h1>
 
-            <p class="col-span-full md:col-span-1 mt-7 flow-root text-base md:flex md:items-center md:gap-6 md:text-lg text-muted-foreground leading-relaxed">
-                <span class="hero-halo float-left mt-2 mr-6 mb-4 shrink-0 md:m-0">
-                    <img src="{{ $profileImage }}" alt="{{ __('guest.hero.img_alt', ['name' => $name]) }}" class="size-20 md:size-28 rounded-full border-2 border-primary object-cover glow-border" width="112" height="112">
-                </span>
+            <p class="col-span-full md:col-span-1 mt-7 text-base md:text-lg text-muted-foreground leading-relaxed">
                 {{ $bio }}
             </p>
 

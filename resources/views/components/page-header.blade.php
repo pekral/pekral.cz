@@ -11,15 +11,21 @@
         </a>
     @endif
 
-    @if($eyebrow)
-        <p class="eyebrow">{{ $eyebrow }}</p>
-    @endif
+    <div class="grid grid-cols-[1fr_auto] items-center gap-x-5 md:grid-cols-[minmax(0,1fr)_26%] md:gap-x-10">
+        @if($eyebrow)
+            <p class="eyebrow">{{ $eyebrow }}</p>
+        @endif
 
-    <h1 class="display mt-5">{{ $slot }}</h1>
-
-    @isset($lead)
-        <div class="mt-6 text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl space-y-4">
-            {{ $lead }}
+        <div class="w-24 md:col-start-2 md:row-start-1 md:row-span-3 md:w-full">
+            {{ $artwork }}
         </div>
-    @endisset
+
+        <h1 class="display intro-heading col-span-full mt-5 md:col-span-1">{{ $slot }}</h1>
+
+        @isset($lead)
+            <div class="col-span-full md:col-span-1 mt-6 text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl space-y-4">
+                {{ $lead }}
+            </div>
+        @endisset
+    </div>
 </header>

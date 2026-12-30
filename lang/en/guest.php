@@ -96,7 +96,7 @@ return [
     ],
     'skills' => [
         'title' => 'Skills',
-        'hero_title' => 'My Skills, or What I Enjoy Working With',
+        'hero_title' => 'What I work with',
         'hero_description' => 'I use these technologies to build web applications, test their security and automate tasks with AI.',
         'languages' => 'Languages',
         'frameworks' => 'Frameworks',
@@ -138,10 +138,8 @@ return [
     ],
     'hero' => [
         'name' => 'Petr Král',
-        'first_name' => 'Petr',
         'role' => 'Senior PHP Developer',
         'bio' => 'Hi, I’m Petr, a Senior PHP Developer with over 25 years of experience. I build secure web applications and find ways AI can save you time.',
-        'img_alt' => ':name – PHP Developer',
         'headline_lead' => 'Web applications and security.',
         'headline_accent' => 'AI at work and at home.',
         'cta_contact' => 'Say hi',

@@ -30,14 +30,15 @@ test('homepage loads successfully', function (): void {
     $response->assertStatus(200);
 });
 
-test('homepage shows one portrait of Petr', function (): void {
+test('homepage introduces Petr with one computer illustration', function (): void {
     /** @var \Tests\TestCase $this */
     $response = $this->get('/');
     /** @var \Illuminate\Testing\TestResponse<\Illuminate\Http\Response> $response */
     $response->assertSee('Petr Král');
     $response->assertSee('PHP Developer');
     $response->assertSeeHtml('href="' . route('about') . '"');
-    expect(substr_count($response->content(), 'src="/assets/profile-photo.jpg"'))->toBe(1);
+    expect(substr_count($response->content(), 'src="/assets/hello-computer.webp"'))->toBe(1);
+    $response->assertDontSeeHtml('src="/assets/profile-photo.jpg"');
 });
 
 test('homepage contains navigation', function (): void {

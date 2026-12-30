@@ -4,6 +4,10 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
+## Website illustrations
+
+Before generating or replacing any website graphic or blog cover, read [the illustration guidelines](.ai/guidelines/illustrations.md) and inspect the visual references they link to.
+
 ## 1. Think Before Coding
 
 **Don't assume. Don't hide confusion. Surface tradeoffs.**

@@ -3,7 +3,6 @@
 declare(strict_types = 1);
 
 use App\Livewire\Guest\HeroSection;
-use Dom\HTMLDocument;
 use Livewire\Livewire;
 
 it('renders hero section component', function (): void {
@@ -23,14 +22,6 @@ it('displays role', function (): void {
     $component = Livewire::test(HeroSection::class);
     $component->assertSee('PHP Developer');
     $component->assertDontSee('Laravel');
-});
-
-it('places the portrait in the introductory paragraph', function (): void {
-    /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
-    $component = Livewire::test(HeroSection::class);
-    $document = HTMLDocument::createFromString($component->html(), LIBXML_NOERROR);
-
-    expect($document->querySelector('p:has(img[src="/assets/profile-photo.jpg"])')?->textContent)->toContain('Senior PHP Developer');
 });
 
 it('displays bio text', function (): void {

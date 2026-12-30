@@ -17,8 +17,6 @@ final class HeroSection extends Component
 
     public string $bio;
 
-    public string $profileImage = '/assets/profile-photo.jpg';
-
     public function mount(): void
     {
         $this->name = __('guest.hero.name');

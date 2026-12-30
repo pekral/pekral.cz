@@ -1,6 +1,9 @@
 <div>
     <x-page-header :eyebrow="__('guest.projects.eyebrow')" :back="route('home')" :back-label="__('guest.common.back_to_home')">
         {{ __('guest.projects.open_source_php_projects') }}
+        <x-slot:artwork>
+            <img src="/assets/packages.webp" alt="" class="w-full" width="512" height="512">
+        </x-slot:artwork>
         <x-slot:lead>
             <p>{{ __('guest.projects.hero_description') }}</p>
         </x-slot:lead>

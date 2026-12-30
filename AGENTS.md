@@ -10,6 +10,10 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 - Project-scoped custom agents live in `.codex/agents/`. Use the specialist named by the workflow and preserve the role boundaries in its instructions.
 - AI Olympus run state lives in `.codex/run/`. In imported role instructions, interpret `.claude/run/` as `.codex/run/`, `@rules/` as `.codex/rules/`, and `agents/<name>.md` as `.codex/agent-instructions/<name>.md`.
 
+## Website illustrations
+
+Before generating or replacing any website graphic or blog cover, read [the illustration guidelines](.ai/guidelines/illustrations.md) and inspect the visual references they link to.
+
 ## 1. Think Before Coding
 
 **Don't assume. Don't hide confusion. Surface tradeoffs.**
