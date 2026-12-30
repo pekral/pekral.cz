@@ -19,7 +19,7 @@ test('returns article data for existing slug', function (): void {
     expect($article->description)->not->toBeEmpty();
     expect($article->htmlContent)->toContain('<h1>');
     expect($article->date)->not->toBeNull();
-    expect($article->hasImage)->toBeTrue();
+    expect($article->imageVersion)->toBe(hash_file('xxh3', base_path('content/blog/' . $article->slug . '/photo.jpg')));
     expect($article->readingTimeMinutes)->toBeGreaterThan(0);
     expect($article->headings)->not->toBeEmpty();
     $firstHeading = $article->headings[0];

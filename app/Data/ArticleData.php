@@ -18,7 +18,7 @@ final readonly class ArticleData
         public CarbonInterface $date,
         public string $description,
         public string $htmlContent,
-        public bool $hasImage,
+        public ?string $imageVersion,
         public int $readingTimeMinutes,
         public array $headings = [],
     ) {}

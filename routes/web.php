@@ -222,8 +222,8 @@ Route::get('feed.xml', function (GetAllBlogArticlesAction $getAllBlogArticles) {
         $title = e($article->title);
         $description = e($article->description);
         $pubDate = $article->date->toRfc2822String();
-        $enclosure = $article->hasImage
-            ? sprintf('<enclosure url="%s" type="image/jpeg" length="0" />', e(url('/blog/' . $article->slug . '/image')))
+        $enclosure = $article->imageVersion !== null
+            ? sprintf('<enclosure url="%s" type="image/jpeg" length="0" />', e(route('blog.image', ['slug' => $article->slug, 'v' => $article->imageVersion])))
             : '';
 
         return strtr(<<<'XML'

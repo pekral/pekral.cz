@@ -14,7 +14,9 @@ test('rss feed lists every blog article with its permalink', function (): void {
     $response->assertSee('<rss version="2.0"', escape: false);
     $response->assertSee('<atom:link href="' . url('/feed.xml') . '" rel="self"', escape: false);
     $response->assertSee('<guid isPermaLink="true">' . url('/blog/vibe-coding-with-ai-good-servant-bad-master') . '</guid>', escape: false);
-    $response->assertSee('<enclosure url="' . url('/blog/vibe-coding-with-ai-good-servant-bad-master/image') . '"', escape: false);
+    $slug = 'vibe-coding-with-ai-good-servant-bad-master';
+    $version = hash_file('xxh3', base_path('content/blog/' . $slug . '/photo.jpg'));
+    $response->assertSee('<enclosure url="' . url('/blog/' . $slug . '/image?v=' . $version) . '"', escape: false);
     $response->assertSee('Vibe coding with AI');
 
     $content = $response->getContent();
