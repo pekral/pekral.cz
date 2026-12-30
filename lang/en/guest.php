@@ -26,8 +26,6 @@ return [
         'title' => 'Blog',
         'subtitle' => 'I write in English about code quality, security and what I learn using AI in development.',
         'no_articles' => 'Nothing here yet, but I am on it.',
-        'latest_from_blog' => 'Latest from the blog',
-        'view_all_articles' => 'View all articles',
         'toc_heading' => 'Contents',
         'toc_aria' => 'Article contents',
         'eyebrow' => 'Blog',

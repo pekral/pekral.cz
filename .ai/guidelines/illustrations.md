@@ -24,7 +24,7 @@ Save a transparent WebP in `public/assets/`. For a typical square page header us
 
 > Compose a horizontal 16:9 print on a solid warm ivory or petrol teal paper background. Extend the paper to all four edges. Keep the main action in the middle two thirds, with clear breathing room above and below. Use a single strong focal point that still reads at 160 × 90 px.
 
-Export an opaque sRGB JPEG at 1280 × 720 px to `content/blog/<slug>/photo.jpg`. The article, list, homepage and social preview share this file through `/blog/<slug>/image?v=<content-hash>`. The site computes the version from the JPEG automatically. Keep the headline in HTML.
+Export an opaque sRGB JPEG at 1280 × 720 px to `content/blog/<slug>/photo.jpg`. The article, blog index and social preview share this file through `/blog/<slug>/image?v=<content-hash>`. The site computes the version from the JPEG automatically. Keep the headline in HTML.
 
 ## Check the result
 
