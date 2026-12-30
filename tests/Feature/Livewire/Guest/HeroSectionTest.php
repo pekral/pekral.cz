@@ -21,29 +21,31 @@ it('displays role', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(HeroSection::class);
     $component->assertSee('PHP Developer');
-    $component->assertSee('building with Laravel');
+    $component->assertDontSee('Laravel');
 });
 
-it('displays location', function (): void {
+it('places the portrait in the introductory paragraph', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(HeroSection::class);
-    $component->assertSee('Chlumec nad Cidlinou, Czech Republic');
+    $document = Dom\HTMLDocument::createFromString($component->html(), LIBXML_NOERROR);
+
+    expect($document->querySelector('p:has(img[src="/assets/profile-photo.jpg"])')?->textContent)->toContain('Senior PHP Developer');
 });
 
 it('displays bio text', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(HeroSection::class);
     $component->assertSee('Senior PHP Developer');
-    $component->assertSee('with Laravel');
-    $component->assertSee('open source contributor');
+    $component->assertSee('over 25 years of experience');
+    $component->assertSee('secure web applications');
 });
 
-it('displays the headline and the about card without terminal chrome', function (): void {
+it('displays the headline without a separate profile card or terminal chrome', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(HeroSection::class);
-    $component->assertSee('built with AI agents.');
-    $component->assertSee('Open Source Contributor | Backend Developer');
-    $component->assertSeeHtml('href="' . route('about') . '"');
+    $component->assertSee('AI at work and at home.');
+    $component->assertDontSee('Open Source Contributor | Backend Developer');
+    $component->assertDontSeeHtml('id="about-txt-heading"');
     $component->assertDontSee('petr@portfolio');
 });
 

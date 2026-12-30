@@ -2,15 +2,7 @@
     <x-page-header :eyebrow="__('guest.projects.eyebrow')" :back="route('home')" :back-label="__('guest.common.back_to_home')">
         {{ __('guest.projects.open_source_php_projects') }}
         <x-slot:lead>
-            <p>
-                {{ __('guest.projects.hero_description', [
-                    'php_developer' => __('guest.projects.php_developer'),
-                    'open_source_contributor' => __('guest.projects.open_source_contributor'),
-                    'php_libraries' => __('guest.projects.php_libraries'),
-                    'laravel_packages' => __('guest.projects.laravel_packages'),
-                    'php_community' => __('guest.projects.php_community'),
-                ]) }}
-            </p>
+            <p>{{ __('guest.projects.hero_description') }}</p>
         </x-slot:lead>
     </x-page-header>
 

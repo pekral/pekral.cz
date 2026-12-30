@@ -30,13 +30,14 @@ test('homepage loads successfully', function (): void {
     $response->assertStatus(200);
 });
 
-test('homepage contains person section', function (): void {
+test('homepage shows one portrait of Petr', function (): void {
     /** @var \Tests\TestCase $this */
     $response = $this->get('/');
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
     $response->assertSee('Petr Král');
     $response->assertSee('PHP Developer');
-    $response->assertSee('Chlumec nad Cidlinou, Czech Republic');
+    $response->assertSeeHtml('href="' . route('about') . '"');
+    expect(substr_count($response->getContent(), 'src="/assets/profile-photo.jpg"'))->toBe(1);
 });
 
 test('homepage contains navigation', function (): void {
@@ -115,12 +116,11 @@ test('homepage shows the open source repositories loaded from github', function 
     $response->assertSee('src="' . route('projects.social-image', 'ai-olympus') . '"', escape: false);
 });
 
-test('homepage presents the laravel and ai agents positioning', function (): void {
+test('homepage presents four areas of work and the Agentic Vibes organization', function (): void {
     /** @var \Tests\TestCase $this */
     $response = $this->get('/');
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
     $response->assertSuccessful();
-    $response->assertSee('built with AI agents.');
-    $response->assertSee('How I work');
-    $response->assertSee('Agentic AI workflow');
+    $response->assertSeeTextInOrder(['Web applications', 'Web application security', 'AI for business processes', 'AI in everyday life']);
+    $response->assertSeeHtml('href="https://github.com/agentic-vibes"');
 });

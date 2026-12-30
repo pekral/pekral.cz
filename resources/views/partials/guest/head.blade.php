@@ -100,9 +100,9 @@
     'name' => 'Petr Král',
     'givenName' => 'Petr',
     'familyName' => 'Král',
-    'jobTitle' => 'PHP Developer building with Laravel',
+    'jobTitle' => 'Senior PHP Developer',
     'alternateName' => 'Senior PHP Programmer',
-    'description' => 'Senior PHP programmer building projects with Laravel, with over 25 years of experience. Open source contributor specializing in backend development, REST APIs, and scalable web applications.',
+    'description' => __('head.description.home'),
     'url' => url('/'),
     'image' => [
         '@context' => 'https://schema.org',
@@ -131,7 +131,9 @@
     ],
     'knowsAbout' => [
         'PHP Development',
-        'Building applications with Laravel',
+        'Web application security',
+        'AI for business processes',
+        'AI in everyday life',
         'Open Source Software',
         'Backend Programming',
         'Symfony Framework',
@@ -154,8 +156,8 @@
     'hasOccupation' => [
         '@context' => 'https://schema.org',
         '@type' => 'Occupation',
-        'name' => 'PHP Developer building with Laravel',
-        'description' => 'Senior PHP programmer building applications with Laravel and open source contributions',
+        'name' => 'Senior PHP Developer',
+        'description' => __('head.description.home'),
         'occupationLocation' => [
             '@context' => 'https://schema.org',
             '@type' => 'Country',
