@@ -46,7 +46,8 @@ it('shows at most six repositories with the total counts', function (): void {
     $component->assertDontSee('repo-1 description');
     $component->assertSee('#laravel');
     $component->assertSeeHtml('href="' . route('projects.show', 'repo-7') . '"');
-    $component->assertSeeHtml('src="' . route('projects.social-image', 'repo-7') . '"');
+    $component->assertSee('repo-7 description');
+    $component->assertSeeHtml('src="/assets/packages.webp"');
     $component->assertSeeHtml('href="' . route('projects') . '"');
 });
 

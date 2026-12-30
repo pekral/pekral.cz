@@ -89,6 +89,9 @@ return [
             'readme_missing' => 'The README could not be loaded right now. You will find it directly in the repository on',
         ],
         'section_items' => [
+            'github-readme-generator' => 'Writes a README from the actual code, commands and tests in a repository.',
+            'cursor-rules' => 'An archive of AI coding rules. Development continues in AI Olympus.',
+            'test-redundancy' => 'Compares test coverage and shows which assertions make each test unique.',
             'rector-rules' => 'Custom Rector rules for automated code refactoring and PHP upgrades.',
             'arch-app-services' => 'Simple architecture for PHP services with clean separation of concerns.',
             'ai-olympus' => 'AI development team in Claude Code with rules for writing and reviewing code.',
