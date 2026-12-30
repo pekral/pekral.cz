@@ -6,7 +6,7 @@
             <p>{!! __('guest.about.paragraph_2') !!}</p>
             <p>
                 {{ __('guest.agentic_vibes.role') }}
-                <a href="{{ route('projects') }}#agentic-vibes" class="text-primary hover:underline">{{ __('guest.agentic_vibes.tools') }} →</a>
+                <a href="{{ route('projects') }}#agentic-vibes" class="mt-2 block w-fit text-primary hover:underline">{{ __('guest.agentic_vibes.tools') }} →</a>
             </p>
         </x-slot:lead>
     </x-page-header>
