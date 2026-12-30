@@ -7,10 +7,11 @@
 
     <div class="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-2">
         @foreach(['applications', 'security', 'business', 'personal'] as $topic)
-            <article class="reveal border-t border-border pt-5">
-                <span class="font-mono text-primary" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }}</span>
-                <h3 class="mt-2 mb-3 text-foreground font-semibold text-xl">{{ __('guest.work.' . $topic . '.heading') }}</h3>
-                <p class="text-muted-foreground leading-relaxed">{{ __('guest.work.' . $topic . '.text') }}</p>
+            <article class="reveal grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-3 border-t border-border pt-6">
+                <img src="/assets/work-{{ $topic }}.webp" alt="" width="320" height="320" loading="lazy"
+                     class="size-20 sm:size-24 lg:size-32 lg:row-span-2">
+                <h3 class="text-foreground font-semibold text-xl lg:self-end">{{ __('guest.work.' . $topic . '.heading') }}</h3>
+                <p class="col-span-full text-muted-foreground leading-relaxed lg:col-span-1 lg:self-start">{{ __('guest.work.' . $topic . '.text') }}</p>
             </article>
         @endforeach
     </div>
