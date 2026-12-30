@@ -140,7 +140,7 @@ return [
         'name' => 'Petr Král',
         'first_name' => 'Petr',
         'role' => 'Senior PHP Developer',
-        'bio' => 'Hi, I’m Petr, a Senior PHP Developer with over 25 years of experience. I build secure web applications, help teams simplify their work with AI and share ways to use it in everyday life.',
+        'bio' => 'Hi, I’m Petr, a Senior PHP Developer with over 25 years of experience. I build secure web applications and find ways AI can save you time.',
         'img_alt' => ':name – PHP Developer',
         'headline_lead' => 'Web applications and security.',
         'headline_accent' => 'AI at work and at home.',
@@ -157,24 +157,24 @@ return [
         'heading' => 'How I can help',
         'applications' => [
             'heading' => 'Web applications',
-            'text' => 'I build custom applications and speed up existing ones. If checkout is slow, I measure how much time goes into the code, database queries and calls to other services.',
+            'text' => 'I build custom applications and track down bottlenecks, like a checkout that takes several seconds to respond.',
         ],
         'security' => [
             'heading' => 'Web application security',
-            'text' => 'I review permissions and how applications handle data. In a customer portal, for example, I check that people can only access their own invoices, even with a direct link to another one.',
+            'text' => 'I check that customers can only see their own invoices, even if they have a direct link to someone else’s.',
         ],
         'business' => [
             'heading' => 'AI for business processes',
-            'text' => 'I help teams respond to enquiries faster. AI can summarise the request, flag missing details and draft a reply for a sales rep to review before sending.',
+            'text' => 'AI can summarise an enquiry, flag missing details and draft a reply. A member of your team reviews and sends it.',
         ],
         'personal' => [
             'heading' => 'AI in everyday life',
-            'text' => 'I show how to plan a family trip with AI around a budget, available time and everyone’s interests. I ask for two routes, then check timetables and opening hours before leaving.',
+            'text' => 'I show you how to plan a family trip with AI around your budget, the time you have and what your kids enjoy.',
         ],
     ],
     'contact' => [
         'heading' => "Let's build something together",
-        'text' => 'Want a faster, safer application? Curious about using AI at work or at home? Tell me what you’re working on.',
+        'text' => 'What would you like to improve? Send me a few lines.',
         'email' => 'E-mail',
     ],
     'gdpr' => [

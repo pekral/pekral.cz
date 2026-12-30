@@ -5,11 +5,11 @@
         {{ __('guest.work.heading') }}
     </x-section-heading>
 
-    <div class="mt-10 grid gap-5 md:grid-cols-2">
+    <div class="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-2">
         @foreach(['applications', 'security', 'business', 'personal'] as $topic)
-            <article class="project-card project-card-lift reveal flex flex-col gap-4">
-                <span class="project-card-icon font-mono" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }}</span>
-                <h3 class="font-mono text-foreground font-semibold text-lg">{{ __('guest.work.' . $topic . '.heading') }}</h3>
+            <article class="reveal border-t border-border pt-5">
+                <span class="font-mono text-primary" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }}</span>
+                <h3 class="mt-2 mb-3 text-foreground font-semibold text-xl">{{ __('guest.work.' . $topic . '.heading') }}</h3>
                 <p class="text-muted-foreground leading-relaxed">{{ __('guest.work.' . $topic . '.text') }}</p>
             </article>
         @endforeach
