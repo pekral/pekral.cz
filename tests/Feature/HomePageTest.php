@@ -2,6 +2,7 @@
 
 declare(strict_types = 1);
 
+use App\Actions\Blog\GetAllBlogArticlesAction;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -80,10 +81,14 @@ test('homepage shows at most three latest articles with links', function (): voi
     $response = $this->get('/');
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
     $response->assertSuccessful();
-    $response->assertSee(route('blog.show', 'cursor-editor-ai-productivity-developer'));
-    $response->assertSee(route('blog.show', 'vibe-coding-with-ai-good-servant-bad-master'));
-    $response->assertSee('Cursor Editor for developers');
-    $response->assertSee('Vibe coding with AI');
+    $articles = app(GetAllBlogArticlesAction::class)();
+    foreach ($articles->take(3) as $article) {
+        $response->assertSee(route('blog.show', $article->slug));
+        $response->assertSee($article->title);
+    }
+    foreach ($articles->skip(3) as $article) {
+        $response->assertDontSee(route('blog.show', $article->slug));
+    }
 });
 
 test('homepage contains contact section with id and CTA', function (): void {
