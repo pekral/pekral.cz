@@ -35,10 +35,10 @@
                 @endif
             </header>
 
-            @if($article->hasImage)
+            @if($article->imageVersion !== null)
                 <figure class="mb-10 rounded-2xl overflow-hidden bg-muted border border-border animate-fade-in-delay-1">
                     <img
-                        src="{{ route('blog.image', $article->slug) }}"
+                        src="{{ route('blog.image', ['slug' => $article->slug, 'v' => $article->imageVersion]) }}"
                         alt=""
                         class="w-full aspect-video object-cover"
                         width="1280"

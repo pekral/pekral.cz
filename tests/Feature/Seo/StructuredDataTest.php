@@ -20,7 +20,12 @@ test('blog article page carries blog posting structured data and article open gr
     $response->assertSee('"timeRequired": "PT', escape: false);
     $response->assertSee('<meta property="og:type" content="article">', escape: false);
     $response->assertSee('<meta property="article:published_time"', escape: false);
-    $response->assertSee('<meta property="og:image" content="' . route('blog.image', 'vibe-coding-with-ai-good-servant-bad-master') . '">', escape: false);
+    $slug = 'vibe-coding-with-ai-good-servant-bad-master';
+    $version = hash_file('xxh3', base_path('content/blog/' . $slug . '/photo.jpg'));
+    $image = route('blog.image', ['slug' => $slug, 'v' => $version]);
+    $response->assertSeeHtml('<meta property="og:image" content="' . $image . '">');
+    $response->assertSeeHtml('src="' . $image . '"');
+    $this->get('/blog')->assertSeeHtml('src="' . $image . '"');
     $response->assertSee('"@type": "BreadcrumbList"', escape: false);
     $response->assertSee('"position": 3', escape: false);
 });

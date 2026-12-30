@@ -10,7 +10,7 @@
     } elseif ($isArticle) {
         $pageTitle = $article->title . ' | ' . __('head.meta.site_name');
         $pageDescription = filled($article->description) ? $article->description : __('head.description.blog.show');
-        $pageImage = $article->hasImage ? route('blog.image', $article->slug) : asset('assets/profile-photo.jpg');
+        $pageImage = $article->imageVersion !== null ? route('blog.image', ['slug' => $article->slug, 'v' => $article->imageVersion]) : asset('assets/profile-photo.jpg');
     } else {
         $pageTitle = __('head.title.' . $routeName);
         $pageDescription = __('head.description.' . $routeName);

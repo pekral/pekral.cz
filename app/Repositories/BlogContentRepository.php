@@ -127,7 +127,8 @@ final readonly class BlogContentRepository
         $date = $this->parseDate($frontMatter['date'] ?? null) ?? Carbon::now();
         $descriptionRaw = $frontMatter['description'] ?? '';
         $description = is_string($descriptionRaw) ? $descriptionRaw : '';
-        $hasImage = is_readable($this->imageFilePath($slug));
+        $imagePath = $this->getImagePath($slug);
+        $imageVersion = $imagePath === null ? false : hash_file('xxh3', $imagePath);
         $readingTimeMinutes = $this->computeReadingTimeMinutes($htmlContent);
         $headings = $this->extractHeadingsFromHtml($htmlContent);
 
@@ -137,7 +138,7 @@ final readonly class BlogContentRepository
             date: $date,
             description: $description,
             htmlContent: $htmlContent,
-            hasImage: $hasImage,
+            imageVersion: $imageVersion === false ? null : $imageVersion,
             readingTimeMinutes: $readingTimeMinutes,
             headings: $headings,
         );

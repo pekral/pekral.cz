@@ -2,10 +2,10 @@
 
 <a href="{{ route('blog.show', $article->slug) }}" {{ $attributes->merge(['class' => 'project-card group block no-underline']) }} wire:navigate>
     <div class="flex flex-col sm:flex-row sm:items-start gap-5">
-        @if($article->hasImage)
+        @if($article->imageVersion !== null)
             <div class="sm:w-40 shrink-0 aspect-video rounded-xl overflow-hidden bg-muted border border-border">
                 <img
-                    src="{{ route('blog.image', $article->slug) }}"
+                    src="{{ route('blog.image', ['slug' => $article->slug, 'v' => $article->imageVersion]) }}"
                     alt=""
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     loading="lazy"
