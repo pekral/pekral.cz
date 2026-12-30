@@ -40,4 +40,9 @@
             </svg>
         </a>
     </div>
+
+    <p class="mt-8 leading-relaxed">{{ __('guest.agentic_vibes.role') }}</p>
+    <a href="{{ config('social.agentic_vibes') }}" class="mt-2 block w-fit font-mono text-sm text-primary hover:underline">
+        {{ __('guest.agentic_vibes.github') }} <span aria-hidden="true">↗</span>
+    </a>
 </section>
