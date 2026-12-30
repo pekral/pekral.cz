@@ -1,6 +1,6 @@
 <div class="js-cookie-consent cookie-consent fixed bottom-0 inset-x-0 pb-4 z-50">
-    <div class="max-w-7xl mx-auto px-6">
-        <div class="p-6 rounded-2xl bg-card border border-border shadow-2xl backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="p-4 sm:p-6 rounded-2xl bg-card border border-border shadow-2xl backdrop-blur-md">
             <div class="flex items-center justify-between flex-wrap gap-4">
                 <div class="max-w-full flex-1 items-center md:w-0 md:inline">
                     <p class="md:ml-3 text-foreground cookie-consent__message text-sm leading-relaxed">
