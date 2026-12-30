@@ -3,6 +3,7 @@
 declare(strict_types = 1);
 
 use App\Livewire\Guest\AboutPage;
+use Dom\HTMLDocument;
 use Livewire\Livewire;
 
 it('renders about page component', function (): void {
@@ -15,6 +16,15 @@ it('displays page title', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(AboutPage::class);
     $component->assertSee('About');
+});
+
+it('places one portrait alongside the personal introduction', function (): void {
+    /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
+    $component = Livewire::test(AboutPage::class);
+    $document = HTMLDocument::createFromString($component->html(), LIBXML_NOERROR);
+
+    expect($document->querySelectorAll('img[src="/assets/profile-photo.jpg"]'))->toHaveCount(1)
+        ->and($document->querySelector('header:has(img[src="/assets/profile-photo.jpg"])')?->textContent)->toContain('Senior PHP Developer');
 });
 
 it('displays back link', function (): void {

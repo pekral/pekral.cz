@@ -1,6 +1,11 @@
 <div>
     <x-page-header :eyebrow="__('guest.about.eyebrow')" :back="route('home')" :back-label="__('guest.common.back_to_home')">
         {{ __('guest.about.hero_title') }}
+        <x-slot:artwork>
+            <span class="hero-halo block">
+                <img src="/assets/profile-photo.jpg" alt="{{ __('guest.hero.name') }}" class="w-full aspect-square rounded-full border-2 border-primary object-cover" width="460" height="460">
+            </span>
+        </x-slot:artwork>
         <x-slot:lead>
             <p>{!! __('guest.about.paragraph_1') !!}</p>
             <p>{!! __('guest.about.paragraph_2') !!}</p>

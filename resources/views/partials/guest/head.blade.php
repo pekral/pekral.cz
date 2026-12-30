@@ -85,7 +85,7 @@
 <link rel="dns-prefetch" href="https://fonts.bunny.net">
 <link href="https://fonts.bunny.net/css?family=jetbrains-mono:400,500,600,700|inter:400,500,600,700|instrument-serif:400i" rel="stylesheet" />
 
-@if(Route::currentRouteName() === 'home')
+@if(Route::currentRouteName() === 'about')
 <link rel="preload" href="{{ asset('assets/profile-photo.jpg') }}" as="image" type="image/jpeg">
 @endif
 
