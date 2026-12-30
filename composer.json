@@ -33,7 +33,7 @@
         "pekral/ai-olympus": "dev-master",
         "pekral/phpcs-rules": "^0.5",
         "pekral/rector-rules": "dev-master",
-        "pekral/test-redundancy": "^0.2.6",
+        "pekral/test-redundancy": "^0.3.0",
         "pestphp/pest": "^5.5.0",
         "phpstan/phpstan": "^2.4.1",
         "phpstan/phpstan-deprecation-rules": "^2.0.7",
@@ -74,7 +74,7 @@
             "Composer\\Config::disableProcessTimeout",
             "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"php artisan pail --timeout=0\" \"npm run dev\" --names=server,queue,logs,vite --kill-others"
         ],
-      "ai-olympus": "vendor/bin/ai-olympus install --force --prune && rm -rf .agents",
+      "ai-olympus": "@composer olympus -- install --force --prune && rm -rf .agents",
       "analyse": "vendor/bin/phpstan analyse --memory-limit=4G",
       "build": "composer ai-olympus && composer fix && composer check",
       "instruction-check": "sh build/instruction-check.sh",
