@@ -39,6 +39,10 @@
             </span>
             <h3 class="font-mono text-foreground font-semibold text-lg">{{ __('guest.work.ai_heading') }}</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">{!! __('guest.work.ai_intro') !!}</p>
+            <p class="text-sm leading-relaxed">{{ __('guest.agentic_vibes.role') }}</p>
+            <a href="{{ config('social.agentic_vibes') }}" class="font-mono text-sm text-primary hover:underline">
+                {{ __('guest.agentic_vibes.github') }} <span aria-hidden="true">↗</span>
+            </a>
             <ul class="text-sm text-muted-foreground space-y-2 mt-auto">
                 @foreach(['ai_tools', 'ai_rules', 'ai_review'] as $item)
                     <li class="flex items-start gap-2">
