@@ -82,10 +82,12 @@ test('homepage shows at most three latest articles with links', function (): voi
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
     $response->assertSuccessful();
     $articles = app(GetAllBlogArticlesAction::class)();
+
     foreach ($articles->take(3) as $article) {
         $response->assertSee(route('blog.show', $article->slug));
         $response->assertSee($article->title);
     }
+
     foreach ($articles->skip(3) as $article) {
         $response->assertDontSee(route('blog.show', $article->slug));
     }
