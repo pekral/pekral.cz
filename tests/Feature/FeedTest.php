@@ -23,6 +23,7 @@ test('rss feed lists every blog article with its permalink', function (): void {
     assert($xml !== false);
     $articles = app(GetAllBlogArticlesAction::class)();
     expect($xml->channel->item)->toHaveCount($articles->count());
+
     foreach ($articles as $article) {
         $response->assertSee('<guid isPermaLink="true">' . route('blog.show', $article->slug) . '</guid>', escape: false);
     }
