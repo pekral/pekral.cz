@@ -15,6 +15,7 @@ return [
     |
     */
 
+    'email' => 'kral.petr.88@gmail.com',
     'website' => 'https://pekral.cz',
     'agentic_vibes' => 'https://github.com/agentic-vibes',
     'agentic_vibes_repositories' => 'https://github.com/orgs/agentic-vibes/repositories',

@@ -33,7 +33,7 @@
                                 <p class="text-muted-foreground">Registered as a sole proprietor in the Trade Register</p>
                                 <p class="text-muted-foreground">Non-VAT payer</p>
                                 <p class="text-muted-foreground mt-2">
-                                    <span class="text-primary">Email:</span> <x-obfuscated-email email="kral.petr.88@gmail.com" class="text-primary hover:underline" />
+                                    <span class="text-primary">Email:</span> <x-obfuscated-email class="text-primary hover:underline" />
                                 </p>
                                 <p class="text-muted-foreground">
                                     <span class="text-primary">Phone:</span> <a href="tel:+420733382412" class="text-primary hover:underline">+420 733 382 412</a>
@@ -268,7 +268,7 @@
                             </p>
                             <div class="bg-secondary/50 rounded-lg p-4 border border-border text-sm">
                                 <p class="text-muted-foreground">
-                                    <span class="text-primary">Email:</span> <x-obfuscated-email email="kral.petr.88@gmail.com" class="text-primary hover:underline" />
+                                    <span class="text-primary">Email:</span> <x-obfuscated-email class="text-primary hover:underline" />
                                 </p>
                                 <p class="text-muted-foreground">
                                     <span class="text-primary">Phone:</span> <a href="tel:+420733382412" class="text-primary hover:underline">+420 733 382 412</a>
