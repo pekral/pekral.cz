@@ -11,10 +11,12 @@ it('renders hero section component', function (): void {
     $component->assertStatus(200);
 });
 
-it('displays profile name', function (): void {
+it('introduces Petr without a duplicate name and role label', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(HeroSection::class);
-    $component->assertSee('Petr Král');
+    $component->assertSee('Hi, I’m Petr');
+    $component->assertDontSee('Petr Král');
+    $component->assertDontSeeHtml('hud-label');
 });
 
 it('displays role', function (): void {

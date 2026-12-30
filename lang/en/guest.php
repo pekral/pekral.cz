@@ -137,7 +137,6 @@ return [
     ],
     'hero' => [
         'name' => 'Petr Král',
-        'role' => 'Senior PHP Developer',
         'bio' => 'Hi, I’m Petr, a Senior PHP Developer with over 25 years of experience. I build secure web applications and find ways AI can save you time.',
         'headline_lead' => 'Web applications and security.',
         'headline_accent' => 'AI at work and at home.',
