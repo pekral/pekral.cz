@@ -11,19 +11,6 @@ use Livewire\Component;
 final class HeroSection extends Component
 {
 
-    public string $name;
-
-    public string $role;
-
-    public string $bio;
-
-    public function mount(): void
-    {
-        $this->name = __('guest.hero.name');
-        $this->role = __('guest.hero.role');
-        $this->bio = __('guest.hero.bio');
-    }
-
     public function render(GetCompanyWebsitesAction $getCompanyWebsites): View
     {
         return view('livewire.guest.hero-section', ['companyLinks' => $getCompanyWebsites()]);
