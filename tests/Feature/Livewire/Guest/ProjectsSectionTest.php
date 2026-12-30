@@ -35,7 +35,7 @@ it('displays ai-olympus project', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(ProjectsSection::class);
     $component->assertSee('ai-olympus');
-    $component->assertSee('AI development team for Laravel inside Claude Code');
+    $component->assertSee('AI development team in Claude Code');
 });
 
 it('displays view all repositories link', function (): void {

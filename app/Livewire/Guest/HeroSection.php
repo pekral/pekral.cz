@@ -15,8 +15,6 @@ final class HeroSection extends Component
 
     public string $role;
 
-    public string $location;
-
     public string $bio;
 
     public string $profileImage = '/assets/profile-photo.jpg';
@@ -25,7 +23,6 @@ final class HeroSection extends Component
     {
         $this->name = __('guest.hero.name');
         $this->role = __('guest.hero.role');
-        $this->location = __('guest.hero.location');
         $this->bio = __('guest.hero.bio');
     }
 

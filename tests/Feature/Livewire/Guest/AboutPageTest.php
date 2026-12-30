@@ -36,7 +36,7 @@ it('displays focus section', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(AboutPage::class);
     $component->assertSee('What I Focus On');
-    $component->assertSee('Building web applications with Laravel & PHP that can take growth');
+    $component->assertSee('I build web applications that can handle peak traffic.');
 });
 
 it('displays connect section', function (): void {

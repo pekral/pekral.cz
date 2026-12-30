@@ -35,8 +35,8 @@ test('blog index renders a localized title without a translation key', function 
     $response->assertDontSee('head.title.', escape: false);
     $response->assertDontSee('head.description.', escape: false);
 })->with([
-    ['en', 'Laravel, PHP and AI Articles | Petr Král'],
-    ['cs', 'Články o Laravelu, PHP a AI | Petr Král'],
+    ['en', 'PHP, Security and AI Articles | Petr Král'],
+    ['cs', 'Články o PHP, bezpečnosti a AI | Petr Král'],
 ]);
 
 test('public pages never render a raw translation key', function (string $locale): void {

@@ -2,7 +2,7 @@
     <x-page-header :eyebrow="__('guest.skills.eyebrow')" :back="route('home')" :back-label="__('guest.common.back_to_home')">
         {{ __('guest.skills.hero_title') }}
         <x-slot:lead>
-            <p>{!! __('guest.skills.hero_description', ['php_developer' => '<strong class="text-foreground">' . __('guest.skills.php_developer') . '</strong>', 'laravel_programmer' => '<strong class="text-foreground">' . __('guest.skills.laravel_programmer') . '</strong>', 'php_ecosystem' => '<strong class="text-foreground">' . __('guest.skills.php_ecosystem') . '</strong>', 'open_source' => '<strong class="text-foreground">' . __('guest.skills.open_source') . '</strong>']) !!}</p>
+            <p>{{ __('guest.skills.hero_description') }}</p>
         </x-slot:lead>
     </x-page-header>
 
