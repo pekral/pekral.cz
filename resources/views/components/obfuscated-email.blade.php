@@ -1,12 +1,6 @@
 @props(['showIcon' => false])
 
-<button
-    type="button"
-    {{ $attributes->class(['cursor-pointer']) }}
-    data-recipient="{{ base64_encode(config('social.email')) }}"
-    x-data
-    x-on:click="if ($event.isTrusted) { window.location.href = 'mailto:' + atob($el.dataset.recipient) }"
->
+<a href="{{ route('privacy-policy') }}#contact-email" data-email-link {{ $attributes }}>
     @if($showIcon)
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect width="20" height="16" x="2" y="4" rx="2"></rect>
@@ -14,4 +8,16 @@
         </svg>
     @endif
     {{ $slot->isEmpty() ? str_replace('@', ' [at] ', config('social.email')) : $slot }}
-</button>
+</a>
+
+@once
+    <script data-navigate-once>
+        document.addEventListener('click', function (event) {
+            const link = event.target.closest('a[data-email-link]');
+
+            if (link && event.isTrusted) {
+                link.href = 'mailto:' + atob('{{ base64_encode(config('social.email')) }}');
+            }
+        });
+    </script>
+@endonce
