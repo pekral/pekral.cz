@@ -79,7 +79,7 @@ Route::get('/blog/{slug}/image', [BlogImageController::class, 'show'])->name('bl
 Route::get('robots.txt', function () {
     $sitemapUrl = url('/sitemap.xml');
 
-    $robots = <<<ROBOTS
+    $robots = strtr(<<<'ROBOTS'
         # robots.txt for pekral.cz
 
         User-agent: *
@@ -90,8 +90,10 @@ Route::get('robots.txt', function () {
         Disallow: /verify-email
 
         # Sitemap location
-        Sitemap: {$sitemapUrl}
-        ROBOTS;
+        Sitemap: :sitemapUrl
+        ROBOTS, [
+            ':sitemapUrl' => $sitemapUrl,
+        ]);
 
     return response($robots, 200, [
         'Content-Type' => 'text/plain; charset=UTF-8',
@@ -176,22 +178,30 @@ Route::get('sitemap.xml', function () {
             ? "\n                " . implode("\n                ", $alternateLinks) . "\n            "
             : '';
 
-        return <<<XML
+        return strtr(<<<'XML'
             <url>
-                <loc>{$loc}</loc>
-                <lastmod>{$url['lastmod']}</lastmod>
-                <changefreq>{$url['changefreq']}</changefreq>
-                <priority>{$url['priority']}</priority>{$alternatesXml}
+                <loc>:loc</loc>
+                <lastmod>:lastmod</lastmod>
+                <changefreq>:changefreq</changefreq>
+                <priority>:priority</priority>:alternatesXml
             </url>
-        XML;
+        XML, [
+            ':loc' => $loc,
+            ':lastmod' => $url['lastmod'],
+            ':changefreq' => $url['changefreq'],
+            ':priority' => $url['priority'],
+            ':alternatesXml' => $alternatesXml,
+        ]);
     })->implode("\n");
 
-    $xml = <<<XML
+    $xml = strtr(<<<'XML'
         <?xml version="1.0" encoding="UTF-8"?>
         <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-        {$urlEntries}
+        :urlEntries
         </urlset>
-        XML;
+        XML, [
+            ':urlEntries' => $urlEntries,
+        ]);
 
     return response($xml, 200, [
         'Content-Type' => 'application/xml; charset=UTF-8',
@@ -216,32 +226,45 @@ Route::get('feed.xml', function (GetAllBlogArticlesAction $getAllBlogArticles) {
             ? sprintf('<enclosure url="%s" type="image/jpeg" length="0" />', e(url('/blog/' . $article->slug . '/image')))
             : '';
 
-        return <<<XML
+        return strtr(<<<'XML'
                 <item>
-                    <title>{$title}</title>
-                    <link>{$articleUrl}</link>
-                    <guid isPermaLink="true">{$articleUrl}</guid>
-                    <pubDate>{$pubDate}</pubDate>
-                    <description>{$description}</description>
-                    {$enclosure}
+                    <title>:title</title>
+                    <link>:articleUrl</link>
+                    <guid isPermaLink="true">:articleUrl</guid>
+                    <pubDate>:pubDate</pubDate>
+                    <description>:description</description>
+                    :enclosure
                 </item>
-            XML;
+            XML, [
+                ':title' => $title,
+                ':articleUrl' => $articleUrl,
+                ':pubDate' => $pubDate,
+                ':description' => $description,
+                ':enclosure' => $enclosure,
+            ]);
     })->implode("\n");
 
-    $xml = <<<XML
+    $xml = strtr(<<<'XML'
         <?xml version="1.0" encoding="UTF-8"?>
         <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
             <channel>
-                <title>{$siteName} - Blog</title>
-                <link>{$blogUrl}</link>
-                <atom:link href="{$feedUrl}" rel="self" type="application/rss+xml" />
-                <description>{$feedDescription}</description>
+                <title>:siteName - Blog</title>
+                <link>:blogUrl</link>
+                <atom:link href=":feedUrl" rel="self" type="application/rss+xml" />
+                <description>:feedDescription</description>
                 <language>en</language>
-                <lastBuildDate>{$lastBuildDate}</lastBuildDate>
-        {$items}
+                <lastBuildDate>:lastBuildDate</lastBuildDate>
+        :items
             </channel>
         </rss>
-        XML;
+        XML, [
+            ':siteName' => $siteName,
+            ':blogUrl' => $blogUrl,
+            ':feedUrl' => $feedUrl,
+            ':feedDescription' => $feedDescription,
+            ':lastBuildDate' => $lastBuildDate,
+            ':items' => $items,
+        ]);
 
     return response($xml, 200, [
         'Content-Type' => 'application/rss+xml; charset=UTF-8',
@@ -272,30 +295,39 @@ Route::get('llms.txt', function (GetAllBlogArticlesAction $getAllBlogArticles, G
     $sitemapUrl = url('/sitemap.xml');
     $feedUrl = url('/feed.xml');
 
-    $text = <<<MARKDOWN
+    $text = strtr(<<<'MARKDOWN'
         # Petr Král - pekral.cz
 
-        > {$description}
+        > :description
 
         ## Pages
 
-        {$pages}
+        :pages
 
         ## Blog articles (English)
 
-        {$articles}
+        :articles
 
         ## Open source projects (each page renders the repository README)
 
-        {$projects}
-        - [GitHub profile]({$github})
-        - [LinkedIn]({$linkedin})
+        :projects
+        - [GitHub profile](:github)
+        - [LinkedIn](:linkedin)
 
         ## Machine-readable resources
 
-        - Sitemap: {$sitemapUrl}
-        - RSS feed: {$feedUrl}
-        MARKDOWN;
+        - Sitemap: :sitemapUrl
+        - RSS feed: :feedUrl
+        MARKDOWN, [
+            ':description' => $description,
+            ':pages' => $pages,
+            ':articles' => $articles,
+            ':projects' => $projects,
+            ':github' => $github,
+            ':linkedin' => $linkedin,
+            ':sitemapUrl' => $sitemapUrl,
+            ':feedUrl' => $feedUrl,
+        ]);
 
     return response($text, 200, [
         'Content-Type' => 'text/markdown; charset=UTF-8',
