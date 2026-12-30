@@ -11,7 +11,6 @@
 
         <div class="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-8 text-sm font-medium">
             <x-obfuscated-email
-                email="kral.petr.88@gmail.com"
                 class="inline-flex min-h-11 items-center gap-1.5 text-primary hover:underline underline-offset-4"
                 :showIcon="true"
             >{{ __('guest.contact.email') }}</x-obfuscated-email>

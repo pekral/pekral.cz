@@ -111,7 +111,6 @@
         'width' => 460,
         'height' => 460
     ],
-    'email' => 'mailto:kral.petr.88@gmail.com',
     'address' => [
         '@context' => 'https://schema.org',
         '@type' => 'PostalAddress',

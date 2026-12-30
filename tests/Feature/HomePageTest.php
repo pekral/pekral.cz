@@ -3,6 +3,7 @@
 declare(strict_types = 1);
 
 use App\Actions\Blog\GetAllBlogArticlesAction;
+use Dom\HTMLDocument;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -94,11 +95,22 @@ test('homepage omits article titles and detail links', function (): void {
 test('homepage contains contact section with id and CTA', function (): void {
     /** @var \Tests\TestCase $this */
     $response = $this->get('/');
-    /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
+    /** @var \Illuminate\Testing\TestResponse<\Illuminate\Http\Response> $response */
     $response->assertSuccessful();
     $response->assertSee('id="contact"', escape: false);
     $response->assertSee('Let\'s build something together');
     $response->assertSee(route('home') . '#contact', escape: false);
+
+    $response->assertDontSee('kral.petr.88@gmail.com');
+    $document = HTMLDocument::createFromString($response->content(), LIBXML_NOERROR);
+
+    foreach (['section[aria-labelledby="hero-heading"]', '#contact'] as $section) {
+        $button = $document->querySelector($section . ' button[data-recipient]');
+
+        expect($button?->getAttribute('type'))->toBe('button')
+            ->and($button?->getAttribute('data-recipient'))->toBe(base64_encode('kral.petr.88@gmail.com'))
+            ->and($button?->getAttribute('x-on:click'))->toContain('$event.isTrusted', 'mailto:');
+    }
 });
 
 test('homepage shows the open source repositories loaded from github', function (): void {
