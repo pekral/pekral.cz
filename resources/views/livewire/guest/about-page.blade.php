@@ -18,12 +18,9 @@
 
     <section class="mb-20" aria-labelledby="experience-heading">
         <hr class="gradient-band mb-14" aria-hidden="true">
-        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-10">
-            <h2 id="experience-heading" class="display-sm reveal">
-                {{ __('guest.about.experience_heading') }}
-            </h2>
-            <span class="tag reveal">{{ trans_choice('guest.about.experience_count', count($experiences), ['count' => count($experiences)]) }}</span>
-        </div>
+        <h2 id="experience-heading" class="display-sm mb-10 reveal">
+            {{ __('guest.about.experience_heading') }}
+        </h2>
 
         <ol class="career-timeline" role="list">
             @foreach($experiences as $exp)
