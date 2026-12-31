@@ -52,14 +52,16 @@
         <section aria-labelledby="work-process" class="space-y-6 pt-10">
             <h2 id="work-process" class="display-sm">{{ __('guest.skills.process.title') }}</h2>
             <p>{{ __('guest.skills.process.intro') }}</p>
-            <ol class="space-y-8 py-3" role="list">
+            <ol class="space-y-10 py-3" role="list">
                 @foreach(__('guest.skills.process.steps') as $step)
-                    <li>
-                        <h3 class="flex items-baseline gap-3 text-xl font-semibold leading-snug">
-                            <span class="shrink-0 font-mono text-base font-normal text-primary" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }} /</span>
+                    <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 md:gap-x-8">
+                        <h3 class="text-lg font-semibold leading-snug sm:text-xl md:self-end">
+                            <span class="mr-1 font-mono text-base font-normal text-primary" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }} /</span>
                             {{ $step['title'] }}
                         </h3>
-                        <p class="mt-2">{{ $step['text'] }}</p>
+                        <img src="/assets/process-{{ $loop->iteration }}.webp" alt="" width="320" height="320"
+                             loading="lazy" decoding="async" class="size-16 sm:size-20 md:row-span-2 md:size-32 lg:size-36">
+                        <p class="col-span-full md:col-span-1 md:self-start">{{ $step['text'] }}</p>
                     </li>
                 @endforeach
             </ol>
