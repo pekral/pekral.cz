@@ -66,9 +66,9 @@ test('about page timeline keeps company links without displaying logos', functio
     $response->assertSuccessful();
     $document = HTMLDocument::createFromString($response->content(), LIBXML_NOERROR);
 
-    expect($document->querySelector('.career-timeline a[href="https://ecomail.cz"]'))->not->toBeNull()
-        ->and($document->querySelector('.career-timeline a[href="https://www.cis.cz"]'))->not->toBeNull()
-        ->and($document->querySelectorAll('.career-timeline img'))->toHaveCount(0);
+    expect($document->querySelector('section[aria-labelledby="experience-heading"] a[href="https://ecomail.cz"]'))->not->toBeNull()
+        ->and($document->querySelector('section[aria-labelledby="experience-heading"] a[href="https://www.cis.cz"]'))->not->toBeNull()
+        ->and($document->querySelectorAll('section[aria-labelledby="experience-heading"] img'))->toHaveCount(0);
 });
 
 test('company icon endpoint falls back to a transparent pixel when the favicon service times out', function (): void {
