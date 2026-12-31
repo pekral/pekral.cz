@@ -95,14 +95,14 @@ return [
         'hero_description' => 'Představte si, že si objednáte jedny boty. Stránka chvíli nereaguje, kliknete podruhé a v e-mailu máte dvě potvrzení. Kde se stala chyba?',
         'story' => [
             'start' => 'Začal bych u objednávek. Mají obě potvrzení stejné číslo? Pak možná stačí opravit rozesílání e-mailů. Pokud se čísla liší, zajímá mě, proč e-shop přijal jednu objednávku dvakrát.',
-            'reproduce' => 'V PHP si napíšu test, který odešle stejný nákup dvakrát těsně po sobě. V databázi pak pomocí SQL ověřím, kolik objednávek skutečně vzniklo.',
+            'reproduce' => 'Napíšu test, který odešle stejný nákup dvakrát těsně po sobě. Pak ověřím, kolik objednávek skutečně vzniklo.',
             'retry' => 'Dvě odeslání',
             'result' => 'Jedna objednávka',
             'caption' => 'Oba pokusy nesou stejný identifikátor nákupu. Databáze ho dovolí uložit jen jednou.',
-            'fix' => 'V JavaScriptu můžu po prvním kliknutí vypnout tlačítko. Jenže co když se cestou ztratí odpověď serveru a prohlížeč nákup odešle znovu? Proto opakovaný požadavek vyřídím na serveru. Zákazník dostane původní číslo objednávky.',
+            'fix' => 'Po prvním kliknutí můžu tlačítko vypnout. Jenže co když se cestou ztratí odpověď serveru a prohlížeč nákup odešle znovu? Proto opakovaný požadavek vyřídím na serveru. Zákazník dostane původní číslo objednávky.',
             'question' => 'A co bych svěřil AI?',
-            'ai' => 'Třeba hledání dalších míst, odkud jde objednávku odeslat. Claude Code nebo Codex mi pomůže projít kód. Já si pak ověřím, že zákazník uvidí jen vlastní objednávku a že dva souběžné požadavky opravdu vytvoří jediný záznam.',
-            'check' => 'Nakonec opravu na chvíli vypnu. Pokud test v Pestu pořád prochází, něco mi uniklo. Právě proto v Agentic Vibes vyvíjím nástroje, které pomáhají odhalit, když AI při úpravě kódu oslabí test.',
+            'ai' => 'Požádám AI, aby v kódu našla všechna místa, odkud se dá objednávka odeslat. Sám pak ověřím, že zákazník uvidí jen vlastní objednávku a že dva souběžné požadavky opravdu vytvoří jediný záznam.',
+            'check' => 'Nakonec opravu na chvíli vypnu. Pokud test pořád prochází, původní chybu nezachytil. Právě proto v Agentic Vibes vyvíjím nástroje, které pomáhají odhalit, když AI při úpravě kódu oslabí test.',
             'tools' => 'Moje nástroje v Agentic Vibes',
         ],
         'process' => [

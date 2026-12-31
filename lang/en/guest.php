@@ -95,14 +95,14 @@ return [
         'hero_description' => 'Imagine ordering one pair of shoes. The page stalls, you click again and two confirmations land in your inbox. What went wrong?',
         'story' => [
             'start' => 'I’d look at the order numbers first. If they match, the email system might have sent the same message twice. If they differ, I want to know why the shop accepted one order twice.',
-            'reproduce' => 'I write a PHP test that submits the same purchase twice in quick succession. Then I use SQL to count the orders that actually made it into the database.',
+            'reproduce' => 'I write a test that submits the same purchase twice in quick succession. Then I check how many orders the shop actually received.',
             'retry' => 'Two submissions',
             'result' => 'One order',
             'caption' => 'Both attempts carry the same purchase ID. The database allows only one order with that ID.',
-            'fix' => 'I can disable the button with JavaScript after the first click. But what if the server response gets lost and the browser retries? I handle the retry on the server so the customer gets the original order number.',
+            'fix' => 'I can disable the button after the first click. But what if the server response gets lost and the browser retries? I handle the retry on the server so the customer gets the original order number.',
             'question' => 'Where does AI come in?',
-            'ai' => 'I might ask Claude Code or Codex to find every place in the code that can submit an order. Then I check that customers can only access their own orders and that two simultaneous requests really do create just one record.',
-            'check' => 'Finally, I take the fix out for a moment. If the Pest test still passes, I’ve missed something. That’s why I build tools at Agentic Vibes that flag tests weakened by AI-assisted changes.',
+            'ai' => 'I might ask AI to find every place in the code that can submit an order. Then I check that customers can only access their own orders and that two simultaneous requests really do create just one record.',
+            'check' => 'Finally, I take the fix out for a moment. If the test still passes, it missed the original bug. That’s why I build tools at Agentic Vibes that flag tests weakened by AI-assisted changes.',
             'tools' => 'My tools at Agentic Vibes',
         ],
         'process' => [
