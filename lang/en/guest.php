@@ -106,6 +106,56 @@ return [
             'tools' => 'My tools at Agentic Vibes',
             'index' => 'All technologies and practices',
         ],
+        'process' => [
+            'title' => 'How I work',
+            'intro' => 'As a Senior Developer at Ecomail, my role involves more than writing code. A significant part of my work is designing solutions, reviewing code and assessing changes before they are released. I care about building secure, reliable software that remains maintainable over time.',
+            'steps' => [
+                [
+                    'title' => 'Understanding the problem',
+                    'text' => 'I start by understanding what needs to change, why it matters and how it affects the existing application. I clarify the expected behaviour, risks and acceptance criteria.',
+                ],
+                [
+                    'title' => 'Design and implementation',
+                    'text' => 'I prefer small, understandable changes that respect the project\'s architecture. I focus on readability, separation of concerns and backward compatibility. I avoid unnecessary complexity and changes unrelated to the problem.',
+                ],
+                [
+                    'title' => 'AI-assisted development',
+                    'text' => 'I use AI for analysis, implementation, refactoring, test design and identifying potential defects. I give agents clear rules and boundaries, and review their suggestions just as critically as human-written code.',
+                ],
+                [
+                    'title' => 'Quality assurance',
+                    'text' => 'I combine automated testing, static analysis and, where appropriate, interactive testing. I look beyond the happy path to assess unexpected behaviour, security, performance and regression risks.',
+                ],
+                [
+                    'title' => 'Code review and accountability',
+                    'text' => 'During code review, I look for real problems rather than superficial issues. I aim to establish the cause, impact and reproducibility of reported defects. I check that test evidence applies to the code revision under review. The final decision to accept a change remains a human responsibility.',
+                ],
+                [
+                    'title' => 'Continuous improvement',
+                    'text' => 'I turn lessons from reviews, production and development into repeatable practices and automated checks. When a problem keeps appearing, I look for a way to prevent it next time.',
+                ],
+            ],
+            'goal' => 'My goal is to build software that users can trust and other developers can confidently maintain.',
+        ],
+        'examples' => [
+            'title' => 'My work in practice',
+            'attachments' => [
+                'title' => 'FlexiBee Client – PR #57: Attachments CRUD',
+                'text' => 'I added support for listing, downloading, uploading and deleting attachments in Ecomail’s open-source client.',
+            ],
+            'instructions' => [
+                'title' => 'AI Instruction Checker – a real-world trial',
+                'text' => 'The AI Olympus trial shows how to reproduce the checks and compare the results of two versions of the tool.',
+            ],
+            'readme' => [
+                'title' => 'GitHub README Generator – comparing AI output',
+                'text' => 'I compare results with and without my tool, including a case where it did worse by dropping a hand-written paragraph.',
+            ],
+            'review' => [
+                'title' => 'Review Engine #62 – verifying bugs reported by AI',
+                'text' => 'A proposed standard for review agents to show where a defect occurs, how to verify it and why it matters.',
+            ],
+        ],
         'languages' => 'Languages',
         'frameworks' => 'Frameworks',
         'tools' => 'Tools',

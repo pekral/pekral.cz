@@ -51,6 +51,37 @@
             {{ __('guest.skills.story.tools') }} <span aria-hidden="true">→</span>
         </a>
 
+        <section aria-labelledby="work-process" class="space-y-6 pt-10">
+            <h2 id="work-process" class="display-sm">{{ __('guest.skills.process.title') }}</h2>
+            <p>{{ __('guest.skills.process.intro') }}</p>
+            <ol class="space-y-8 py-3" role="list">
+                @foreach(__('guest.skills.process.steps') as $step)
+                    <li>
+                        <h3 class="flex items-baseline gap-3 text-xl font-semibold leading-snug">
+                            <span class="shrink-0 font-mono text-base font-normal text-primary" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }} /</span>
+                            {{ $step['title'] }}
+                        </h3>
+                        <p class="mt-2">{{ $step['text'] }}</p>
+                    </li>
+                @endforeach
+            </ol>
+            <p><strong>{{ __('guest.skills.process.goal') }}</strong></p>
+        </section>
+
+        <section aria-labelledby="work-examples" class="pt-10 pb-4">
+            <h2 id="work-examples" class="display-sm">{{ __('guest.skills.examples.title') }}</h2>
+            <ul class="mt-7 space-y-6" role="list">
+                @foreach($examples as $key => $url)
+                    <li>
+                        <a href="{{ $url }}" class="font-medium text-primary underline-offset-4 hover:underline">
+                            {{ __('guest.skills.examples.' . $key . '.title') }} <span aria-hidden="true">↗</span>
+                        </a>
+                        <p class="mt-1 text-base leading-relaxed text-muted-foreground">{{ __('guest.skills.examples.' . $key . '.text') }}</p>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+
         <details class="group border-y border-border text-sm">
             <summary class="flex cursor-pointer items-center justify-between gap-4 py-4 font-medium">
                 {{ __('guest.skills.story.index') }}
