@@ -104,7 +104,6 @@ return [
             'ai' => 'I might ask Claude Code or Codex to find every place in the code that can submit an order. Then I check that customers can only access their own orders and that two simultaneous requests really do create just one record.',
             'check' => 'Finally, I take the fix out for a moment. If the Pest test still passes, I’ve missed something. That’s why I build tools at Agentic Vibes that flag tests weakened by AI-assisted changes.',
             'tools' => 'My tools at Agentic Vibes',
-            'index' => 'All technologies and practices',
         ],
         'process' => [
             'title' => 'How I work',
@@ -137,29 +136,9 @@ return [
             ],
             'goal' => 'My goal is to build software that users can trust and other developers can confidently maintain.',
         ],
-        'examples' => [
-            'title' => 'My work in practice',
-            'attachments' => [
-                'title' => 'FlexiBee Client – PR #57: Attachments CRUD',
-                'text' => 'I added support for listing, downloading, uploading and deleting attachments in Ecomail’s open-source client.',
-            ],
-            'instructions' => [
-                'title' => 'AI Instruction Checker – a real-world trial',
-                'text' => 'The AI Olympus trial shows how to reproduce the checks and compare the results of two versions of the tool.',
-            ],
-            'readme' => [
-                'title' => 'GitHub README Generator – comparing AI output',
-                'text' => 'I compare results with and without my tool, including a case where it did worse by dropping a hand-written paragraph.',
-            ],
-            'review' => [
-                'title' => 'Review Engine #62 – verifying bugs reported by AI',
-                'text' => 'A proposed standard for review agents to show where a defect occurs, how to verify it and why it matters.',
-            ],
-        ],
         'languages' => 'Languages',
         'frameworks' => 'Frameworks',
         'tools' => 'Tools',
-        'ai' => 'AI & agents',
         'practices' => 'Practices',
     ],
     'about' => [

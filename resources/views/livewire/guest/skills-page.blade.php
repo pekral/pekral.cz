@@ -70,39 +70,5 @@
             </ol>
             <p><strong>{{ __('guest.skills.process.goal') }}</strong></p>
         </section>
-
-        <section aria-labelledby="work-examples" class="pt-10 pb-4">
-            <h2 id="work-examples" class="display-sm">{{ __('guest.skills.examples.title') }}</h2>
-            <ul class="mt-6 space-y-16 py-3" role="list">
-                @foreach($examples as $key => $url)
-                    <li class="text-center">
-                        <img src="/assets/example-{{ $key }}.webp" alt="" width="320" height="320"
-                             loading="lazy" decoding="async" class="mx-auto mb-6 w-36 md:w-48">
-                        <h3 class="display-sm text-balance wrap-anywhere">
-                            <a href="{{ $url }}" class="underline-offset-4 hover:underline">
-                                <span class="text-primary" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }} /</span>
-                                {{ __('guest.skills.examples.' . $key . '.title') }}&nbsp;<span class="text-primary" aria-hidden="true">↗</span>
-                            </a>
-                        </h3>
-                        <p class="text-muted-foreground text-base md:text-lg leading-relaxed mt-5 mb-4">{{ __('guest.skills.examples.' . $key . '.text') }}</p>
-                    </li>
-                @endforeach
-            </ul>
-        </section>
-
-        <details class="group border-y border-border text-sm">
-            <summary class="flex cursor-pointer items-center justify-between gap-4 py-4 font-medium">
-                {{ __('guest.skills.story.index') }}
-                <span aria-hidden="true" class="text-2xl text-primary group-open:rotate-45 motion-safe:transition-transform">+</span>
-            </summary>
-            <dl class="space-y-3 pb-6 leading-relaxed">
-                @foreach($this->getSkillsByCategory() as $category => $skills)
-                    <div>
-                        <dt class="font-semibold">{{ __('guest.skills.' . $category) }}</dt>
-                        <dd class="text-muted-foreground">{{ implode(', ', $skills) }}</dd>
-                    </div>
-                @endforeach
-            </dl>
-        </details>
     </div>
 </article>
