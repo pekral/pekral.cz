@@ -12,13 +12,16 @@ it('renders skills page component', function (): void {
     $component->assertStatus(200);
 });
 
-it('displays page title', function (): void {
+it('presents the article, six work steps and examples before the technology index', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(SkillsPage::class);
     $component->assertSee('What I work with');
+    $component->assertSeeInOrder(['Where does AI come in?', 'How I work', 'My work in practice', 'All technologies and practices']);
     $document = HTMLDocument::createFromString($component->html(), LIBXML_NOERROR);
 
     expect($document->querySelector('article figure')?->textContent)->toContain('Two submissions', 'One order')
+        ->and($document->querySelectorAll('section[aria-labelledby="work-process"] ol > li'))->toHaveCount(6)
+        ->and($document->querySelectorAll('section[aria-labelledby="work-examples"] a[href^="https://github.com/"]'))->toHaveCount(4)
         ->and($document->querySelectorAll('article details:not([open]) dt'))->toHaveCount(5);
 });
 

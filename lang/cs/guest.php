@@ -106,6 +106,56 @@ return [
             'tools' => 'Moje nástroje v Agentic Vibes',
             'index' => 'Všechny technologie a postupy',
         ],
+        'process' => [
+            'title' => 'Jak pracuji',
+            'intro' => 'Jako seniorní vývojář v Ecomailu se nezabývám pouze psaním kódu. Významnou část mé práce tvoří návrh řešení, code review a kontrola kvality změn před jejich nasazením. Záleží mi na tom, aby byl software bezpečný, spolehlivý a dlouhodobě udržovatelný.',
+            'steps' => [
+                [
+                    'title' => 'Porozumění problému',
+                    'text' => 'Nejdříve se snažím pochopit, co má změna vyřešit, proč je potřebná a jak ovlivní stávající aplikaci. Ujasním si očekávané chování, rizika a podmínky, za kterých lze úkol považovat za splněný.',
+                ],
+                [
+                    'title' => 'Návrh a implementace',
+                    'text' => 'Preferuji menší, srozumitelné změny, které respektují architekturu projektu. Dbám na čitelnost, oddělení odpovědností a zpětnou kompatibilitu. Vyhýbám se zbytečné složitosti i úpravám, které nesouvisejí s řešeným problémem.',
+                ],
+                [
+                    'title' => 'AI jako součást vývoje',
+                    'text' => 'AI využívám při analýze, implementaci, refaktoringu, návrhu testů i hledání potenciálních chyb. Agentům dávám jasná pravidla a hranice. Jejich návrhy posuzuji stejně kriticky jako změny vytvořené člověkem.',
+                ],
+                [
+                    'title' => 'Ověřování kvality',
+                    'text' => 'Kombinuji automatizované testy, statickou analýzu a podle povahy změny také interaktivní testování. Zajímá mě nejen správná funkčnost, ale i chování v neočekávaných situacích, bezpečnost, výkon a riziko regresí.',
+                ],
+                [
+                    'title' => 'Code review a odpovědnost',
+                    'text' => 'Při code review hledám skutečné problémy, nikoli pouze formální nedostatky. U nalezených chyb se snažím doložit jejich příčinu, dopad a možnost reprodukce. Kontroluji, zda výsledky testů odpovídají posuzované verzi kódu. Konečné rozhodnutí o přijetí změny zůstává na člověku.',
+                ],
+                [
+                    'title' => 'Průběžné zlepšování',
+                    'text' => 'Z poznatků z review, provozu a vývoje se snažím vytvářet opakovatelná pravidla a automatizované kontroly. Pokud se stejný problém opakuje, hledám způsob, jak mu příště předejít.',
+                ],
+            ],
+            'goal' => 'Mým cílem je vytvářet software, kterému mohou důvěřovat uživatelé i vývojáři, kteří jej budou udržovat po mně.',
+        ],
+        'examples' => [
+            'title' => 'Moje práce v praxi',
+            'attachments' => [
+                'title' => 'FlexiBee Client – PR #57: Attachments CRUD',
+                'text' => 'Do open-source klienta Ecomailu jsem přidal výpis, stahování, nahrávání a mazání příloh.',
+            ],
+            'instructions' => [
+                'title' => 'AI Instruction Checker – ověření na reálném projektu',
+                'text' => 'Na projektu AI Olympus ukazuji, jak kontrolu zopakovat a porovnat výsledky dvou verzí nástroje.',
+            ],
+            'readme' => [
+                'title' => 'GitHub README Generator – porovnání výsledků AI',
+                'text' => 'Porovnávám výstupy se svým nástrojem a bez něj. V jednom případě nástroj dopadl hůř, protože vynechal ručně napsaný odstavec.',
+            ],
+            'review' => [
+                'title' => 'Review Engine #62 – prokazování chyb nalezených AI',
+                'text' => 'Návrh pravidel pro code review, podle kterých musí agent doložit, kde chyba vzniká, jak ji ověřit a jaký má dopad.',
+            ],
+        ],
         'languages' => 'Jazyky',
         'frameworks' => 'Frameworky',
         'tools' => 'Nástroje',
