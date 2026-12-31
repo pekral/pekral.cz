@@ -2,6 +2,7 @@
 
 declare(strict_types = 1);
 
+use Dom\HTMLDocument;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -58,13 +59,16 @@ test('company icon endpoint falls back to a transparent pixel and remembers a fa
     'server error' => [500, 'image/png'],
 ]);
 
-test('about page timeline links each company favicon through the icon endpoint', function (): void {
+test('about page timeline keeps company links without displaying logos', function (): void {
     /** @var \Tests\TestCase $this */
     $response = $this->get('/about');
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
     $response->assertSuccessful();
-    $response->assertSee('src="' . route('company.icon', 'ecomail.cz') . '"', escape: false);
-    $response->assertSee('src="' . route('company.icon', 'www.cis.cz') . '"', escape: false);
+    $document = HTMLDocument::createFromString($response->content(), LIBXML_NOERROR);
+
+    expect($document->querySelector('.career-timeline a[href="https://ecomail.cz"]'))->not->toBeNull()
+        ->and($document->querySelector('.career-timeline a[href="https://www.cis.cz"]'))->not->toBeNull()
+        ->and($document->querySelectorAll('.career-timeline img'))->toHaveCount(0);
 });
 
 test('company icon endpoint falls back to a transparent pixel when the favicon service times out', function (): void {

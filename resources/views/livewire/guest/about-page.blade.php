@@ -30,8 +30,12 @@
                 <li class="career-item">
                     @unless($loop->last)
                         <svg class="career-route" viewBox="0 0 80 200" preserveAspectRatio="none" aria-hidden="true">
-                            <path d="M40 0 C40 46 8 52 16 96 S56 146 40 200" fill="none" stroke="currentColor"
-                                  stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+                            <defs>
+                                <path id="route-{{ $loop->index }}" d="M40 0 C40 46 8 52 16 96 S56 146 40 200"
+                                      fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+                            </defs>
+                            <use href="#route-{{ $loop->index }}" stroke="currentColor" stroke-width="2" stroke-dasharray="3 7" />
+                            <use href="#route-{{ $loop->index }}" class="career-trace" stroke-width="5" stroke-dasharray="24 176" />
                         </svg>
                     @endunless
                     <span class="career-year" aria-hidden="true">{{ $yearMatch[0] ?? '' }}</span>
@@ -47,7 +51,6 @@
                         <p class="text-primary font-medium mt-1">
                             @if($exp['website'] !== '')
                                 <a href="{{ $exp['website'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:underline">
-                                    <img src="{{ route('company.icon', parse_url($exp['website'], PHP_URL_HOST)) }}" alt="" width="20" height="20" loading="lazy" decoding="async" class="company-icon">
                                     {{ $exp['company'] }}
                                     <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
