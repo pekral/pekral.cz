@@ -21,6 +21,7 @@ it('presents the article, six work steps and examples before the technology inde
 
     expect($document->querySelector('article figure')?->textContent)->toContain('Two submissions', 'One order')
         ->and($document->querySelectorAll('section[aria-labelledby="work-process"] ol > li'))->toHaveCount(6)
+        ->and($document->querySelectorAll('section[aria-labelledby="work-process"] li > img[alt=""]'))->toHaveCount(6)
         ->and($document->querySelectorAll('section[aria-labelledby="work-examples"] a[href^="https://github.com/"]'))->toHaveCount(4)
         ->and($document->querySelectorAll('article details:not([open]) dt'))->toHaveCount(5);
 });
