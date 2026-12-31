@@ -59,11 +59,16 @@ it('displays connect section', function (): void {
     $component->assertSee('github.com/pekral');
 });
 
-it('links company names in the timeline texts and opens them in a new window', function (): void {
+it('keeps freelance work general and links Ecomail only in its own role', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(AboutPage::class);
-    $component->assertSeeHtml(
-        '<a href="https://ecomail.cz" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">ECOMAIL.CZ</a>',
-    );
-    $component->assertSeeHtml('alongside my role at <a href="https://ecomail.cz"');
+    $document = HTMLDocument::createFromString($component->html(), LIBXML_NOERROR);
+    $freelance = $document->querySelector('.career-item:first-child article');
+    $company = $document->querySelector('.career-item a[href="https://ecomail.cz"]');
+
+    expect($freelance?->textContent)->toContain('Self-employed', 'web applications')->not->toContain('ECOMAIL.CZ')
+        ->and($freelance?->querySelector('a'))->toBeNull()
+        ->and(trim((string) $company?->textContent))->toBe('ECOMAIL.CZ')
+        ->and($company?->getAttribute('target'))->toBe('_blank')
+        ->and($company?->getAttribute('rel'))->toBe('noopener noreferrer');
 });
