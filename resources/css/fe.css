@@ -710,6 +710,32 @@ a.project-card:hover,
     }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view(block 0% 15%)) and (animation-range: entry-crossing 0% entry-crossing 100%) {
+        .career-route {
+            animation: trace-route linear both;
+            animation-timeline: view(block 0% 15%);
+            animation-range: entry-crossing 0% entry-crossing 100%;
+        }
+
+        .career-year {
+            animation: highlight-year ease-out both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 18%;
+        }
+    }
+}
+
+@keyframes trace-route {
+    from { clip-path: inset(0 0 100%); }
+    to { clip-path: inset(0); }
+}
+
+@keyframes highlight-year {
+    from { color: var(--color-foreground); transform: translateY(0.375rem); }
+    to { color: var(--color-primary); transform: translateY(0); }
+}
+
 /* Link underline animation */
 .link-underline {
     position: relative;
