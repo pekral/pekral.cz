@@ -625,135 +625,88 @@ a.project-card:hover,
     box-shadow: 0 0 10px hsl(24 89% 57% / 0.8);
 }
 
-/* Career timeline - a lit spine that fills while you scroll, cards alternating on wide screens */
+/* Each stretch of the route ends at the next job, regardless of text length. */
 .career-timeline {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    --spine-x: 1.5rem;
-}
-
-.career-timeline::before,
-.career-timeline::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: var(--spine-x);
-    width: 2px;
-    transform: translateX(-50%);
-    border-radius: 9999px;
-}
-
-.career-timeline::before {
-    background: var(--color-border);
-}
-
-.career-timeline::after {
-    background: linear-gradient(180deg, var(--color-primary), hsl(190 85% 52% / 0.7));
-    box-shadow: 0 0 14px hsl(24 89% 57% / 0.6);
-    transform: translateX(-50%) scaleY(1);
-    transform-origin: top;
-}
-
-@supports (animation-timeline: view()) {
-    .career-timeline::after {
-        animation: spine-grow linear both;
-        animation-timeline: view();
-        animation-range: entry 15% exit 85%;
-    }
-}
-
-@keyframes spine-grow {
-    from { transform: translateX(-50%) scaleY(0); }
-    to { transform: translateX(-50%) scaleY(1); }
+    --rail: 1rem;
+    --stop: 1.25rem;
 }
 
 .career-item {
     position: relative;
     display: grid;
-    grid-template-columns: calc(var(--spine-x) * 2) 1fr;
-    align-items: start;
+    padding-left: 2.75rem;
+    gap: 0.75rem;
 }
 
-.career-marker {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    padding-top: 1.75rem;
-    z-index: 1;
+.career-item:not(:last-child) {
+    padding-bottom: 3.5rem;
+}
+
+.career-route {
+    position: absolute;
+    top: var(--stop);
+    left: var(--rail);
+    width: 2.5rem;
+    height: 100%;
+    transform: translateX(-50%);
+    color: var(--color-muted-foreground);
+    pointer-events: none;
+}
+
+.career-item:nth-child(even) .career-route {
+    transform: translateX(-50%) scaleX(-1);
 }
 
 .career-year {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 4.5rem;
-    padding: 0.4rem 0.75rem;
-    border-radius: 9999px;
-    border: 1px solid hsl(24 89% 57% / 0.8);
+    font: italic 2.75rem/1 var(--font-serif);
+    letter-spacing: -0.035em;
+    color: var(--color-primary);
+}
+
+.career-item::before {
+    content: '';
+    position: absolute;
+    top: var(--stop);
+    left: var(--rail);
+    transform: translate(-50%, -50%);
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 3px solid var(--color-primary);
+    background: var(--color-background);
+    box-shadow: 0 0 0 5px var(--color-background);
+    z-index: 1;
+}
+
+.career-item:first-child::before,
+.career-item:last-child::before {
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 0;
     background: var(--color-primary);
-    box-shadow: 0 0 0 4px var(--color-background), 0 0 22px hsl(24 89% 57% / 0.6);
-    font-family: var(--font-mono);
-    font-size: 0.9375rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--color-primary-foreground);
-    transform: translateX(calc(var(--spine-x) * -1 + 50%));
-    margin-left: calc(var(--spine-x) * -1);
+    clip-path: polygon(50% 0, 60% 30%, 86% 13%, 70% 41%, 100% 50%, 70% 60%, 87% 87%, 60% 70%, 50% 100%, 40% 70%, 13% 87%, 30% 60%, 0 50%, 30% 40%, 13% 13%, 40% 30%);
 }
 
-.career-card {
-    position: relative;
-}
-
-.career-about {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-    padding: 0.625rem 0.75rem;
-    border-radius: 0.75rem;
-    border: 1px dashed hsl(190 85% 52% / 0.3);
-    background: hsl(190 85% 52% / 0.05);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    color: var(--color-muted-foreground);
-}
-
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
     .career-timeline {
-        --spine-x: 50%;
-        gap: 0;
+        --rail: 26%;
+        --stop: 2rem;
     }
 
     .career-item {
-        grid-template-columns: 1fr 8rem 1fr;
-        padding-bottom: 2rem;
+        grid-template-columns: 20% minmax(0, 1fr);
+        gap: 12%;
+        padding-left: 0;
     }
 
-    .career-item:last-child {
-        padding-bottom: 0;
-    }
-
-    .career-marker {
-        grid-column: 2;
-        grid-row: 1;
+    .career-route {
+        width: 10%;
     }
 
     .career-year {
-        transform: none;
-        margin-left: 0;
-    }
-
-    .career-item:nth-child(odd) .career-card {
-        grid-column: 1;
-        grid-row: 1;
-    }
-
-    .career-item:nth-child(even) .career-card {
-        grid-column: 3;
-        grid-row: 1;
+        font-size: clamp(3rem, 6vw, 4.75rem);
+        text-align: right;
     }
 }
 

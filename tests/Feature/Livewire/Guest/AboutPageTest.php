@@ -15,7 +15,10 @@ it('renders about page component', function (): void {
 it('displays page title', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(AboutPage::class);
-    $component->assertSee('About');
+    $document = HTMLDocument::createFromString($component->html(), LIBXML_NOERROR);
+
+    expect($document->querySelector('header h1')?->textContent)->toBe('Hi, I’m Petr')
+        ->and($document->querySelector('header .eyebrow'))->toBeNull();
 });
 
 it('places one portrait alongside the personal introduction', function (): void {

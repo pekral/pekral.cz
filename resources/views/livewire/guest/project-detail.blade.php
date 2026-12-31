@@ -1,5 +1,5 @@
 <div>
-    <x-page-header :eyebrow="__('guest.projects.detail.eyebrow')" :back="route('projects')" :back-label="__('guest.projects.detail.back_to_projects')">
+    <x-page-header :back="route('projects')" :back-label="__('guest.projects.detail.back_to_projects')">
         {{ $repository->name }}
         <x-slot:artwork>
             <img src="/assets/packages.webp" alt="" class="w-full" width="512" height="512">

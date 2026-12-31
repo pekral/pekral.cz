@@ -1,7 +1,7 @@
 <x-layouts.guest.layout>
     <div class="container max-w-5xl mx-auto px-6 pt-36 pb-24">
-        <x-page-header :eyebrow="__('errors.404.kicker')">
-            {{ __('errors.404.heading') }}
+        <x-page-header>
+            <em>404</em> {{ __('errors.404.heading') }}
             <x-slot:artwork>
                 <img src="/assets/paper-plane.webp" alt="" class="w-full" width="480" height="320">
             </x-slot:artwork>
