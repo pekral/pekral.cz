@@ -92,9 +92,6 @@
             </div>
         </div>
 
-        <div class="border-t border-border pt-8 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-sm text-muted-foreground">
-            <p class="font-mono">{{ __('guest.footer.copyright', ['year' => now(config('app.timezone'))->year]) }}</p>
-            <p class="text-xs">{{ __('guest.footer.built_with') }}</p>
-        </div>
+        <p class="border-t border-border pt-8 text-sm text-muted-foreground font-mono">{{ __('guest.footer.copyright', ['year' => now(config('app.timezone'))->year]) }}</p>
     </div>
 </footer>

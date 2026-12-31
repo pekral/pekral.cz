@@ -32,12 +32,15 @@ it('displays bio text', function (): void {
     $component->assertSee('Senior PHP Developer');
     $component->assertSee('over 25 years of experience');
     $component->assertSee('secure web applications');
+    $component->assertSee('open-source tools');
+    $component->assertSee('weakening a test');
 });
 
 it('displays the headline without a separate profile card or terminal chrome', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(HeroSection::class);
-    $component->assertSee('AI at work and at home.');
+    $component->assertSee('I code with AI.');
+    $component->assertSee('Quality is my responsibility.');
     $component->assertDontSee('Open Source Contributor | Backend Developer');
     $component->assertDontSeeHtml('id="about-txt-heading"');
     $component->assertDontSee('petr@portfolio');

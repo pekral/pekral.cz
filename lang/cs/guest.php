@@ -33,14 +33,13 @@ return [
     ],
     'footer' => [
         'author_name' => 'Petr Král',
-        'bio' => 'Vyvíjím a zabezpečuji webové aplikace. Ukazuji, jak využít AI ve firmě i doma.',
+        'bio' => 'Vyvíjím webové aplikace a nástroje pro kontrolu kódu a testů, na kterých pracuje AI.',
         'nav_heading' => 'Navigace',
         'connect' => 'Spojení',
         'github' => 'GitHub',
         'linkedin' => 'LinkedIn',
         'x_twitter' => 'X (Twitter)',
         'copyright' => '© :year Petr Král - PHP vývojář',
-        'built_with' => 'Zdrojový kód webu najdete na GitHubu.',
         'rss' => 'RSS',
         'llms' => 'llms.txt',
     ],
@@ -98,6 +97,23 @@ return [
         'frameworks' => 'Frameworky',
         'tools' => 'Nástroje',
         'ai' => 'AI a agenti',
+        'tools_intro' => 'Tři otázky, které při vývoji řeším pořád dokola. Kliknutím na otázku zjistíte, jak na ni jdu.',
+        'tasks' => [
+            'delivery' => [
+                'title' => 'Jak dostanu změnu na server?',
+                'example' => 'Změnu uložím do Gitu a ověřím v Dockeru. Pro nasazení pak vyberu prostředí podle toho, jakou zátěž má aplikace zvládnout.',
+            ],
+            'data' => [
+                'title' => 'Kde se stránka zdržela?',
+                'example' => 'Začnu u databázových dotazů. Když se stejný výsledek počítá pořád dokola, můžu ho na chvíli uložit do Redisu.',
+            ],
+            'quality' => [
+                'title' => 'Co se může rozbít?',
+                'example' => 'Když opravím chybu, chci vědět, že se nevrátí. Nejdřív ji proto zopakuju v testu. Teprve pak upravím kód.',
+            ],
+        ],
+        'ai_example' => 'Když se v cizím kódu rozkoukávám, nechám agenta projít cestu od kliknutí až po zápis do databáze. Pak si jeho závěry ověřím v kódu a v testech.',
+        'principle' => 'Kód píšu i pro toho, kdo ho otevře za půl roku. Často jsem to já.',
         'practices' => 'Postupy',
     ],
     'about' => [
@@ -131,11 +147,11 @@ return [
     ],
     'hero' => [
         'name' => 'Petr Král',
-        'bio' => 'Ahoj, jsem Petr, senior PHP vývojář s více než 25 lety praxe. Stavím bezpečné webové aplikace a hledám, kde vám AI ušetří čas.',
-        'headline_lead' => 'Webové aplikace a bezpečnost.',
-        'headline_accent' => 'AI v práci i doma.',
+        'bio' => 'Ahoj, jsem Petr, senior PHP vývojář s více než 25 lety praxe. Hlídám, aby aplikace chránila data a šla bezpečně upravit i za pár let. Vyvíjím vlastní open-source nástroje, které odhalí třeba to, že AI místo opravy chyby oslabila test.',
+        'headline_lead' => 'Kód píšu s AI.',
+        'headline_accent' => 'Za kvalitu odpovídám já.',
         'cta_contact' => 'Napište mi',
-        'cta_projects' => 'Mrkněte na open source',
+        'cta_projects' => 'Moje nástroje pro AI',
         'facts' => [
             'years' => ['value' => '25+', 'label' => 'let, co píšu PHP'],
             'ecomail' => ['value' => '2018', 'label' => 'od té doby senior vývojář v ECOMAIL.CZ'],
@@ -147,7 +163,7 @@ return [
         'heading' => 'S čím vám můžu pomoct',
         'applications' => [
             'heading' => 'Webové aplikace',
-            'text' => 'Stavím aplikace na míru. U těch stávajících hledám, proč se třeba objednávka ukládá několik vteřin.',
+            'text' => 'Navrhnu a postavím webovou aplikaci. U té stávající projdu kód a testy, aby další změna nerozbila třeba dokončení objednávky.',
         ],
         'security' => [
             'heading' => 'Bezpečnost webových aplikací',
@@ -164,7 +180,7 @@ return [
     ],
     'contact' => [
         'heading' => 'Pojďme spolu něco postavit',
-        'text' => 'Co byste chtěli zlepšit? Napište mi pár vět.',
+        'text' => 'Používáte při vývoji AI? Napište mi, kde si nejste jistí kvalitou nebo bezpečností kódu.',
         'email' => 'E-mail',
     ],
     'gdpr' => [

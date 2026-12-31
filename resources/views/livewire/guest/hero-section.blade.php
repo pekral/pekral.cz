@@ -18,7 +18,7 @@
                 <x-obfuscated-email class="btn btn-primary" :showIcon="true">
                     {{ __('guest.hero.cta_contact') }}
                 </x-obfuscated-email>
-                <a href="{{ route('projects') }}" class="btn btn-ghost" wire:navigate>
+                <a href="{{ route('projects') }}#agentic-vibes" class="btn btn-ghost" wire:navigate>
                     {{ __('guest.hero.cta_projects') }}
                 </a>
             </div>
