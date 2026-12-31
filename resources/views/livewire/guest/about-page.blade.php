@@ -30,7 +30,7 @@
                 @php
                     preg_match('/\d{4}/', $exp['period'], $yearMatch);
                 @endphp
-                <li class="career-item reveal">
+                <li class="career-item">
                     @unless($loop->last)
                         <svg class="career-route" viewBox="0 0 80 200" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M40 0 C40 46 8 52 16 96 S56 146 40 200" fill="none" stroke="currentColor"
