@@ -52,16 +52,19 @@
         <section aria-labelledby="work-process" class="space-y-6 pt-10">
             <h2 id="work-process" class="display-sm">{{ __('guest.skills.process.title') }}</h2>
             <p>{{ __('guest.skills.process.intro') }}</p>
-            <ol class="space-y-16 py-3" role="list">
+            <ol class="career-timeline py-3" role="list">
                 @foreach(__('guest.skills.process.steps') as $step)
-                    <li class="text-center">
+                    <li class="career-item">
+                        @include('partials.guest.timeline-route')
                         <img src="/assets/process-{{ $loop->iteration }}.webp" alt="" width="320" height="320"
-                             loading="lazy" decoding="async" class="mx-auto mb-6 w-36 md:w-48">
-                        <h3 class="display-sm text-balance wrap-anywhere">
-                            <span class="text-primary" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }} /</span>
-                            {{ $step['title'] }}
-                        </h3>
-                        <p class="text-muted-foreground text-base md:text-lg leading-relaxed mt-5 mb-4">{{ $step['text'] }}</p>
+                             loading="lazy" decoding="async" class="w-24 md:w-full">
+                        <div class="min-w-0 wrap-anywhere">
+                            <h3 class="display-sm text-balance">
+                                <span class="text-primary" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }} /</span>
+                                {{ $step['title'] }}
+                            </h3>
+                            <p class="text-muted-foreground text-base md:text-lg leading-relaxed mt-5">{{ $step['text'] }}</p>
+                        </div>
                     </li>
                 @endforeach
             </ol>
@@ -70,17 +73,18 @@
 
         <section aria-labelledby="work-examples" class="pt-10 pb-4">
             <h2 id="work-examples" class="display-sm">{{ __('guest.skills.examples.title') }}</h2>
-            <ul class="mt-7 space-y-10 py-3" role="list">
+            <ul class="mt-6 space-y-16 py-3" role="list">
                 @foreach($examples as $key => $url)
-                    <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 md:gap-x-8">
-                        <h3 class="text-lg font-semibold leading-snug sm:text-xl md:self-end">
-                            <a href="{{ $url }}" class="text-primary underline-offset-4 hover:underline">
-                                {{ __('guest.skills.examples.' . $key . '.title') }} <span aria-hidden="true">↗</span>
+                    <li class="text-center">
+                        <img src="/assets/example-{{ $key }}.webp" alt="" width="320" height="320"
+                             loading="lazy" decoding="async" class="mx-auto mb-6 w-36 md:w-48">
+                        <h3 class="display-sm text-balance wrap-anywhere">
+                            <a href="{{ $url }}" class="underline-offset-4 hover:underline">
+                                <span class="text-primary" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }} /</span>
+                                {{ __('guest.skills.examples.' . $key . '.title') }}&nbsp;<span class="text-primary" aria-hidden="true">↗</span>
                             </a>
                         </h3>
-                        <img src="/assets/example-{{ $key }}.webp" alt="" width="320" height="320"
-                             loading="lazy" decoding="async" class="size-16 sm:size-20 md:row-span-2 md:size-32 lg:size-36">
-                        <p class="col-span-full md:col-span-1 md:self-start">{{ __('guest.skills.examples.' . $key . '.text') }}</p>
+                        <p class="text-muted-foreground text-base md:text-lg leading-relaxed mt-5 mb-4">{{ __('guest.skills.examples.' . $key . '.text') }}</p>
                     </li>
                 @endforeach
             </ul>
