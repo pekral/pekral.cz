@@ -12,7 +12,7 @@
     @endif
 
     <div class="grid grid-cols-1 items-center gap-y-5 md:grid-cols-[minmax(0,1fr)_26%] md:gap-x-10">
-        <div class="w-24 md:col-start-2 md:row-start-1 md:row-span-2 md:w-full">
+        <div @class(['w-24 md:col-start-2 md:row-start-1 md:w-full', 'md:row-span-2' => isset($lead)])>
             {{ $artwork }}
         </div>
 
