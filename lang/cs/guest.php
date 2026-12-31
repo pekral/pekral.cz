@@ -104,7 +104,6 @@ return [
             'ai' => 'Třeba hledání dalších míst, odkud jde objednávku odeslat. Claude Code nebo Codex mi pomůže projít kód. Já si pak ověřím, že zákazník uvidí jen vlastní objednávku a že dva souběžné požadavky opravdu vytvoří jediný záznam.',
             'check' => 'Nakonec opravu na chvíli vypnu. Pokud test v Pestu pořád prochází, něco mi uniklo. Právě proto v Agentic Vibes vyvíjím nástroje, které pomáhají odhalit, když AI při úpravě kódu oslabí test.',
             'tools' => 'Moje nástroje v Agentic Vibes',
-            'index' => 'Všechny technologie a postupy',
         ],
         'process' => [
             'title' => 'Jak pracuji',
@@ -137,29 +136,9 @@ return [
             ],
             'goal' => 'Mým cílem je vytvářet software, kterému mohou důvěřovat uživatelé i vývojáři, kteří jej budou udržovat po mně.',
         ],
-        'examples' => [
-            'title' => 'Moje práce v praxi',
-            'attachments' => [
-                'title' => 'FlexiBee Client – PR #57: Attachments CRUD',
-                'text' => 'Do open-source klienta Ecomailu jsem přidal výpis, stahování, nahrávání a mazání příloh.',
-            ],
-            'instructions' => [
-                'title' => 'AI Instruction Checker – ověření na reálném projektu',
-                'text' => 'Na projektu AI Olympus ukazuji, jak kontrolu zopakovat a porovnat výsledky dvou verzí nástroje.',
-            ],
-            'readme' => [
-                'title' => 'GitHub README Generator – porovnání výsledků AI',
-                'text' => 'Porovnávám výstupy se svým nástrojem a bez něj. V jednom případě nástroj dopadl hůř, protože vynechal ručně napsaný odstavec.',
-            ],
-            'review' => [
-                'title' => 'Review Engine #62 – prokazování chyb nalezených AI',
-                'text' => 'Návrh pravidel pro code review, podle kterých musí agent doložit, kde chyba vzniká, jak ji ověřit a jaký má dopad.',
-            ],
-        ],
         'languages' => 'Jazyky',
         'frameworks' => 'Frameworky',
         'tools' => 'Nástroje',
-        'ai' => 'AI a agenti',
         'practices' => 'Postupy',
     ],
     'about' => [
