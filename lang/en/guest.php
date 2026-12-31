@@ -33,14 +33,13 @@ return [
     ],
     'footer' => [
         'author_name' => 'Petr Král',
-        'bio' => 'I build and secure web applications and show people how to use AI at work and at home.',
+        'bio' => 'I build web applications and tools for reviewing AI-assisted code and tests.',
         'nav_heading' => 'Navigation',
         'connect' => 'Connect',
         'github' => 'GitHub',
         'linkedin' => 'LinkedIn',
         'x_twitter' => 'X (Twitter)',
         'copyright' => '© :year Petr Král - PHP Developer',
-        'built_with' => 'You can find the source code for this site on GitHub.',
         'rss' => 'RSS',
         'llms' => 'llms.txt',
     ],
@@ -98,6 +97,23 @@ return [
         'frameworks' => 'Frameworks',
         'tools' => 'Tools',
         'ai' => 'AI & agents',
+        'tools_intro' => 'Open a question to see how I use these tools in day-to-day development.',
+        'tasks' => [
+            'delivery' => [
+                'title' => 'How does a change get to the server?',
+                'example' => 'I commit the change in Git and check it in Docker. The traffic the application needs to handle helps me choose where to deploy it.',
+            ],
+            'data' => [
+                'title' => 'Why is this page slow?',
+                'example' => 'I look at database queries first. If the application keeps calculating the same result, I can cache it in Redis for a while.',
+            ],
+            'quality' => [
+                'title' => 'What could break?',
+                'example' => 'When I fix a bug, I want to catch it if it ever comes back. So I reproduce it in a test before changing the code.',
+            ],
+        ],
+        'ai_example' => 'When I open an unfamiliar codebase, I ask an agent to trace a click all the way to a database write. Then I check its findings against the code and tests.',
+        'principle' => 'I write code for whoever opens it six months from now. Often, that’s me.',
         'practices' => 'Practices',
     ],
     'about' => [
@@ -131,11 +147,11 @@ return [
     ],
     'hero' => [
         'name' => 'Petr Král',
-        'bio' => 'Hi, I’m Petr, a Senior PHP Developer with over 25 years of experience. I build secure web applications and find ways AI can save you time.',
-        'headline_lead' => 'Web applications and security.',
-        'headline_accent' => 'AI at work and at home.',
+        'bio' => 'Hi, I’m Petr, a Senior PHP Developer with over 25 years of experience. I build secure web applications that teams can maintain for years. I also build open-source tools to spot changes like an AI agent weakening a test instead of fixing the bug.',
+        'headline_lead' => 'I code with AI.',
+        'headline_accent' => 'Quality is my responsibility.',
         'cta_contact' => 'Say hi',
-        'cta_projects' => 'Browse my open source',
+        'cta_projects' => 'My tools for AI coding',
         'facts' => [
             'years' => ['value' => '25+', 'label' => 'years of writing PHP'],
             'ecomail' => ['value' => '2018', 'label' => 'senior developer at ECOMAIL.CZ since then'],
@@ -147,7 +163,7 @@ return [
         'heading' => 'How I can help',
         'applications' => [
             'heading' => 'Web applications',
-            'text' => 'I build custom applications and track down bottlenecks, like a checkout that takes several seconds to respond.',
+            'text' => 'I build web applications and review existing code and tests so that the next change doesn’t break something as important as checkout.',
         ],
         'security' => [
             'heading' => 'Web application security',
@@ -164,7 +180,7 @@ return [
     ],
     'contact' => [
         'heading' => "Let's build something together",
-        'text' => 'What would you like to improve? Send me a few lines.',
+        'text' => 'Using AI to write code? Tell me where you have doubts about quality or security.',
         'email' => 'E-mail',
     ],
     'gdpr' => [
