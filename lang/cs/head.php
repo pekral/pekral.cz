@@ -4,7 +4,7 @@ return [
     'title' => [
         'home' => 'Petr Král | Webové aplikace, bezpečnost a AI',
         'about' => 'O Petru Královi | Senior PHP vývojář',
-        'skills' => 'Technologie a dovednosti | Petr Král',
+        'skills' => 'Jak řeším chyby v aplikacích | Petr Král',
         'projects' => 'Moje projekty | Petr Král',
         'project' => ':name | Open source projekt | Petr Král',
         'privacy-policy' => 'Zásady ochrany osobních údajů | Petr Král - PHP vývojář',
@@ -17,7 +17,7 @@ return [
     'description' => [
         'home' => 'Petr Král, senior PHP vývojář. Vyvíjím a zabezpečuji webové aplikace, pomáhám firmám zjednodušit procesy s AI a ukazuji, jak AI využít doma.',
         'about' => 'Petr Král má přes 25 let praxe ve vývoji webových aplikací. Věnuje se jejich bezpečnosti, výkonu a využití AI v práci i doma.',
-        'skills' => 'Technické dovednosti Petra Krále, PHP vývojáře: Laravel, Symfony, PHP 8, vývoj REST API, MySQL, PostgreSQL, Docker. Zkušený programátor zaměřený na open source a osvědčené postupy.',
+        'skills' => 'Na příkladu dvojí objednávky ukazuji, jak hledám příčinu chyby, kde mi pomáhá AI a jak si ověřím, že oprava funguje.',
         'projects' => 'Open source projekty Petra Krále a nástroje Agentic Vibes pro kontrolu kódu a práci s AI agenty.',
         'project' => 'Open source projekt :name od Petra Krále: k čemu je, jak ho nainstalovat a kompletní README.',
         'privacy-policy' => 'Zásady ochrany osobních údajů pro portfolio web Petra Krále, senior PHP vývojáře.',
