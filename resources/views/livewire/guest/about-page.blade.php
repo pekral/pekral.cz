@@ -22,15 +22,21 @@
             {{ __('guest.about.experience_heading') }}
         </h2>
 
-        <ol class="career-timeline" role="list">
+        <ol class="career-fan" style="--positions: {{ count($experiences) }}" role="list" aria-labelledby="experience-heading">
             @foreach($experiences as $exp)
                 @php
-                    preg_match('/\d{4}/', $exp['period'], $yearMatch);
+                    $start = explode(' – ', $exp['period'])[0];
+                    $position = $loop->index - ($loop->count - 1) / 2;
                 @endphp
-                <li class="career-item">
-                    @include('partials.guest.timeline-route')
-                    <span class="career-year" aria-hidden="true">{{ $yearMatch[0] ?? '' }}</span>
-                    <article class="min-w-0 [overflow-wrap:anywhere]">
+                <li class="career-item" style="--position: {{ $position }}">
+                    <label class="career-card">
+                        <input type="radio" name="experience" class="sr-only" @checked($loop->first)
+                               aria-controls="experience-{{ $loop->index }}" value="{{ $loop->index }}">
+                        <span class="sr-only">{{ $exp['company'] }} · {{ $start }}</span>
+                        <span aria-hidden="true">{{ mb_substr($start, 0, 3) }}</span>
+                        <strong aria-hidden="true">{{ mb_substr($start, -4) }}</strong>
+                    </label>
+                    <article id="experience-{{ $loop->index }}" class="min-w-0 [overflow-wrap:anywhere]">
                         <p class="text-sm text-muted-foreground mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                             <span>{{ $exp['period'] }}</span>
                             @if($exp['location'] !== '')
