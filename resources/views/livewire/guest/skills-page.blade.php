@@ -9,11 +9,11 @@
         </x-slot:lead>
     </x-page-header>
 
-    <div class="mx-auto max-w-2xl space-y-6 text-base leading-8 md:text-lg md:leading-8">
+    <div class="max-w-2xl space-y-6 text-base leading-8 md:text-lg md:leading-8">
         <p>{{ __('guest.skills.story.start') }}</p>
         <p>{{ __('guest.skills.story.reproduce') }}</p>
 
-        <figure class="py-5 text-center">
+        <figure class="py-5">
             <div class="grid grid-cols-[1fr_28%_1fr] items-center gap-y-3" aria-hidden="true">
                 <div class="flex justify-center -space-x-4">
                     @foreach(['-rotate-12', 'rotate-6'] as $tilt)
@@ -36,11 +36,11 @@
                     <path d="M13 46 21 56 34 44" stroke="#162d31" stroke-width="5"/>
                 </svg>
             </div>
-            <div class="mt-3 flex justify-between text-sm font-medium sm:text-base">
+            <div class="mt-3 flex justify-between text-center text-sm font-medium sm:text-base">
                 <span class="w-[36%]">{{ __('guest.skills.story.retry') }}</span>
                 <span class="w-[36%]">{{ __('guest.skills.story.result') }}</span>
             </div>
-            <figcaption class="mx-auto mt-5 max-w-md text-sm leading-relaxed text-muted-foreground">{{ __('guest.skills.story.caption') }}</figcaption>
+            <figcaption class="mt-5 text-sm leading-relaxed text-muted-foreground">{{ __('guest.skills.story.caption') }}</figcaption>
         </figure>
 
         <p>{{ __('guest.skills.story.fix') }}</p>
