@@ -66,7 +66,8 @@ it('keeps freelance work general and links Ecomail only in its own role', functi
     $freelance = $document->querySelector('.career-item:first-child article');
     $company = $document->querySelector('.career-item a[href="https://ecomail.cz"]');
 
-    expect($freelance?->textContent)->toContain('Self-employed', 'web applications')->not->toContain('ECOMAIL.CZ')
+    expect($freelance?->textContent)->not->toContain('ECOMAIL.CZ');
+    expect($freelance?->textContent)->toContain('Self-employed', 'web applications')
         ->and($freelance?->querySelector('a'))->toBeNull()
         ->and(trim((string) $company?->textContent))->toBe('ECOMAIL.CZ')
         ->and($company?->getAttribute('target'))->toBe('_blank')
