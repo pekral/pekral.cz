@@ -13,57 +13,57 @@ final class SkillsPage extends Component
     public const array CATEGORY_ORDER = ['languages', 'frameworks', 'tools', 'ai', 'practices'];
 
     /**
-     * @var array<string, array<int, array{name: string, group?: string, product?: bool}>>
+     * @var array<string, list<string>>
      */
     public array $skills = [
         'ai' => [
-            ['name' => 'Claude Code', 'product' => true],
-            ['name' => 'OpenAI Codex', 'product' => true],
-            ['name' => 'Cursor', 'product' => true],
-            ['name' => 'AI skill authoring'],
-            ['name' => 'AI agent design'],
-            ['name' => 'AI SDK integration'],
-            ['name' => 'MCP'],
+            'Claude Code',
+            'OpenAI Codex',
+            'Cursor',
+            'AI skill authoring',
+            'AI agent design',
+            'AI SDK integration',
+            'MCP',
         ],
         'frameworks' => [
-            ['name' => 'Laravel'],
-            ['name' => 'Symfony'],
-            ['name' => 'Vue.js'],
-            ['name' => 'Tailwind CSS'],
+            'Laravel',
+            'Symfony',
+            'Vue.js',
+            'Tailwind CSS',
         ],
         'languages' => [
-            ['name' => 'PHP'],
-            ['name' => 'JavaScript'],
-            ['name' => 'SQL'],
-            ['name' => 'HTML'],
-            ['name' => 'CSS'],
+            'PHP',
+            'JavaScript',
+            'SQL',
+            'HTML',
+            'CSS',
         ],
         'practices' => [
-            ['name' => 'Clean Code'],
-            ['name' => 'SOLID'],
-            ['name' => 'DDD'],
-            ['name' => 'TDD'],
-            ['name' => 'CI/CD'],
+            'Clean Code',
+            'SOLID',
+            'DDD',
+            'TDD',
+            'CI/CD',
         ],
         'tools' => [
-            ['group' => 'delivery', 'name' => 'Git'],
-            ['group' => 'delivery', 'name' => 'Docker'],
-            ['group' => 'delivery', 'name' => 'AWS'],
-            ['group' => 'delivery', 'name' => 'DigitalOcean'],
-            ['group' => 'delivery', 'name' => 'Laravel Forge'],
-            ['group' => 'data', 'name' => 'Redis'],
-            ['group' => 'data', 'name' => 'MySQL'],
-            ['group' => 'data', 'name' => 'PostgreSQL'],
-            ['group' => 'quality', 'name' => 'Rector'],
-            ['group' => 'quality', 'name' => 'Pest'],
-            ['group' => 'quality', 'name' => 'PHPUnit'],
-            ['group' => 'quality', 'name' => 'PHPStan'],
-            ['group' => 'quality', 'name' => 'Pint'],
+            'Git',
+            'Docker',
+            'AWS',
+            'DigitalOcean',
+            'Laravel Forge',
+            'Redis',
+            'MySQL',
+            'PostgreSQL',
+            'Rector',
+            'Pest',
+            'PHPUnit',
+            'PHPStan',
+            'Pint',
         ],
     ];
 
     /**
-     * @return array<string, array<int, array{name: string, group?: string, product?: bool}>>
+     * @return array<string, list<string>>
      */
     public function getSkillsByCategory(): array
     {

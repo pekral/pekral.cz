@@ -92,28 +92,24 @@ return [
     'skills' => [
         'title' => 'Dovednosti',
         'hero_title' => 'S čím pracuji',
-        'hero_description' => 'Tyhle technologie používám při vývoji webových aplikací, testování jejich bezpečnosti a automatizaci práce s AI.',
+        'hero_description' => 'Představte si, že si objednáte jedny boty. Stránka chvíli nereaguje, kliknete podruhé a v e-mailu máte dvě potvrzení. Kde se stala chyba?',
+        'story' => [
+            'start' => 'Začal bych u objednávek. Mají obě potvrzení stejné číslo? Pak možná stačí opravit rozesílání e-mailů. Pokud se čísla liší, zajímá mě, proč e-shop přijal jednu objednávku dvakrát.',
+            'reproduce' => 'V PHP si napíšu test, který odešle stejný nákup dvakrát těsně po sobě. V databázi pak pomocí SQL ověřím, kolik objednávek skutečně vzniklo.',
+            'retry' => 'Dvě odeslání',
+            'result' => 'Jedna objednávka',
+            'caption' => 'Oba pokusy nesou stejný identifikátor nákupu. Databáze ho dovolí uložit jen jednou.',
+            'fix' => 'V JavaScriptu můžu po prvním kliknutí vypnout tlačítko. Jenže co když se cestou ztratí odpověď serveru a prohlížeč nákup odešle znovu? Proto opakovaný požadavek vyřídím na serveru. Zákazník dostane původní číslo objednávky.',
+            'question' => 'A co bych svěřil AI?',
+            'ai' => 'Třeba hledání dalších míst, odkud jde objednávku odeslat. Claude Code nebo Codex mi pomůže projít kód. Já si pak ověřím, že zákazník uvidí jen vlastní objednávku a že dva souběžné požadavky opravdu vytvoří jediný záznam.',
+            'check' => 'Nakonec opravu na chvíli vypnu. Pokud test v Pestu pořád prochází, něco mi uniklo. Právě proto v Agentic Vibes vyvíjím nástroje, které pomáhají odhalit, když AI při úpravě kódu oslabí test.',
+            'tools' => 'Moje nástroje v Agentic Vibes',
+            'index' => 'Všechny technologie a postupy',
+        ],
         'languages' => 'Jazyky',
         'frameworks' => 'Frameworky',
         'tools' => 'Nástroje',
         'ai' => 'AI a agenti',
-        'tools_intro' => 'Tři otázky, které při vývoji řeším pořád dokola. Kliknutím na otázku zjistíte, jak na ni jdu.',
-        'tasks' => [
-            'delivery' => [
-                'title' => 'Jak dostanu změnu na server?',
-                'example' => 'Změnu uložím do Gitu a ověřím v Dockeru. Pro nasazení pak vyberu prostředí podle toho, jakou zátěž má aplikace zvládnout.',
-            ],
-            'data' => [
-                'title' => 'Kde se stránka zdržela?',
-                'example' => 'Začnu u databázových dotazů. Když se stejný výsledek počítá pořád dokola, můžu ho na chvíli uložit do Redisu.',
-            ],
-            'quality' => [
-                'title' => 'Co se může rozbít?',
-                'example' => 'Když opravím chybu, chci vědět, že se nevrátí. Nejdřív ji proto zopakuju v testu. Teprve pak upravím kód.',
-            ],
-        ],
-        'ai_example' => 'Když se v cizím kódu rozkoukávám, nechám agenta projít cestu od kliknutí až po zápis do databáze. Pak si jeho závěry ověřím v kódu a v testech.',
-        'principle' => 'Kód píšu i pro toho, kdo ho otevře za půl roku. Často jsem to já.',
         'practices' => 'Postupy',
     ],
     'about' => [
