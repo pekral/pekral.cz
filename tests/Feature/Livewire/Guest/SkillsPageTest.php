@@ -14,7 +14,7 @@ it('renders skills page component', function (): void {
 it('displays page title', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(SkillsPage::class);
-    $component->assertSee('Skills');
+    $component->assertSee('What I work with');
 });
 
 it('displays back link', function (): void {

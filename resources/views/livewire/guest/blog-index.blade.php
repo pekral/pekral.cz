@@ -1,5 +1,5 @@
 <div>
-    <x-page-header :eyebrow="__('guest.blog.eyebrow')" :back="route('home')" :back-label="__('guest.blog.back_to_home')">
+    <x-page-header :back="route('home')" :back-label="__('guest.blog.back_to_home')">
         {{ __('guest.blog.title') }}
         <x-slot:artwork>
             <img src="/assets/notebook.webp" alt="" class="w-full" width="512" height="512">

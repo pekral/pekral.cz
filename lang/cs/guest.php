@@ -28,7 +28,6 @@ return [
         'no_articles' => 'Zatím tu nic není, ale pracuju na tom.',
         'toc_heading' => 'Obsah',
         'toc_aria' => 'Obsah článku',
-        'eyebrow' => 'Blog',
         'feed' => 'RSS feed',
         'read_article' => 'Přečíst si to',
     ],
@@ -66,7 +65,6 @@ return [
         'php_developer' => 'PHP vývojář',
         'see_more' => 'Chcete vidět víc mé práce jako :php_developer? Všechna má :open_source repozitáře jsou na GitHubu, klidně se porozhlédněte.',
         'open_source' => 'open source',
-        'eyebrow' => 'Projekty',
         'repositories_count' => '{1} :count repozitář|[2,4] :count repozitáře|[5,*] :count repozitářů',
         'stars_count' => '{1} :count hvězdička|[2,4] :count hvězdičky|[5,*] :count hvězdiček',
         'stars_label' => ':count hvězdiček na GitHubu',
@@ -75,7 +73,6 @@ return [
         'open_on_github' => 'Otevřít :name na GitHubu',
         'open_detail' => 'Detail projektu :name',
         'detail' => [
-            'eyebrow' => 'Open source projekt',
             'back_to_projects' => 'Zpět na projekty',
             'on_github' => 'Otevřít na GitHubu',
             'issues' => 'Issues a nápady',
@@ -102,7 +99,6 @@ return [
         'tools' => 'Nástroje',
         'ai' => 'AI a agenti',
         'practices' => 'Postupy',
-        'eyebrow' => 'Dovednosti',
     ],
     'about' => [
         'title' => 'O mně',
@@ -114,7 +110,6 @@ return [
         'connect_heading' => 'Pojďme se propojit',
         'connect_linkedin' => 'Na LinkedInu píšu o bezpečnosti aplikací, kvalitě PHP kódu a vývoji s AI. Rád se spojím.',
         'connect_github' => 'Na GitHubu najdete mé open-source balíčky a osobní projekty. Issue nebo hvězdička vždycky potěší.',
-        'eyebrow' => 'O mně',
         'experience_count' => '{1} :count pozice|[2,4] :count pozice|[5,*] :count pozic',
         'experiences' => [
             0 => ['role' => 'PHP vývojář', 'company' => 'OSVČ', 'period' => 'květen 2023 – dosud', 'description' => 'Stavím webové aplikace na míru a radím v PHP projektech, souběžně s prací v ECOMAIL.CZ.', 'about' => 'Vývoj webových aplikací na míru, konzultace a AI workflow pro PHP týmy.', 'location' => 'Chlumec nad Cidlinou', 'website' => ''],

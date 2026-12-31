@@ -10,7 +10,6 @@ return [
         'home' => 'Domů',
         'blog' => 'Blog',
         'projects' => 'Projekty',
-        'kicker' => 'Chyba 404',
         'latest_heading' => 'Nebo si přečtěte něco z blogu',
     ],
 ];

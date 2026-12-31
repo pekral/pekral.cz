@@ -1,4 +1,4 @@
-@props(['eyebrow' => null, 'back' => null, 'backLabel' => null])
+@props(['back' => null, 'backLabel' => null])
 
 <header {{ $attributes->merge(['class' => 'animate-fade-in-up mb-14']) }}>
     @if($back)
@@ -11,19 +11,15 @@
         </a>
     @endif
 
-    <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 md:grid-cols-[minmax(0,1fr)_26%] md:gap-x-10">
-        @if($eyebrow)
-            <p class="eyebrow">{{ $eyebrow }}</p>
-        @endif
-
-        <div class="w-24 md:col-start-2 md:row-start-1 md:row-span-3 md:w-full">
+    <div class="grid grid-cols-1 items-center gap-y-5 md:grid-cols-[minmax(0,1fr)_26%] md:gap-x-10">
+        <div class="w-24 md:col-start-2 md:row-start-1 md:row-span-2 md:w-full">
             {{ $artwork }}
         </div>
 
-        <h1 class="display intro-heading [overflow-wrap:anywhere] col-span-full mt-5 md:col-span-1">{{ $slot }}</h1>
+        <h1 class="display intro-heading [overflow-wrap:anywhere]">{{ $slot }}</h1>
 
         @isset($lead)
-            <div class="col-span-full md:col-span-1 mt-6 text-base md:text-lg text-muted-foreground leading-relaxed [overflow-wrap:anywhere] max-w-2xl space-y-4">
+            <div class="text-base md:text-lg text-muted-foreground leading-relaxed [overflow-wrap:anywhere] max-w-2xl space-y-4">
                 {{ $lead }}
             </div>
         @endisset

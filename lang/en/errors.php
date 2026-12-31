@@ -10,7 +10,6 @@ return [
         'home' => 'Home',
         'blog' => 'Blog',
         'projects' => 'Projects',
-        'kicker' => 'Error 404',
         'latest_heading' => 'Or read something from the blog',
     ],
 ];

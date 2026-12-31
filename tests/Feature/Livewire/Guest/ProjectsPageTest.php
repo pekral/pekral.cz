@@ -37,7 +37,7 @@ it('displays page title', function (): void {
 
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(ProjectsPage::class);
-    $component->assertSee('Projects');
+    $component->assertSee('My projects');
 });
 
 it('displays back link', function (): void {
@@ -269,7 +269,7 @@ it('handles empty repositories list', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(ProjectsPage::class);
     $component->assertStatus(200);
-    $component->assertSee('Projects');
+    $component->assertSee('My projects');
 });
 
 it('handles github api error gracefully', function (): void {
@@ -280,7 +280,7 @@ it('handles github api error gracefully', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(ProjectsPage::class);
     $component->assertStatus(200);
-    $component->assertSee('Projects');
+    $component->assertSee('My projects');
 });
 
 it('caches repositories', function (): void {

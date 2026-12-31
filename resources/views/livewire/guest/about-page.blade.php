@@ -1,5 +1,5 @@
 <div>
-    <x-page-header :eyebrow="__('guest.about.eyebrow')" :back="route('home')" :back-label="__('guest.common.back_to_home')">
+    <x-page-header :back="route('home')" :back-label="__('guest.common.back_to_home')">
         {{ __('guest.about.hero_title') }}
         <x-slot:artwork>
             <span class="hero-halo block">
@@ -31,19 +31,23 @@
                     preg_match('/\d{4}/', $exp['period'], $yearMatch);
                 @endphp
                 <li class="career-item reveal">
-                    <div class="career-marker" aria-hidden="true">
-                        <span class="career-year">{{ $yearMatch[0] ?? '' }}</span>
-                    </div>
-                    <article class="career-card border-t border-border pt-6">
-                        <p class="hud-label mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-                            <time>{{ $exp['period'] }}</time>
+                    @unless($loop->last)
+                        <svg class="career-route" viewBox="0 0 80 200" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M40 0 C40 46 8 52 16 96 S56 146 40 200" fill="none" stroke="currentColor"
+                                  stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+                        </svg>
+                    @endunless
+                    <span class="career-year" aria-hidden="true">{{ $yearMatch[0] ?? '' }}</span>
+                    <article class="min-w-0 [overflow-wrap:anywhere]">
+                        <p class="text-sm text-muted-foreground mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span>{{ $exp['period'] }}</span>
                             @if($exp['location'] !== '')
                                 <span aria-hidden="true">·</span>
                                 <span>{{ $exp['location'] }}</span>
                             @endif
                         </p>
-                        <h3 class="text-foreground font-semibold text-xl leading-snug">{{ $exp['role'] }}</h3>
-                        <p class="text-primary font-mono text-sm mt-1">
+                        <h3 class="text-foreground font-semibold text-xl md:text-2xl leading-snug">{{ $exp['role'] }}</h3>
+                        <p class="text-primary font-medium mt-1">
                             @if($exp['website'] !== '')
                                 <a href="{{ $exp['website'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:underline">
                                     <img src="{{ route('company.icon', parse_url($exp['website'], PHP_URL_HOST)) }}" alt="" width="20" height="20" loading="lazy" decoding="async" class="company-icon">
@@ -58,23 +62,8 @@
                                 {{ $exp['company'] }}
                             @endif
                         </p>
-                        <p class="career-about">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5 text-instrument" aria-hidden="true">
-                                <rect width="16" height="20" x="4" y="2" rx="2"></rect>
-                                <path d="M9 22v-4h6v4"></path>
-                                <path d="M8 6h.01"></path>
-                                <path d="M16 6h.01"></path>
-                                <path d="M12 6h.01"></path>
-                                <path d="M12 10h.01"></path>
-                                <path d="M12 14h.01"></path>
-                                <path d="M16 10h.01"></path>
-                                <path d="M16 14h.01"></path>
-                                <path d="M8 10h.01"></path>
-                                <path d="M8 14h.01"></path>
-                            </svg>
-                            <span><x-linked-text :text="$exp['about']" :links="$companyLinks" /></span>
-                        </p>
-                        <p class="text-sm text-muted-foreground leading-relaxed mt-3"><x-linked-text :text="$exp['description']" :links="$companyLinks" /></p>
+                        <p class="leading-relaxed mt-4"><x-linked-text :text="$exp['description']" :links="$companyLinks" /></p>
+                        <p class="text-sm text-muted-foreground leading-relaxed mt-2"><x-linked-text :text="$exp['about']" :links="$companyLinks" /></p>
                     </article>
                 </li>
             @endforeach

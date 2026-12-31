@@ -28,7 +28,6 @@ return [
         'no_articles' => 'Nothing here yet, but I am on it.',
         'toc_heading' => 'Contents',
         'toc_aria' => 'Article contents',
-        'eyebrow' => 'Blog',
         'feed' => 'RSS feed',
         'read_article' => 'Read it',
     ],
@@ -66,7 +65,6 @@ return [
         'php_developer' => 'PHP developer',
         'see_more' => 'Want to see more of my work as a :php_developer? All my :open_source repositories are on GitHub, feel free to look around.',
         'open_source' => 'open source',
-        'eyebrow' => 'Projects',
         'repositories_count' => '{1} :count repository|[2,*] :count repositories',
         'stars_count' => '{1} :count star|[2,*] :count stars',
         'stars_label' => ':count stars on GitHub',
@@ -75,7 +73,6 @@ return [
         'open_on_github' => 'Open :name on GitHub',
         'open_detail' => 'Project detail :name',
         'detail' => [
-            'eyebrow' => 'Open source project',
             'back_to_projects' => 'Back to projects',
             'on_github' => 'Open on GitHub',
             'issues' => 'Issues and ideas',
@@ -102,7 +99,6 @@ return [
         'tools' => 'Tools',
         'ai' => 'AI & agents',
         'practices' => 'Practices',
-        'eyebrow' => 'Skills',
     ],
     'about' => [
         'title' => 'About',
@@ -114,7 +110,6 @@ return [
         'connect_heading' => "Let's Connect",
         'connect_linkedin' => 'On LinkedIn I write about application security, PHP code quality and AI-assisted development. Happy to connect.',
         'connect_github' => 'On GitHub you will find my open-source packages and personal projects. An issue or a star always makes my day.',
-        'eyebrow' => 'About me',
         'experience_count' => '{1} :count position|[2,*] :count positions',
         'experiences' => [
             0 => ['role' => 'PHP Developer', 'company' => 'Self-employed', 'period' => 'May 2023 – Present', 'description' => 'Building custom web applications and consulting on PHP projects, alongside my role at ECOMAIL.CZ.', 'about' => 'Custom web applications, consulting and AI workflows for PHP teams.', 'location' => 'Chlumec nad Cidlinou', 'website' => ''],
