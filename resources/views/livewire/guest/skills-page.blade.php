@@ -2,14 +2,12 @@
     <x-page-header :back="route('home')" :back-label="__('guest.common.back_to_home')">
         {{ __('guest.skills.hero_title') }}
         <x-slot:artwork>
-            <img src="/assets/toolbox.webp" alt="" class="w-full" width="512" height="512">
+            <img src="/assets/toolbox.webp" alt="" class="ml-auto w-full max-w-40" width="512" height="512">
         </x-slot:artwork>
-        <x-slot:lead>
-            <p>{{ __('guest.skills.hero_description') }}</p>
-        </x-slot:lead>
     </x-page-header>
 
-    <div class="max-w-2xl space-y-6 text-base leading-8 md:text-lg md:leading-8">
+    <div class="space-y-6 text-base leading-8 md:text-lg md:leading-8">
+        <p class="text-muted-foreground">{{ __('guest.skills.hero_description') }}</p>
         <p>{{ __('guest.skills.story.start') }}</p>
         <p>{{ __('guest.skills.story.reproduce') }}</p>
 
