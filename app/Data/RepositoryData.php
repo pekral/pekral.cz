@@ -4,6 +4,8 @@ declare(strict_types = 1);
 
 namespace App\Data;
 
+use function is_string;
+
 /**
  * @phpstan-type RepositoryArray array{name: string, description: string, url: string, language: string, composerName: string, composerDescription: string, phpVersion: string, stars: int, topics: list<string>}
  */
@@ -69,7 +71,11 @@ final readonly class RepositoryData
     public function localizedSummary(): string
     {
         if (app()->isLocale('cs')) {
-            return __('guest.projects.section_items')[$this->name] ?? $this->summary();
+            $summary = __('guest.projects.section_items')[$this->name] ?? null;
+
+            if (is_string($summary)) {
+                return $summary;
+            }
         }
 
         return $this->summary();

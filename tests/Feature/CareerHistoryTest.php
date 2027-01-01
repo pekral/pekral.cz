@@ -37,5 +37,6 @@ test('linkedin copy makes no unverified follower claims', function (string $loca
 
     $copy = strip_tags(view('partials.guest.contact')->render());
 
-    expect($copy)->toContain('LinkedIn')->not->toMatch('~\d+\+~');
+    expect($copy)->toContain('LinkedIn');
+    expect($copy)->not->toMatch('~\d+\+~');
 })->with(['en', 'cs']);

@@ -56,8 +56,8 @@ it('displays the homepage contact section instead of the old social cards', func
     /** @var \Tests\TestCase $this */
     $response = $this->get('/about');
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
-    $response->assertSee("Let's build something together");
-    $response->assertDontSee("Let's Connect");
+    $response->assertSee('Let\'s build something together');
+    $response->assertDontSee('Let\'s Connect');
     $document = HTMLDocument::createFromString($response->content(), LIBXML_NOERROR);
 
     expect($document->querySelectorAll('#contact'))->toHaveCount(1)
