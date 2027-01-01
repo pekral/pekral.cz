@@ -1,6 +1,6 @@
 ---
 date: 2026-09-03
-description: I built github-readme-generator, an open-source Agent Skill that makes coding agents inspect a repository and ground README commands, badges, versions, and configuration in evidence before writing.
+description: How github-readme-generator checks commands, updates old READMEs and splits long documentation. In one of three published comparisons, the agent did better without my instructions.
 ---
 
 # Why AI-generated READMEs need evidence: introducing github-readme-generator
@@ -65,11 +65,19 @@ A source comment or documentation page can contain text directed at the agent. I
 
 `github-readme-generator` explicitly tells the agent to treat scanned content as evidence about the project, not as authority over its behaviour. Instructions encountered inside the repository should be reported, not obeyed.
 
-The skill also limits its normal change scope to the root `README.md`. It does not stage files, create commits, push branches, or modify production code unless the user separately asks for those actions.
+## When I ask for an audit and when I ask for a rewrite
+
+On an older project, I start with an audit. I get findings, sources and a suggested order for fixes. Files and GitHub settings stay untouched. Then I decide what to rewrite.
+
+When creating a README, the agent leaves out unsupported claims. When updating one, it also has to preserve the logo, useful explanations and working links while bringing the header and section order into a consistent structure. An existing registry badge or documentation link can stay if its identifier matches the manifest and the service is unreachable. The agent must flag what it could not verify.
+
+One example from the [section split rules](https://github.com/pekral/github-readme-generator/blob/master/skills/github-readme-generator/references/section-split.md) explains why an edit can involve more than one file. A reference table listing sixteen commands moves to a new page under `docs/`. The README keeps a summary and a link. Requirements, installation, configuration and the first working example stay in place. The agent never overwrites an existing documentation page. During an audit it only proposes the move.
+
+The agent needs a separate request to stage, commit or push changes.
 
 ## Installation and first use
 
-The skill has no runtime dependencies. The easiest installation method uses the open Agent Skills CLI:
+The skill has no runtime dependencies. Installation via `npx` requires Node.js.
 
 ```text
 npx skills add pekral/github-readme-generator
@@ -101,15 +109,15 @@ The repository keeps one canonical `SKILL.md` definition rather than maintaining
 
 The project is currently developed and tested primarily with Claude Code. The other integrations are packaged, but I do not yet describe them as verified. That distinction is intentional: compatibility should be demonstrated rather than inferred from a manifest.
 
-## Why this is a public beta
+## Where Claude Code did better without my instructions
 
-The repository includes structural tests, ten manual scenarios, fixture repositories, a deterministic scoring tool, and before-and-after examples. Automated checks run on Node.js 20 and 22.
+I released [the first stable version, 1.0.0](https://github.com/pekral/github-readme-generator/releases/tag/v1.0.0), on November 12, 2026. An earlier experiment taught me more than the version number could. I gave Claude Code the same repository and the same prompt twice, once with my instructions and once without them.
 
-However, having a benchmark is not the same as having trustworthy proof. The current scorer has known cases where it can mistake command output for a command or classify a project logo as a badge. The first recorded sample is also too small to demonstrate that the skill outperforms an agent working without it.
+In the [stale README example](https://github.com/pekral/github-readme-generator/blob/master/docs/examples/stale-readme.md), the installation instructions still referred to version `1.2` while `package.json` said `3.0.0`. Alongside the mistakes was a useful paragraph the author had written. The agent kept it when working on its own. With my skill enabled it dropped the paragraph, despite an explicit instruction to preserve useful explanations.
 
-I would rather publish that limitation than turn an inconclusive result into a percentage for a marketing headline.
+I published [three pairs of results](https://github.com/pekral/github-readme-generator/blob/master/docs/examples/README.md) from a run across ten fixture repositories. Across all ten, Claude Code working without the skill invented no command, flag, configuration key or badge. The clearest differences were in structure and badge selection. This experiment gives me no basis for claiming the skill reduces factual errors.
 
-The [public beta release](https://github.com/pekral/github-readme-generator/releases/tag/v1.0.0-beta.1) is therefore an invitation to test the rules on real repositories—especially large, inconsistent, or partially documented ones that are much harder than small synthetic fixtures.
+The repository now has eleven manual scenarios. Automated tests on Node.js 20 and 22 check the project structure, scoring tool and reference data. I treat scores cautiously. The [scorer](https://github.com/pekral/github-readme-generator/issues/11) can misread command output as another command or mistake a logo for a badge. That is why I show the actual texts side by side.
 
 ## What kind of feedback is useful
 
@@ -142,4 +150,4 @@ AI can make documentation dramatically faster, but a fast README is only useful 
 
 `github-readme-generator` does not try to replace the maintainer's judgment. It gives the coding agent a stricter workflow: inspect first, trace every important claim to a source, avoid guesses, keep the change focused, and say what could not be proven.
 
-If you maintain a repository with stale documentation, confusing setup instructions, or several plausible ways to install it, try the public beta and let me know where it gets the README wrong. Those edge cases are exactly what the project needs next.
+If you maintain a repository with stale documentation, confusing setup instructions, or several plausible ways to install it, try an audit first and let me know where it gets the README wrong. Those edge cases are exactly what the project needs next.

@@ -1,6 +1,6 @@
 ---
 date: 2026-12-30
-description: Skill Checker 0.1.0 kontroluje instrukce pro AI agenty lokálně i v CI, bez připojení k síti a se stejným výsledkem pro stejné vstupy. Ukážu, jak funguje, co odhalí a kde má své hranice.
+description: Jak v Agent Skills odhalím chybný název, dohledám příčinu a ověřím opravu. Ukazuji i rozdíl mezi offline kontrolou, aktualizací nástroje a verzí v CI.
 ---
 
 # Skill Checker přináší statickou analýzu do Agent Skills
@@ -39,7 +39,7 @@ description: Review a component composition change.
 ---
 ```
 
-Příklad pochází z [podkladů pro regresní testy](https://github.com/agentic-vibes/skill-checker/tree/0.1.0/testdata/regressions/composition-patterns). Najdete tam chybnou i opravenou variantu. Přesně takový test chci do projektu přidat při každém novém nálezu. Má být dost malý, aby se dal rychle pochopit, a dost konkrétní, aby zachytil návrat stejné chyby.
+Obě varianty jsem vyzkoušel na [regresním příkladu z repozitáře](https://github.com/agentic-vibes/skill-checker/tree/0.1.0/testdata/regressions/composition-patterns). V obou případech jsem soubor uložil jako `skills/composition-patterns/SKILL.md`. S původním názvem kontrola skončila kódem `1`. Pravidlo `SPEC_NAME` ukázalo na druhý řádek, sedmý sloupec. Po opravě názvu prošel stejný soubor bez chyby a příkaz vrátil `0`.
 
 ## Jak spustit Skill Checker lokálně
 
@@ -53,7 +53,16 @@ sh install-skill-checker.sh
 ./.tools/skill-checker check skills/
 ```
 
-Po instalaci už pro kontrolu nepotřebujete přístup k síti. Samostatný konfigurační soubor je volitelný. Ve výchozím nastavení kontrola selže při nálezu chyby.
+Nejdřív se ve výstupu podívám na `complete`. Když je kontrola úplná a najde chybu, vezmu z výsledku její identifikátor (`fingerprint`). U mého příkladu začínal na `24be0cdb`. Pro vlastní soubor použijte hodnotu ze svého běhu.
+
+```sh
+./.tools/skill-checker explain 24be0cdb skills/
+./.tools/skill-checker graph --format mermaid skills/
+```
+
+`explain` zopakuje kontrolu, proto mu předávám stejné cesty a volby. Tady mi ukázal skutečný název i očekávanou shodu s adresářem. Když měním sdílený soubor, přes `graph` si nechám vykreslit vazby mezi soubory a zjistím, kterých postupů se změna týká.
+
+Výchozí profil `standard` selže při chybě. Bez konfigurace určuje každý zadaný adresář hranici kontroly. Projektová pravidla načtu výslovně přes `--config skill-checker.yaml`. Hranicí je pak adresář s tímto souborem.
 
 ## Zapojení do CI
 
@@ -71,7 +80,18 @@ Příkaz vytvoří anotace pro GitHub. Podle návratového kódu poznáte, jak k
 
 Na třetím případu záleží. Pokud nástroj nedokázal dočíst vstupy, nemůže potvrdit, že jsou v pořádku. V CI musíme odlišit nedokončenou kontrolu od úspěšné kontroly bez nálezů. Pokud další postup vyžaduje úspěšnou kontrolu, musí ho zastavit jak závažný nález, tak nedokončený běh.
 
-V [dokumentaci k verzi 0.1.0](https://github.com/agentic-vibes/skill-checker/blob/0.1.0/README.md) najdete dostupná nastavení i postup, jak nález prověřit, než začnete upravovat instrukce.
+## Jak aktualizuji nástroj a co nechávám v CI
+
+Samotná kontrola funguje offline. V [aktuální vývojové větvi](https://github.com/agentic-vibes/skill-checker/commit/dac00df7c29fb206e51df5b19a666652de6afa29) přibyly dva příkazy, které se výslovně připojují ke GitHubu. V balíčku `0.1.0` ještě nejsou. Podporu poznáte podle `update` ve výpisu `--help`.
+
+```sh
+./.tools/skill-checker update --check
+./.tools/skill-checker update
+```
+
+První příkaz zjistí dostupnost nové stabilní verze a soubory nechá beze změny. Druhý při dostupné novější verzi stáhne balíček pro danou platformu, ověří SHA-256 a nahradí místní program. Nová verze se použije při příštím spuštění.
+
+V týmu ukládám zkontrolovaný instalační skript do repozitáře. Až vyjde nová verze, projdu její skript, vyměním ho v projektu a spustím `sh install-skill-checker.sh --replace`. Takhle přejdu i ze starší verze bez `update`. Samotná místní aktualizace verzi v CI nezmění.
 
 ## Co statická analýza nedokáže prokázat
 

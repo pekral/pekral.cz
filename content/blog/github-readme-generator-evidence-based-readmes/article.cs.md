@@ -1,6 +1,6 @@
 ---
 date: 2026-09-03
-description: Vytvořil jsem github-readme-generator, otevřenou sadu instrukcí pro AI agenty. Než agent začne psát README, musí v repozitáři ověřit příkazy, odznaky, verze i konfiguraci.
+description: Jak github-readme-generator ověřuje příkazy, aktualizuje staré README a rozděluje dokumentaci. V jednom ze tří zveřejněných srovnání dopadl lépe agent bez mých instrukcí.
 ---
 
 # Proč musí mít AI pro každé tvrzení v README podklad a jak s tím pomáhá github-readme-generator
@@ -65,11 +65,19 @@ Komentář v kódu nebo stránka dokumentace mohou obsahovat pokyny přímo pro 
 
 `github-readme-generator` agentovi výslovně říká, že z přečtených souborů smí čerpat fakta o projektu. Pokud v nich najde pokyny pro sebe, má je nahlásit a dál se jimi neřídit.
 
-Běžné úpravy se omezují na kořenový soubor `README.md`. Pokud o to uživatel zvlášť nepožádá, agent nepřidává soubory do indexu Gitu, nevytváří commity, neodesílá větve ani nemění produkční kód.
+## Kdy chci audit a kdy přepis
+
+U staršího projektu začínám auditem. Dostanu seznam problémů se zdroji a doporučeným pořadím oprav. Soubory i nastavení GitHubu zůstanou beze změny. Teprve podle nálezů se rozhodnu, co přepsat.
+
+Při tvorbě nového README agent vynechá údaje, které nedokáže doložit. U existujícího dokumentu má navíc zachovat logo, užitečná vysvětlení a funkční odkazy. Hlavičku a pořadí sekcí přizpůsobí společné struktuře. Pokud už README obsahuje odznak registru nebo odkaz na dokumentaci a identifikátor odpovídá manifestu, může ho při nedostupnosti služby ponechat. Ve výsledku musí uvést, co se mu nepodařilo ověřit.
+
+Jeden příklad z [pravidel pro dělení dokumentace](https://github.com/pekral/github-readme-generator/blob/master/skills/github-readme-generator/references/section-split.md) ukazuje, proč už nemusí stačit jediný soubor. Tabulku se šestnácti příkazy v referenční sekci agent přesune na novou stránku v `docs/`. V README nechá shrnutí a odkaz. Požadavky, instalace, konfigurace a první funkční příklad zůstávají na místě. Existující stránku nepřepíše. Při auditu přesun jen navrhne.
+
+Bez samostatného pokynu agent nepřidává změny do indexu Gitu, nevytváří commity ani je neodesílá na server.
 
 ## Instalace a první použití
 
-Samotný skill nemá žádné běhové závislosti. Nejjednodušší je instalace přes otevřený nástroj Agent Skills CLI.
+Samotný skill nemá žádné běhové závislosti. Pro instalaci přes `npx` potřebujete Node.js.
 
 ```text
 npx skills add pekral/github-readme-generator
@@ -101,15 +109,15 @@ V repozitáři udržuji jednu společnou definici v `SKILL.md`. Z ní připravuj
 
 Projekt zatím vyvíjím a testuji hlavně v Claude Code. Pro ostatní prostředí jsou balíčky připravené, ale jejich funkčnost zatím neoznačuji za ověřenou. Kompatibilitu chci doložit zkouškou. Samotný záznam v manifestu mi nestačí.
 
-## Proč jsem vydal veřejnou betu
+## Kde si Claude Code vedl lépe bez mých instrukcí
 
-Repozitář obsahuje testy struktury, deset scénářů pro ruční ověření, testovací repozitáře, nástroj s opakovatelným bodovým hodnocením i příklady před úpravou a po ní. Automatické kontroly běží na Node.js 20 a 22.
+Dne 12. listopadu 2026 jsem vydal [první stabilní verzi 1.0.0](https://github.com/pekral/github-readme-generator/releases/tag/v1.0.0). Zajímavější než číslo verze je pro mě ale výsledek staršího pokusu. Claude Code dostal dvakrát stejný repozitář a stejné zadání. Jednou pracoval s mými instrukcemi, podruhé bez nich.
 
-I samotné hodnocení má své meze. Vím o případech, kdy hodnoticí nástroj zamění výstup příkazu za příkaz nebo logo projektu za odznak. První zaznamenaný vzorek je navíc příliš malý na to, aby prokázal, že agent s těmito instrukcemi dosahuje lepších výsledků než bez nich.
+V [příkladu se zastaralým README](https://github.com/pekral/github-readme-generator/blob/master/docs/examples/stale-readme.md) uváděl návod verzi `1.2`, zatímco v `package.json` už byla `3.0.0`. Vedle chyb tam byl i užitečný odstavec od autora. Agent bez mých instrukcí ho zachoval. S nimi ho zahodil, přestože měl výslovně za úkol užitečné vysvětlení ponechat.
 
-Raději to přiznám otevřeně, než abych z neprůkazného výsledku vyrobil procento do reklamního titulku.
+Z deseti testovacích repozitářů jsem zveřejnil [tři dvojice výsledků](https://github.com/pekral/github-readme-generator/blob/master/docs/examples/README.md). Ani v jednom z deseti případů si Claude Code bez dodatečných instrukcí nevymyslel příkaz, přepínač, konfigurační klíč ani odznak. Rozdíly byly vidět hlavně v uspořádání dokumentace a výběru odznaků. Z tohohle pokusu nemůžu tvrdit, že můj nástroj snižuje počet faktických chyb.
 
-[Vydáním veřejné bety](https://github.com/pekral/github-readme-generator/releases/tag/v1.0.0-beta.1) proto zvu vývojáře, aby pravidla zkusili na skutečných repozitářích. Nejvíc mě zajímají velké, nejednotné nebo jen částečně zdokumentované projekty. Ty dají agentovi zabrat mnohem víc než malé umělé příklady.
+Dnes mám v repozitáři jedenáct ručních scénářů. Automatické testy na Node.js 20 a 22 kontrolují strukturu projektu, hodnoticí nástroj a referenční data. Při čtení skóre jsem opatrný. [Hodnoticí nástroj](https://github.com/pekral/github-readme-generator/issues/11) může zaměnit výstup příkazu za další příkaz nebo logo za odznak. Proto ukazuji konkrétní texty vedle sebe.
 
 ## Jaká zpětná vazba mi pomůže
 
@@ -142,4 +150,4 @@ AI dokáže psaní dokumentace výrazně urychlit. Čas ale ušetří jen tehdy,
 
 Poslední slovo má pořád správce projektu. `github-readme-generator` dává agentovi přesnější postup. Nejprve projít projekt, dohledat zdroj každého důležitého tvrzení, vyhnout se dohadům, držet se zadání a říct, co se nepodařilo prokázat.
 
-Pokud spravujete repozitář se zastaralou dokumentací, nepřehledným návodem nebo několika zdánlivě správnými způsoby instalace, zkuste veřejnou betu. Dejte mi vědět, kde se v README splete. Právě takové případy teď projektu nejvíc pomohou.
+Pokud spravujete repozitář se zastaralou dokumentací, nepřehledným návodem nebo několika zdánlivě správnými způsoby instalace, zkuste nejdřív audit. Dejte mi vědět, kde se v README splete. Právě takové případy teď projektu nejvíc pomohou.

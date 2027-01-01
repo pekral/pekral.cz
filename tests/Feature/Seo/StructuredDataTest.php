@@ -24,6 +24,9 @@ test('blog article page carries blog posting structured data and article open gr
     $version = hash_file('xxh3', base_path('content/blog/' . $slug . '/photo.jpg'));
     $image = route('blog.image', ['slug' => $slug, 'v' => $version]);
     $response->assertSeeHtml('<meta property="og:image" content="' . $image . '">');
+    $response->assertSeeHtml('<meta property="og:image:width" content="1280">');
+    $response->assertSeeHtml('<meta property="og:image:height" content="720">');
+    $response->assertSeeHtml('<meta name="twitter:image" content="' . $image . '">');
     $response->assertSeeHtml('src="' . $image . '"');
     $this->get('/blog')->assertSeeHtml('src="' . $image . '"');
     $response->assertSee('"@type": "BreadcrumbList"', escape: false);
