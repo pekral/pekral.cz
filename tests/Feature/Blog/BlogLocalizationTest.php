@@ -2,6 +2,7 @@
 
 declare(strict_types = 1);
 
+use App\Data\ArticleData;
 use App\Repositories\BlogContentRepository;
 
 test('each published article has a Czech translation with the same date and cover', function (): void {
@@ -15,7 +16,7 @@ test('each published article has a Czech translation with the same date and cove
     foreach ($articles as $original) {
         $translated = $repository->getBySlug($original->slug);
         expect($translated)->not->toBeNull();
-        assert($translated !== null);
+        assert($translated instanceof ArticleData);
         expect($translated->title)->not->toBe($original->title)
             ->and($translated->description)->not->toBe($original->description)
             ->and($translated->htmlContent)->not->toBe($original->htmlContent)
