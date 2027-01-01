@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'llms' => [
+        'pages' => 'Stránky',
+        'articles' => 'Články na blogu',
+        'projects' => 'Open source projekty (na každé stránce najdete README z repozitáře)',
+        'profile' => 'Profil na GitHubu',
+        'resources' => 'Strojově čitelné zdroje',
+        'sitemap' => 'Mapa webu',
+    ],
     'nav' => [
         'skip' => 'Přejít na hlavní obsah',
         'about' => 'o mně',

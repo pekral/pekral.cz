@@ -274,7 +274,6 @@ Route::get('feed.xml', function (GetAllBlogArticlesAction $getAllBlogArticles) {
 })->name('feed');
 
 Route::get('llms.txt', function (GetAllBlogArticlesAction $getAllBlogArticles, GetGitHubRepositoriesAction $getGitHubRepositories) {
-    app()->setLocale('en');
     $pages = collect([
         ['/', 'head.title.home', 'head.description.home'],
         ['/about', 'head.title.about', 'head.description.about'],
@@ -288,7 +287,7 @@ Route::get('llms.txt', function (GetAllBlogArticlesAction $getAllBlogArticles, G
         ->implode("\n");
 
     $projects = $getGitHubRepositories()
-        ->map(static fn (RepositoryData $repository): string => sprintf('- [%s](%s): %s', $repository->name, url('/projects/' . $repository->name), $repository->summary()))
+        ->map(static fn (RepositoryData $repository): string => sprintf('- [%s](%s): %s', $repository->name, url('/projects/' . $repository->name), $repository->localizedSummary()))
         ->implode("\n");
 
     $github = config('social.github');
@@ -302,26 +301,33 @@ Route::get('llms.txt', function (GetAllBlogArticlesAction $getAllBlogArticles, G
 
         > :description
 
-        ## Pages
+        ## :pagesLabel
 
         :pages
 
-        ## Blog articles (English)
+        ## :articlesLabel
 
         :articles
 
-        ## Open source projects (each page renders the repository README)
+        ## :projectsLabel
 
         :projects
-        - [GitHub profile](:github)
+        - [:profileLabel](:github)
         - [LinkedIn](:linkedin)
 
-        ## Machine-readable resources
+        ## :resourcesLabel
 
-        - Sitemap: :sitemapUrl
-        - RSS feed: :feedUrl
+        - :sitemapLabel: :sitemapUrl
+        - :feedLabel: :feedUrl
         MARKDOWN, [
             ':description' => $description,
+            ':pagesLabel' => __('guest.llms.pages'),
+            ':articlesLabel' => __('guest.llms.articles'),
+            ':projectsLabel' => __('guest.llms.projects'),
+            ':profileLabel' => __('guest.llms.profile'),
+            ':resourcesLabel' => __('guest.llms.resources'),
+            ':sitemapLabel' => __('guest.llms.sitemap'),
+            ':feedLabel' => __('guest.blog.feed'),
             ':pages' => $pages,
             ':articles' => $articles,
             ':projects' => $projects,
