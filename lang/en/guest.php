@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'llms' => [
+        'pages' => 'Pages',
+        'articles' => 'Blog articles',
+        'projects' => 'Open source projects (each page renders the repository README)',
+        'profile' => 'GitHub profile',
+        'resources' => 'Machine-readable resources',
+        'sitemap' => 'Sitemap',
+    ],
     'nav' => [
         'skip' => 'Skip to main content',
         'about' => 'about',
