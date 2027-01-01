@@ -17,7 +17,7 @@ test('ecomail role is described as ongoing in every locale', function (string $l
     expect($ecomail)->not->toBeNull();
     /** @var array{role: string, company: string, period: string, description: string} $ecomail */
     expect($ecomail['period'])->toBe($expectedPeriod);
-    expect($ecomail['role'])->toBe('Senior PHP Developer');
+    expect($ecomail['role'])->toBe($locale === 'cs' ? 'Senior PHP vývojář' : 'Senior PHP Developer');
 })->with([
     ['en', 'Jan 2018 – Present'],
     ['cs', 'leden 2018 – dosud'],
@@ -35,8 +35,7 @@ test('career history never claims the unverified lead developer title', function
 test('linkedin copy makes no unverified follower claims', function (string $locale): void {
     app()->setLocale($locale);
 
-    /** @var string $copy */
-    $copy = __('guest.about.connect_linkedin');
+    $copy = strip_tags(view('partials.guest.contact')->render());
 
-    expect($copy)->not->toMatch('~\d+\+~');
+    expect($copy)->toContain('LinkedIn')->not->toMatch('~\d+\+~');
 })->with(['en', 'cs']);

@@ -11,7 +11,7 @@
         <article class="max-w-3xl mx-auto [overflow-wrap:anywhere]">
             <header class="mb-10 animate-fade-in-up">
                 <p class="hud-label flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                    <time datetime="{{ $article->date->toIso8601String() }}">{{ $article->date->format('F j, Y') }}</time>
+                    <time datetime="{{ $article->date->toIso8601String() }}">{{ $article->date->locale(app()->getLocale())->isoFormat('LL') }}</time>
                     <span aria-hidden="true">·</span>
                     <span>{{ __('guest.blog.min_read', ['minutes' => $article->readingTimeMinutes]) }}</span>
                     <span aria-hidden="true">·</span>

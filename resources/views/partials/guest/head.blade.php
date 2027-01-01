@@ -5,7 +5,7 @@
     $isProject = $routeName === 'projects.show' && isset($project);
     if ($isProject) {
         $pageTitle = __('head.title.project', ['name' => $project->name]);
-        $pageDescription = filled($project->summary()) ? $project->summary() : __('head.description.project', ['name' => $project->name]);
+        $pageDescription = filled($project->localizedSummary()) ? $project->localizedSummary() : __('head.description.project', ['name' => $project->name]);
         $pageImage = route('projects.social-image', $project->name);
     } elseif ($isArticle) {
         $pageTitle = $article->title . ' | ' . __('head.meta.site_name');
@@ -100,8 +100,8 @@
     'name' => 'Petr Král',
     'givenName' => 'Petr',
     'familyName' => 'Král',
-    'jobTitle' => 'Senior PHP Developer',
-    'alternateName' => 'Senior PHP Programmer',
+    'jobTitle' => __('head.meta.job'),
+    'alternateName' => __('head.meta.alternate'),
     'description' => __('head.description.home'),
     'url' => url('/'),
     'image' => [
@@ -115,13 +115,13 @@
         '@context' => 'https://schema.org',
         '@type' => 'PostalAddress',
         'addressLocality' => 'Chlumec nad Cidlinou',
-        'addressRegion' => 'Královéhradecký kraj',
+        'addressRegion' => __('head.meta.region'),
         'addressCountry' => 'CZ'
     ],
     'nationality' => [
         '@context' => 'https://schema.org',
         '@type' => 'Country',
-        'name' => 'Czech Republic'
+        'name' => __('head.meta.country')
     ],
     'sameAs' => [
         config('social.github'),
@@ -155,12 +155,12 @@
     'hasOccupation' => [
         '@context' => 'https://schema.org',
         '@type' => 'Occupation',
-        'name' => 'Senior PHP Developer',
+        'name' => __('head.meta.job'),
         'description' => __('head.description.home'),
         'occupationLocation' => [
             '@context' => 'https://schema.org',
             '@type' => 'Country',
-            'name' => 'Czech Republic'
+            'name' => __('head.meta.country')
         ],
         'skills' => 'PHP, Laravel, Open Source, Symfony, REST API, MySQL, PostgreSQL, Docker, Git, Clean Code'
     ],
@@ -172,7 +172,7 @@
     'alumniOf' => [
         '@context' => 'https://schema.org',
         '@type' => 'EducationalOrganization',
-        'name' => 'Self-taught Developer'
+        'name' => __('head.meta.education')
     ]
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP) !!}
 </script>
@@ -184,8 +184,8 @@
     '@type' => 'WebSite',
     '@id' => url('/') . '#website',
     'url' => url('/'),
-    'name' => 'Petr Král - Senior PHP Developer',
-    'description' => 'Personal portfolio and blog of Petr Král, Senior PHP Developer with 25+ years of experience.',
+    'name' => __('head.meta.site_name'),
+    'description' => __('head.description.home'),
     'publisher' => [
         '@context' => 'https://schema.org',
         '@id' => url('/') . '#person'
@@ -247,7 +247,7 @@
     'publisher' => ['@id' => url('/') . '#person'],
     'mainEntityOfPage' => ['@id' => url()->current() . '#webpage'],
     'url' => url()->current(),
-    'inLanguage' => 'en',
+    'inLanguage' => $structuredDataLocale,
     'timeRequired' => 'PT' . $article->readingTimeMinutes . 'M',
     'isPartOf' => ['@id' => url('/') . '#website'],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP) !!}

@@ -1,4 +1,4 @@
-@props(['eyebrow' => null, 'id' => null, 'as' => 'h2'])
+@props(['eyebrow' => null, 'id' => null, 'as' => 'h2', 'text' => null])
 
 <div {{ $attributes->merge(['class' => 'reveal']) }}>
     @if($eyebrow)

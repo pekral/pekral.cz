@@ -66,6 +66,15 @@ final readonly class RepositoryData
         return filled($this->description) ? $this->description : $this->composerDescription;
     }
 
+    public function localizedSummary(): string
+    {
+        if (app()->isLocale('cs')) {
+            return __('guest.projects.section_items')[$this->name] ?? $this->summary();
+        }
+
+        return $this->summary();
+    }
+
     public function hasDistinctComposerDescription(): bool
     {
         return filled($this->composerDescription) && $this->composerDescription !== $this->description;

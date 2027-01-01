@@ -52,11 +52,18 @@ it('displays focus section', function (): void {
     $component->assertSee('I build web applications that can handle peak traffic.');
 });
 
-it('displays connect section', function (): void {
-    /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
-    $component = Livewire::test(AboutPage::class);
-    $component->assertSee('Connect');
-    $component->assertSee('github.com/pekral');
+it('displays the homepage contact section instead of the old social cards', function (): void {
+    /** @var \Tests\TestCase $this */
+    $response = $this->get('/about');
+    /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
+    $response->assertSee("Let's build something together");
+    $response->assertDontSee("Let's Connect");
+    $document = HTMLDocument::createFromString($response->content(), LIBXML_NOERROR);
+
+    expect($document->querySelectorAll('#contact'))->toHaveCount(1)
+        ->and($document->querySelector('footer #contact a[data-email-link]')?->getAttribute('href'))->toBe(route('privacy-policy') . '#contact-email')
+        ->and($document->querySelector('#contact a[href="https://github.com/pekral"]'))->not->toBeNull()
+        ->and($document->querySelector('#contact a[href*="linkedin.com/"]'))->not->toBeNull();
 });
 
 it('keeps freelance work general and links Ecomail only in its own role', function (): void {

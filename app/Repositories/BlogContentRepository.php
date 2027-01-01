@@ -103,7 +103,13 @@ final readonly class BlogContentRepository
 
     private function articleFilePath(string $slug): string
     {
-        return $this->contentPath . '/' . $slug . '/' . self::ARTICLE_FILE;
+        $directory = $this->contentPath . '/' . $slug . '/';
+
+        if (app()->isLocale('cs') && is_file($directory . 'article.cs.md')) {
+            return $directory . 'article.cs.md';
+        }
+
+        return $directory . self::ARTICLE_FILE;
     }
 
     private function imageFilePath(string $slug): string

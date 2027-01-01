@@ -22,7 +22,8 @@ it('ends the skills article with six illustrated work steps', function (): void 
     $document = HTMLDocument::createFromString($component->html(), LIBXML_NOERROR);
 
     expect($document->querySelector('article figure')?->textContent)->toContain('Two submissions', 'One order')
-        ->and($document->querySelectorAll('section[aria-labelledby="work-process"] ol > li'))->toHaveCount(6)
+        ->and($document->querySelectorAll('section[aria-labelledby="work-process"] ul:last-child > li'))->toHaveCount(6)
+        ->and($document->querySelector('.career-timeline')?->textContent)->not->toMatch('~\d{2} /~')
         ->and($document->querySelectorAll('section[aria-labelledby="work-process"] li > img[alt=""]'))->toHaveCount(6)
         ->and($document->querySelector('section[aria-labelledby="work-process"]')?->nextElementSibling)->toBeNull();
 });

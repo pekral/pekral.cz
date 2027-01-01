@@ -16,7 +16,7 @@
         @endif
         <div class="min-w-0 flex-1">
             <p class="hud-label flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                <time datetime="{{ $article->date->toIso8601String() }}">{{ $article->date->format('F j, Y') }}</time>
+                <time datetime="{{ $article->date->toIso8601String() }}">{{ $article->date->locale(app()->getLocale())->isoFormat('LL') }}</time>
                 <span aria-hidden="true">·</span>
                 <span>{{ __('guest.blog.min_read', ['minutes' => $article->readingTimeMinutes]) }}</span>
             </p>

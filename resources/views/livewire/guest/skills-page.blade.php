@@ -52,23 +52,19 @@
         <section aria-labelledby="work-process" class="space-y-6 pt-10">
             <h2 id="work-process" class="display-sm">{{ __('guest.skills.process.title') }}</h2>
             <p>{{ __('guest.skills.process.intro') }}</p>
-            <ol class="career-timeline py-3" role="list">
+            <ul class="career-timeline py-3" role="list">
                 @foreach(__('guest.skills.process.steps') as $step)
                     <li class="career-item">
                         @include('partials.guest.timeline-route')
                         <img src="/assets/process-{{ $loop->iteration }}.webp" alt="" width="320" height="320"
                              loading="lazy" decoding="async" class="w-24 md:w-full">
                         <div class="min-w-0 wrap-anywhere">
-                            <h3 class="display-sm text-balance">
-                                <span class="text-primary" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }} /</span>
-                                {{ $step['title'] }}
-                            </h3>
+                            <h3 class="display-sm text-balance">{{ $step['title'] }}</h3>
                             <p class="text-muted-foreground text-base md:text-lg leading-relaxed mt-5">{{ $step['text'] }}</p>
                         </div>
                     </li>
                 @endforeach
-            </ol>
-            <p><strong>{{ __('guest.skills.process.goal') }}</strong></p>
+            </ul>
         </section>
     </div>
 </article>

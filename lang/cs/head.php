@@ -28,6 +28,11 @@ return [
         'default' => 'Petr Král – vývoj a bezpečnost webových aplikací a využití AI ve firmách i doma.',
     ],
     'meta' => [
+        'job' => 'Senior PHP vývojář',
+        'alternate' => 'Senior PHP programátor',
+        'country' => 'Česká republika',
+        'education' => 'Vývojář samouk',
+        'region' => 'Královéhradecký kraj',
         'author' => 'Petr Král',
         'keywords' => 'Petr Král, PHP, webové aplikace, bezpečnost aplikací, AI ve firmách, AI v osobním životě, Agentic Vibes',
         'site_name' => 'Petr Král - Senior PHP vývojář',
