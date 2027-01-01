@@ -10,7 +10,7 @@
     } elseif ($isArticle) {
         $pageTitle = $article->title . ' | ' . __('head.meta.site_name');
         $pageDescription = filled($article->description) ? $article->description : __('head.description.blog.show');
-        $pageImage = $article->imageVersion !== null ? route('blog.image', ['slug' => $article->slug, 'v' => $article->imageVersion]) : asset('assets/profile-photo.jpg');
+        $pageImage = $article->imageVersion !== null ? route('blog.image', ['slug' => $article->slug, 'v' => $article->imageVersion]) : asset('assets/blog-cover.jpg');
     } else {
         $pageTitle = __('head.title.' . $routeName);
         $pageDescription = __('head.description.' . $routeName);
@@ -55,7 +55,10 @@
 @if($isProject)
 <meta property="og:image:width" content="640">
 <meta property="og:image:height" content="320">
-@elseif(!$isArticle)
+@elseif($isArticle)
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+@else
 <meta property="og:image:width" content="460">
 <meta property="og:image:height" content="460">
 @endif
@@ -75,7 +78,7 @@
 <meta name="twitter:title" content="{{ $pageTitle }}">
 <meta name="twitter:description" content="{{ $pageDescription }}">
 <meta name="twitter:image" content="{{ $pageImage }}">
-<meta name="twitter:image:alt" content="{{ __('head.meta.image_alt_short') }}">
+<meta name="twitter:image:alt" content="{{ $isArticle ? $article->title : __('head.meta.image_alt_short') }}">
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">

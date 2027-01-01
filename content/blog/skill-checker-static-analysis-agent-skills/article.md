@@ -1,6 +1,6 @@
 ---
 date: 2026-12-30
-description: Skill Checker 0.1.0 brings offline, deterministic validation of Agent Skills to local development and CI. Here is how it works, what it catches, and where its checks stop.
+description: How I trace a Skill Checker finding back to SKILL.md, verify the fix and keep offline scans separate from local updates and the version pinned in CI.
 ---
 
 # Skill Checker: bringing static analysis to Agent Skills
@@ -39,7 +39,7 @@ description: Review a component composition change.
 ---
 ```
 
-This example comes from the project's [regression fixtures](https://github.com/agentic-vibes/skill-checker/tree/0.1.0/testdata/regressions/composition-patterns). There is a failing example and a corrected one. When a new defect is found, that is the kind of test I want in the project: something small enough to understand and specific enough to prevent the same problem from returning.
+I ran both versions of the [regression fixture](https://github.com/agentic-vibes/skill-checker/tree/0.1.0/testdata/regressions/composition-patterns) as `skills/composition-patterns/SKILL.md`. With the original name, the command exited with `1`. The `SPEC_NAME` rule pointed to line 2, column 7. After I corrected the name, the same check reported no errors and exited with `0`.
 
 ## How to run Skill Checker locally
 
@@ -53,7 +53,16 @@ sh install-skill-checker.sh
 ./.tools/skill-checker check skills/
 ```
 
-Once installed, the checker does not require network access to scan your skills. A separate configuration file is optional; the default profile fails on errors.
+I look at `complete` first. If the scan finished and reported a problem, I take the finding’s fingerprint from the output. Mine started with `24be0cdb`. Use the value from your own run.
+
+```sh
+./.tools/skill-checker explain 24be0cdb skills/
+./.tools/skill-checker graph --format mermaid skills/
+```
+
+`explain` repeats the scan, so I give it the same paths and options. In this example it showed the actual name and the directory it had to match. When I edit a shared file, I use `graph` to draw the dependencies and see which skills the edit affects.
+
+The default `standard` profile fails on errors. Each input directory sets its own scan boundary. I load project rules explicitly with `--config skill-checker.yaml`. The directory containing that file then becomes the boundary.
 
 ## Adding the check to CI
 
@@ -71,7 +80,18 @@ The command produces GitHub annotations and makes the exit status meaningful for
 
 The third case matters. A checker that could not finish reading the inputs has not established that they passed. CI should treat that result differently from a completed scan with no findings, even though both types of failure should stop a workflow that requires a successful check.
 
-The [documentation for version 0.1.0](https://github.com/agentic-vibes/skill-checker/blob/0.1.0/README.md) explains the available settings and how to inspect a finding before changing a skill.
+## How I update the tool and keep CI predictable
+
+Scanning works offline. The [development branch](https://github.com/agentic-vibes/skill-checker/commit/dac00df7c29fb206e51df5b19a666652de6afa29) adds two explicit commands that contact GitHub. The `0.1.0` release predates them. Look for `update` in the output of `--help` to see whether your binary supports them.
+
+```sh
+./.tools/skill-checker update --check
+./.tools/skill-checker update
+```
+
+The first command checks for a stable release and leaves files untouched. If a newer version is available, the second downloads the package for your platform, verifies SHA-256 and replaces the local executable. The next invocation runs the new version.
+
+For a team, I commit the reviewed installer to the repository. When a new release comes out, I review its installer, replace the project copy and run `sh install-skill-checker.sh --replace`. This also works for older binaries without `update`. A local update alone leaves the CI version unchanged.
 
 ## What static analysis cannot prove
 

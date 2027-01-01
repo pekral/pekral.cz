@@ -14,6 +14,11 @@ test('each published article has a Czech translation with the same date and cove
     app()->setLocale('cs');
 
     foreach ($articles as $original) {
+        $cover = getimagesize(base_path('content/blog/' . $original->slug . '/photo.jpg'));
+        expect($cover[0] ?? null)->toBe(1280)
+            ->and($cover[1] ?? null)->toBe(720)
+            ->and($cover['mime'] ?? null)->toBe('image/jpeg');
+
         $translated = $repository->getBySlug($original->slug);
         expect($translated)->not->toBeNull();
         assert($translated instanceof ArticleData);
