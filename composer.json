@@ -87,9 +87,10 @@
       "rector-check": "vendor/bin/rector process --dry-run",
       "rector-fix": "vendor/bin/rector process --clear-cache",
       "security-audit": "composer audit",
-      "test-redundancy": "XDEBUG_MODE=off vendor/bin/test-redundancy",
-      "test-redundancy-fast": "mkdir -p .test-redundancy && XDEBUG_MODE=off vendor/bin/test-redundancy analyse --base=origin/master > .test-redundancy/fast.json; status=$?; jq -r --arg root \"$PWD/\" -f build/test-redundancy-fast.jq .test-redundancy/fast.json && exit $status",
-      "test:coverage": "php -dzend.assertions=1 -dpcov.enabled=1 -dpcov.directory=. -dxdebug.mode=off -dpcov.exclude=\"~vendor~\" vendor/bin/pest --coverage --min=100"
+      "coverage:install": "bash build/install-turbocov.sh",
+      "test-redundancy": "bash build/with-turbocov.sh vendor/bin/test-redundancy",
+      "test-redundancy-fast": "mkdir -p .test-redundancy && bash build/with-turbocov.sh vendor/bin/test-redundancy analyse --base=origin/master > .test-redundancy/fast.json; status=$?; jq -r --arg root \"$PWD/\" -f build/test-redundancy-fast.jq .test-redundancy/fast.json && exit $status",
+      "test:coverage": "bash build/with-turbocov.sh -dzend.assertions=1 vendor/bin/pest --coverage --min=100"
     },
     "extra": {
         "laravel": {
