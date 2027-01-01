@@ -99,10 +99,12 @@ test('homepage contains contact section with id and CTA', function (): void {
     $response->assertSuccessful();
     $response->assertSee('id="contact"', escape: false);
     $response->assertSee('Let\'s build something together');
-    $response->assertSee(route('home') . '#contact', escape: false);
+    $response->assertSeeHtml('href="#contact"');
 
     $response->assertDontSee('kral.petr.88@gmail.com');
     $document = HTMLDocument::createFromString($response->content(), LIBXML_NOERROR);
+
+    expect($document->querySelectorAll('#contact'))->toHaveCount(1);
 
     foreach (['section[aria-labelledby="hero-heading"]', '#contact'] as $section) {
         $link = $document->querySelector($section . ' a[data-email-link]');

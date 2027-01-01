@@ -39,7 +39,7 @@ final class Navigation extends Component
             [
                 'is_anchor' => true,
                 'name' => 'contact',
-                'route' => route('home') . '#contact',
+                'route' => '#contact',
             ],
         ];
     }

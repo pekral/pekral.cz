@@ -5,8 +5,10 @@
             <img src="/assets/packages.webp" alt="" class="w-full" width="512" height="512">
         </x-slot:artwork>
         <x-slot:lead>
-            <p>{{ $repository->summary() }}</p>
-            @if($repository->hasDistinctComposerDescription())
+            <p>{{ $repository->localizedSummary() }}</p>
+            @if(app()->isLocale('cs') && isset(__('guest.projects.usage')[$repository->name]))
+                <p class="mt-3">{{ __('guest.projects.usage')[$repository->name] }}</p>
+            @elseif($repository->hasDistinctComposerDescription())
                 <p class="mt-3 text-sm text-muted-foreground/80 [overflow-wrap:anywhere]">{{ $repository->composerDescription }}</p>
             @endif
 
@@ -50,15 +52,17 @@
     <section aria-labelledby="readme-heading" class="reveal">
         <div class="flex flex-wrap items-center gap-3 mb-6">
             <h2 id="readme-heading" class="display-sm">README.md</h2>
-            <span class="hud-label">{{ __('guest.projects.detail.readme_source') }}</span>
         </div>
 
         @if($readmeHtml !== null)
-            <article class="[overflow-wrap:anywhere]">
-                <div class="blog-content readme-content max-w-none">
-                    {!! $readmeHtml !!}
-                </div>
-            </article>
+            <details @if(app()->isLocale('en')) open @endif>
+                <summary class="cursor-pointer text-primary mb-6">{{ __('guest.projects.detail.readme_source') }}</summary>
+                <article lang="en" class="[overflow-wrap:anywhere]">
+                    <div class="blog-content readme-content max-w-none">
+                        {!! $readmeHtml !!}
+                    </div>
+                </article>
+            </details>
         @else
             <p class="text-muted-foreground">
                 {{ __('guest.projects.detail.readme_missing') }}

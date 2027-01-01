@@ -10,8 +10,8 @@
     </x-page-header>
 
     <section id="agentic-vibes" class="mb-16 scroll-mt-28" aria-labelledby="agentic-vibes-heading">
-        <x-section-heading :eyebrow="__('guest.agentic_vibes.tools')" id="agentic-vibes-heading" :text="__('guest.agentic_vibes.role')">
-            <a href="{{ config('social.agentic_vibes') }}" class="hover:text-primary">Agentic Vibes <span class="text-primary" aria-hidden="true">↗</span></a>
+        <x-section-heading id="agentic-vibes-heading" :text="__('guest.agentic_vibes.role')">
+            <a href="{{ config('social.agentic_vibes') }}" class="hover:text-primary">Agentic Vibes</a>
         </x-section-heading>
         <x-agentic-vibes-tools />
     </section>

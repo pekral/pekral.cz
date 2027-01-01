@@ -2,6 +2,7 @@
 
 return [
     'nav' => [
+        'skip' => 'Skip to main content',
         'about' => 'about',
         'skills' => 'skills',
         'projects' => 'projects',
@@ -24,7 +25,7 @@ return [
         'copy_link' => 'Copy link',
         'copied' => 'Copied',
         'title' => 'Blog',
-        'subtitle' => 'I write in English about code quality, security and what I learn using AI in development.',
+        'subtitle' => 'I write about code quality, security and what I learn using AI in development.',
         'no_articles' => 'Nothing here yet, but I am on it.',
         'toc_heading' => 'Contents',
         'toc_aria' => 'Article contents',
@@ -81,6 +82,9 @@ return [
             'readme_missing' => 'The README could not be loaded right now. You will find it directly in the repository on',
         ],
         'section_items' => [
+            'phpcs-rules' => 'PHP_CodeSniffer rules based on the Slevomat Coding Standard.',
+            'phpstan-rules' => 'An extensible set of custom rules for PHPStan.',
+            'pint-rules' => 'Shared Laravel Pint rules for consistent PHP style across projects.',
             'github-readme-generator' => 'Writes a README from the actual code, commands and tests in a repository.',
             'cursor-rules' => 'An archive of AI coding rules. Development continues in AI Olympus.',
             'test-redundancy' => 'Compares test coverage and shows which assertions make each test unique.',
@@ -134,7 +138,6 @@ return [
                     'text' => 'I turn lessons from reviews, production and development into repeatable practices and automated checks. When a problem keeps appearing, I look for a way to prevent it next time.',
                 ],
             ],
-            'goal' => 'My goal is to build software that users can trust and other developers can confidently maintain.',
         ],
         'languages' => 'Languages',
         'frameworks' => 'Frameworks',
@@ -148,9 +151,6 @@ return [
         'paragraph_2' => 'I help teams find repetitive tasks that AI can take on. I also show how AI can help with everyday tasks like planning trips. In both cases I decide what to delegate and what to check myself.',
         'experience_heading' => 'Experience, job by job',
         'focus_heading' => 'What I Focus On and Enjoy',
-        'connect_heading' => "Let's Connect",
-        'connect_linkedin' => 'On LinkedIn I write about application security, PHP code quality and AI-assisted development. Happy to connect.',
-        'connect_github' => 'On GitHub you will find my open-source packages and personal projects. An issue or a star always makes my day.',
         'experiences' => [
             0 => ['role' => 'PHP Developer', 'company' => 'Self-employed', 'period' => 'May 2023 – Present', 'description' => 'I build web applications and help teams improve their performance and security.', 'about' => 'In consultations, we look for everyday tasks where AI can save time.', 'location' => 'Chlumec nad Cidlinou', 'website' => ''],
             1 => ['role' => 'Senior PHP Developer', 'company' => 'ECOMAIL.CZ', 'period' => 'Jan 2018 – Present', 'description' => 'I build and maintain the #1 email marketing platform in the Czech Republic and Slovakia.', 'about' => 'Marketing platform for newsletters, SMS and customer data – the largest e-mail marketing platform in the Czech Republic and Slovakia.', 'location' => 'Prague', 'website' => 'https://ecomail.cz'],

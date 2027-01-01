@@ -252,7 +252,7 @@ Route::get('feed.xml', function (GetAllBlogArticlesAction $getAllBlogArticles) {
                 <link>:blogUrl</link>
                 <atom:link href=":feedUrl" rel="self" type="application/rss+xml" />
                 <description>:feedDescription</description>
-                <language>en</language>
+                <language>:language</language>
                 <lastBuildDate>:lastBuildDate</lastBuildDate>
         :items
             </channel>
@@ -262,6 +262,7 @@ Route::get('feed.xml', function (GetAllBlogArticlesAction $getAllBlogArticles) {
             ':blogUrl' => $blogUrl,
             ':feedUrl' => $feedUrl,
             ':feedDescription' => $feedDescription,
+            ':language' => app()->getLocale(),
             ':lastBuildDate' => $lastBuildDate,
             ':items' => $items,
         ]);
@@ -273,6 +274,7 @@ Route::get('feed.xml', function (GetAllBlogArticlesAction $getAllBlogArticles) {
 })->name('feed');
 
 Route::get('llms.txt', function (GetAllBlogArticlesAction $getAllBlogArticles, GetGitHubRepositoriesAction $getGitHubRepositories) {
+    app()->setLocale('en');
     $pages = collect([
         ['/', 'head.title.home', 'head.description.home'],
         ['/about', 'head.title.about', 'head.description.about'],

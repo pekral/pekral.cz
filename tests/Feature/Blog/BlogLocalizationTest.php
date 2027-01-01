@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types = 1);
+
+use App\Repositories\BlogContentRepository;
+
+test('each published article has a Czech translation with the same date and cover', function (): void {
+    $repository = new BlogContentRepository(base_path('content/blog'));
+    app()->setLocale('en');
+    $articles = $repository->getAll();
+    expect($articles)->not->toBeEmpty();
+
+    app()->setLocale('cs');
+
+    foreach ($articles as $original) {
+        $translated = $repository->getBySlug($original->slug);
+        expect($translated)->not->toBeNull();
+        assert($translated !== null);
+        expect($translated->title)->not->toBe($original->title)
+            ->and($translated->description)->not->toBe($original->description)
+            ->and($translated->htmlContent)->not->toBe($original->htmlContent)
+            ->and($translated->date)->toEqual($original->date)
+            ->and($translated->imageVersion)->toBe($original->imageVersion);
+    }
+});

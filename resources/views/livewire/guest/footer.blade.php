@@ -1,5 +1,9 @@
-<footer class="border-t border-border py-14 mt-8" role="contentinfo">
-    <div class="container max-w-5xl mx-auto px-6">
+<footer role="contentinfo">
+    <div class="container max-w-5xl mx-auto px-6 pb-24">
+        @include('partials.guest.contact')
+    </div>
+
+    <div class="container max-w-5xl mx-auto px-6 border-t border-border py-14 mt-8">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-10">
             <div>
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-2 text-foreground hover:text-primary transition-colors mb-4" wire:navigate>
@@ -26,7 +30,7 @@
                         <li><a href="{{ route('skills') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.nav.technical_skills') }}</a></li>
                         <li><a href="{{ route('projects') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.nav.open_source_projects') }}</a></li>
                         <li><a href="{{ route('blog.index') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.blog.title') }}</a></li>
-                        <li><a href="{{ route('home') }}#contact" class="text-muted-foreground hover:text-primary transition-colors capitalize">{{ __('guest.nav.contact') }}</a></li>
+                        <li><a href="#contact" class="text-muted-foreground hover:text-primary transition-colors capitalize">{{ __('guest.nav.contact') }}</a></li>
                         <li><a href="{{ route('privacy-policy') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.nav.privacy_policy') }}</a></li>
                     </ul>
                 </nav>

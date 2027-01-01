@@ -28,6 +28,11 @@ return [
         'default' => 'Petr Král – web application development, security and practical AI at work and at home.',
     ],
     'meta' => [
+        'job' => 'Senior PHP Developer',
+        'alternate' => 'Senior PHP Programmer',
+        'country' => 'Czech Republic',
+        'education' => 'Self-taught Developer',
+        'region' => 'Hradec Králové Region',
         'author' => 'Petr Král',
         'keywords' => 'Petr Král, PHP, web applications, application security, AI for business, AI in everyday life, Agentic Vibes',
         'site_name' => 'Petr Král - Senior PHP Developer',

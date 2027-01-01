@@ -33,10 +33,10 @@
     </div>
 
     <p class="text-sm text-muted-foreground leading-relaxed line-clamp-3 flex-1">
-        {{ $compact ? (__('guest.projects.section_items')[$repository->name] ?? $repository->summary()) : $repository->summary() }}
+        {{ $compact ? (__('guest.projects.section_items')[$repository->name] ?? $repository->summary()) : $repository->localizedSummary() }}
     </p>
 
-    @if(!$compact && $repository->hasDistinctComposerDescription())
+    @if(!$compact && app()->isLocale('en') && $repository->hasDistinctComposerDescription())
         <p class="text-xs text-muted-foreground/70 font-mono line-clamp-2">
             {{ $repository->composerDescription }}
         </p>
