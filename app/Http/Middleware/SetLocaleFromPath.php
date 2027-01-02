@@ -48,7 +48,7 @@ final class SetLocaleFromPath
             $parameters['page'] = $request->integer('page');
         }
 
-        $urls['en'] = route($name, $parameters);
+        $urls = ['en' => route($name, $parameters)];
 
         $slug = $parameters['slug'] ?? null;
 
