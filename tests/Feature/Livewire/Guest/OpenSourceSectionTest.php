@@ -18,11 +18,11 @@ function openSourceRepository(string $name, int $stars): array
 {
     return [
         'description' => sprintf('%s description', $name),
-        'id' => 1,
-        'private' => false,
         'html_url' => sprintf('https://github.com/pekral/%s', $name),
+        'id' => 1,
         'language' => 'PHP',
         'name' => $name,
+        'private' => false,
         'stargazers_count' => $stars,
         'topics' => ['laravel'],
     ];

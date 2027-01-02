@@ -4,12 +4,12 @@ declare(strict_types = 1);
 
 namespace App\Actions\GitHub;
 
+use App\Data\RepositoryData;
 use DOMDocument;
 use DOMElement;
 use DOMNameSpaceNode;
 use DOMNode;
 use DOMXPath;
-use App\Data\RepositoryData;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
