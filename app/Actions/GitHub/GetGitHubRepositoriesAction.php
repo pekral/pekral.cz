@@ -163,17 +163,19 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
 
         $composer = $this->fetchComposerJson($name);
 
-        if (!Cache::has(self::COMPOSER_FAILURE_CACHE_KEY)) {
-            Cache::put($key, $composer, self::CACHE_TTL_SECONDS);
+        if ($composer === null) {
+            return [];
         }
+
+        Cache::put($key, $composer, self::CACHE_TTL_SECONDS);
 
         return $composer;
     }
 
     /**
-     * @return array<mixed>
+     * @return array<mixed>|null
      */
-    private function fetchComposerJson(string $name): array
+    private function fetchComposerJson(string $name): ?array
     {
         foreach (['main', 'master'] as $branch) {
             try {
@@ -181,7 +183,7 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
             } catch (ConnectionException) {
                 Cache::put(self::COMPOSER_FAILURE_CACHE_KEY, value: true, ttl: self::FAILURE_TTL_SECONDS);
 
-                return [];
+                return null;
             }
 
             if ($response->successful()) {
@@ -224,8 +226,11 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
      */
     public function __invoke(): Collection
     {
+        /** @var list<RepositoryData> $empty */
+        $empty = [];
+
         if (Cache::has(self::FAILURE_CACHE_KEY)) {
-            return collect();
+            return collect($empty);
         }
 
         $repositories = $this->fetchRepositories();
@@ -233,7 +238,7 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
         if (!$repositories instanceof Collection) {
             Cache::put(self::FAILURE_CACHE_KEY, value: true, ttl: self::FAILURE_TTL_SECONDS);
 
-            return collect();
+            return collect($empty);
         }
 
         return $repositories;
