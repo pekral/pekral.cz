@@ -22,11 +22,11 @@ function gitHubRepositoryPayload(array $overrides = []): array
     return array_merge([
         'description' => 'Curated Rector rule set',
         'fork' => false,
-        'id' => 1,
-        'private' => false,
         'html_url' => 'https://github.com/pekral/rector-rules',
+        'id' => 1,
         'language' => 'PHP',
         'name' => 'rector-rules',
+        'private' => false,
         'stargazers_count' => 2,
         'topics' => ['rector', 'php', 'refactoring', 'static-analysis'],
     ], $overrides);
