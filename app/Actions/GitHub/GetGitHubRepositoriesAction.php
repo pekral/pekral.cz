@@ -226,7 +226,7 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
      */
     public function __invoke(): Collection
     {
-        /** @var list<RepositoryData> $empty */
+        /** @var list<\App\Data\RepositoryData> $empty */
         $empty = [];
 
         if (Cache::has(self::FAILURE_CACHE_KEY)) {
