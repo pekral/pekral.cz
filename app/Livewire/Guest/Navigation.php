@@ -17,9 +17,16 @@ final class Navigation extends Component
     {
         $prefix = app()->isLocale('cs') ? 'cs.' : '';
 
+        $pages = [
+            'about' => 'about',
+            'blog' => 'blog.index',
+            'projects' => 'projects',
+            'services' => 'ai-engineering',
+            'skills' => 'skills',
+        ];
         $links = [];
 
-        foreach (['services' => 'ai-engineering', 'about' => 'about', 'skills' => 'skills', 'projects' => 'projects', 'blog' => 'blog.index'] as $name => $route) {
+        foreach ($pages as $name => $route) {
             $links[] = [
                 'is_anchor' => false,
                 'name' => $name,
