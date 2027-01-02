@@ -106,19 +106,23 @@ test('structured data uses the current locale and correctly encoded name', funct
     ['cs', 'cs-CZ'],
 ]);
 
-test('the service page leads from navigation to the contact section', function (string $prefix, string $heading, string $cta): void {
+test('the service page leads from navigation to the contact section', function (string $prefix, string $heading): void {
     /** @var \Tests\TestCase $this */
     $response = $this->get($prefix . '/ai-engineering');
     $response->assertOk();
     $response->assertSeeHtml('"@type": "Service"');
+    $articleUrl = url($prefix . '/blog/github-readme-generator-evidence-based-readmes');
     $document = HTMLDocument::createFromString((string) $response->getContent(), LIBXML_NOERROR);
     expect(trim((string) $document->querySelector('h1')?->textContent))->toBe($heading)
         ->and($document->querySelector('nav a[aria-current="page"]')?->getAttribute('href'))->toBe(url($prefix . '/ai-engineering'))
-        ->and(trim((string) $document->querySelector('main a[href="#contact"]')?->textContent))->toBe($cta)
+        ->and($document->querySelectorAll('main ul > li'))->toHaveCount(3)
+        ->and($document->querySelector('main article a')?->getAttribute('href'))->toBe($articleUrl)
+        ->and($document->querySelector('main a[href="#contact"]'))->toBeNull()
+        ->and($document->querySelector('nav a[href="#contact"]'))->not->toBeNull()
         ->and($document->querySelector('#contact a[data-email-link]')?->getAttribute('href'))->toBe(url($prefix . '/privacy-policy') . '#contact-email');
 })->with([
-    ['/cs', 'AI ve vývojovém týmu', 'Probrat můj projekt'],
-    ['', 'AI engineering for software teams', 'Discuss my project'],
+    ['/cs', 'Jak zapojit AI do práce ve firmě'],
+    ['', 'Using AI in your business'],
 ]);
 
 test('an English-only article has no Czech page or alternate', function (): void {

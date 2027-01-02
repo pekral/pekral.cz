@@ -1,12 +1,13 @@
+@php($isServicePage = request()->routeIs('ai-engineering', 'cs.ai-engineering'))
 <section id="contact" aria-labelledby="contact-heading" class="reveal">
     <div class="text-center">
         <img src="/assets/paper-plane.webp" alt="" width="480" height="320" loading="lazy" class="mx-auto mb-6 w-36 md:w-48">
 
         <h2 id="contact-heading" class="display-sm">
-            {{ __('guest.contact.heading') }}
+            {{ __($isServicePage ? 'guest.services.contact_heading' : 'guest.contact.heading') }}
         </h2>
         <p class="text-muted-foreground text-base md:text-lg leading-relaxed mt-5 mb-4">
-            {{ __('guest.contact.text') }}
+            {{ __($isServicePage ? 'guest.services.contact_text' : 'guest.contact.text') }}
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-8 text-sm font-medium">
