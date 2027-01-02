@@ -49,6 +49,8 @@
             {{ __('guest.skills.story.tools') }} <span aria-hidden="true">→</span>
         </a>
 
+        <x-case-study-links />
+
         <section aria-labelledby="work-process" class="space-y-6 pt-10">
             <h2 id="work-process" class="display-sm">{{ __('guest.skills.process.title') }}</h2>
             <p>{{ __('guest.skills.process.intro') }}</p>

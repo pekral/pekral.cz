@@ -22,6 +22,8 @@ function gitHubRepositoryPayload(array $overrides = []): array
     return array_merge([
         'description' => 'Curated Rector rule set',
         'fork' => false,
+        'id' => 1,
+        'private' => false,
         'html_url' => 'https://github.com/pekral/rector-rules',
         'language' => 'PHP',
         'name' => 'rector-rules',
@@ -117,6 +119,8 @@ it('falls back to the master branch composer.json and defaults missing fields', 
         'api.github.com/users/pekral/repos*' => Http::response([
             [
                 'name' => 'legacy',
+                'id' => 2,
+                'private' => false,
                 'description' => 'Legacy package',
             ],
         ], 200),
@@ -163,7 +167,8 @@ it('returns an empty collection when the github api fails or returns no list', f
     'server error' => [500, '[]'],
 ]);
 
-it('caches the repositories so github is called once', function (): void {
+it('rechecks repository access while reusing composer metadata', function (): void {
+    Config::set('services.github.public_token', 'portfolio-test');
     Http::fake([
         'api.github.com/users/pekral/repos*' => Http::response([gitHubRepositoryPayload()], 200),
         'raw.githubusercontent.com/*' => Http::response([], 404),
@@ -172,7 +177,12 @@ it('caches the repositories so github is called once', function (): void {
     app(GetGitHubRepositoriesAction::class)();
     app(GetGitHubRepositoriesAction::class)();
 
-    Http::assertSentCount(3);
+    Http::assertSent(static fn (Request $request): bool => str_starts_with($request->url(), 'https://api.github.com/users/pekral/repos?')
+        && $request->hasHeader('Authorization', 'Bearer portfolio-test'));
+    Http::assertNotSent(static fn (Request $request): bool => str_starts_with($request->url(), 'https://raw.githubusercontent.com/')
+        && $request->hasHeader('Authorization'));
+    Http::assertSentCount(4);
+    expect(Http::recorded(static fn (Request $request): bool => str_contains($request->url(), 'api.github.com/users/pekral/repos')))->toHaveCount(2);
 });
 
 it('returns an empty collection when github cannot be reached and does not hammer it again', function (): void {

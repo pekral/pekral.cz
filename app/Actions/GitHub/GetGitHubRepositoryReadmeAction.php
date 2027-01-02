@@ -9,6 +9,7 @@ use DOMElement;
 use DOMNameSpaceNode;
 use DOMNode;
 use DOMXPath;
+use App\Data\RepositoryData;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -21,11 +22,11 @@ use Pekral\Arch\Action\ArchAction;
 final readonly class GetGitHubRepositoryReadmeAction implements ArchAction
 {
 
-    private const string CACHE_KEY = 'github_readme_%s_v1';
+    private const string CACHE_KEY = 'github_readme_%d_%s_v2';
 
     private const int CACHE_TTL_SECONDS = 3_600 * 4;
 
-    private const string FAILURE_CACHE_KEY = 'github_readme_%s_failed';
+    private const string FAILURE_CACHE_KEY = 'github_readme_%d_%s_failed';
 
     private const int FAILURE_TTL_SECONDS = 600;
 
@@ -115,14 +116,14 @@ final readonly class GetGitHubRepositoryReadmeAction implements ArchAction
         $element->setAttribute($attribute, $base . $this->relativePath($value));
     }
 
-    public function __invoke(string $repositoryName): ?string
+    public function __invoke(RepositoryData $repository): ?string
     {
-        $cacheKey = sprintf(self::CACHE_KEY, $repositoryName);
-        $failureKey = sprintf(self::FAILURE_CACHE_KEY, $repositoryName);
+        $cacheKey = sprintf(self::CACHE_KEY, $repository->id, $repository->name);
+        $failureKey = sprintf(self::FAILURE_CACHE_KEY, $repository->id, $repository->name);
         $html = Cache::get($cacheKey);
 
         if (!is_string($html)) {
-            $html = Cache::has($failureKey) ? null : $this->fetchReadme($repositoryName, $cacheKey, $failureKey);
+            $html = Cache::has($failureKey) ? null : $this->fetchReadme($repository->name, $cacheKey, $failureKey);
         }
 
         return is_string($html) && filled($html) ? $html : null;

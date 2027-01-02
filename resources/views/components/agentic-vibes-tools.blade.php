@@ -1,5 +1,5 @@
-<ul class="mt-8 grid gap-4 md:grid-cols-3" role="list">
-    @foreach(['skill-checker' => 'Skill Checker', 'ai-instruction-checker' => 'AI Instruction Checker', 'ai-test-integrity' => 'AI Test Integrity'] as $slug => $name)
+<ul class="mt-8 grid gap-4 md:grid-cols-2" role="list">
+    @foreach(['skill-checker' => 'Skill Checker', 'ai-instruction-checker' => 'AI Instruction Checker'] as $slug => $name)
         <li class="reveal">
             <a href="{{ config('social.agentic_vibes') }}/{{ $slug }}" class="project-card project-card-lift group block h-full">
                 <strong class="font-mono font-semibold text-foreground group-hover:text-primary">{{ $name }} <span aria-hidden="true" class="text-primary">↗</span></strong>

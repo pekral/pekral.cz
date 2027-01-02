@@ -11,7 +11,7 @@ beforeEach(function (): void {
     Cache::flush();
     Http::fake([
         'api.github.com/users/pekral/repos*' => Http::response([
-            ['name' => 'rector-rules', 'description' => 'Curated Rector rule set'],
+            ['id' => 1, 'name' => 'rector-rules', 'private' => false, 'description' => 'Curated Rector rule set'],
         ], 200),
         'raw.githubusercontent.com/*' => Http::response([], 404),
     ]);

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Actions\GitHub;
 
+use App\Data\RepositoryData;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -25,7 +26,7 @@ final readonly class GetRepositorySocialImagePathAction implements ArchAction
 
     private const int MAX_AGE_SECONDS = 3_600 * 4;
 
-    private const string FAILURE_CACHE_KEY = 'github_social_image_failed_%s';
+    private const string FAILURE_CACHE_KEY = 'github_social_image_failed_%d_%s';
 
     private const int FAILURE_TTL_SECONDS = 600;
 
@@ -57,22 +58,22 @@ final readonly class GetRepositorySocialImagePathAction implements ArchAction
         return is_string($webp) && filled($webp) ? $webp : null;
     }
 
-    public function __invoke(string $repositoryName): ?string
+    public function __invoke(RepositoryData $repository): ?string
     {
         $disk = Storage::disk('local');
-        $path = sprintf('%s/%s.webp', self::STORAGE_DIRECTORY, $repositoryName);
+        $path = sprintf('%s/%d-%s.webp', self::STORAGE_DIRECTORY, $repository->id, $repository->name);
 
         if ($disk->exists($path) && time() - $disk->lastModified($path) < self::MAX_AGE_SECONDS) {
             return $disk->path($path);
         }
 
-        $failureKey = sprintf(self::FAILURE_CACHE_KEY, $repositoryName);
+        $failureKey = sprintf(self::FAILURE_CACHE_KEY, $repository->id, $repository->name);
 
         if (Cache::has($failureKey)) {
             return null;
         }
 
-        $webp = $this->downloadAndResize($repositoryName);
+        $webp = $this->downloadAndResize($repository->name);
 
         if ($webp === null) {
             Cache::put($failureKey, value: true, ttl: self::FAILURE_TTL_SECONDS);

@@ -15,6 +15,8 @@ beforeEach(function (): void {
             [
                 'name' => 'rector-rules',
                 'description' => 'Curated Rector rule set',
+                'id' => 1,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/rector-rules',
                 'language' => 'PHP',
             ],
@@ -47,10 +49,10 @@ test('social image endpoint resizes the github preview to webp and reuses the st
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
     $response->assertSuccessful();
     $response->assertHeader('Content-Type', 'image/webp');
-    $response->assertHeader('Cache-Control', 'max-age=14400, public');
-    Storage::disk('local')->assertExists('github-social/rector-rules.webp');
+    $response->assertHeader('Cache-Control', 'no-store, private');
+    Storage::disk('local')->assertExists('github-social/1-rector-rules.webp');
 
-    $stored = Storage::disk('local')->get('github-social/rector-rules.webp');
+    $stored = Storage::disk('local')->get('github-social/1-rector-rules.webp');
     assert(is_string($stored));
     $size = getimagesizefromstring($stored);
     assert(is_array($size));
@@ -62,7 +64,8 @@ test('social image endpoint resizes the github preview to webp and reuses the st
     $second = $this->get(route('projects.social-image', 'rector-rules'));
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $second */
     $second->assertSuccessful();
-    Http::assertSentCount(4);
+    Http::assertSentCount(5);
+    expect(Http::recorded(static fn (Request $request): bool => str_contains($request->url(), 'opengraph.githubassets.com')))->toHaveCount(1);
 });
 
 test('social image endpoint redirects to github when the preview cannot be fetched and remembers the failure', function (int $status, string $body): void {
@@ -79,7 +82,8 @@ test('social image endpoint redirects to github when the preview cannot be fetch
     $again = $this->get(route('projects.social-image', 'rector-rules'));
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $again */
     $again->assertRedirect();
-    Http::assertSentCount(4);
+    Http::assertSentCount(5);
+    expect(Http::recorded(static fn (Request $request): bool => str_contains($request->url(), 'opengraph.githubassets.com')))->toHaveCount(1);
 })->with([
     'not an image' => [200, 'definitely not an image'],
     'rate limited' => [429, 'Too Many Requests'],

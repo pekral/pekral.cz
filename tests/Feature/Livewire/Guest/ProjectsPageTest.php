@@ -18,6 +18,8 @@ it('renders projects page component', function (): void {
             [
                 'name' => 'test-repo',
                 'description' => 'Test repository',
+                'id' => 1,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/test-repo',
                 'language' => 'PHP',
             ],
@@ -57,12 +59,16 @@ it('displays projects list from github', function (): void {
             [
                 'name' => 'rector-rules',
                 'description' => 'Custom Rector rules',
+                'id' => 2,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/rector-rules',
                 'language' => 'PHP',
             ],
             [
                 'name' => 'arch-app-services',
                 'description' => 'Simple architecture',
+                'id' => 3,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/arch-app-services',
                 'language' => 'PHP',
             ],
@@ -89,6 +95,8 @@ it('displays composer description from composer.json', function (): void {
             [
                 'name' => 'my-package',
                 'description' => 'GitHub description',
+                'id' => 4,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/my-package',
                 'language' => 'PHP',
             ],
@@ -114,18 +122,24 @@ it('excludes repositories from config projects.excluded_repositories', function 
             [
                 'name' => 'toilet-app',
                 'description' => 'Toilet app',
+                'id' => 5,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/toilet-app',
                 'language' => 'PHP',
             ],
             [
                 'name' => 'pekral.cz',
                 'description' => 'Personal website',
+                'id' => 6,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/pekral.cz',
                 'language' => 'PHP',
             ],
             [
                 'name' => 'rector-rules',
                 'description' => 'Rector rules',
+                'id' => 7,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/rector-rules',
                 'language' => 'PHP',
             ],
@@ -153,12 +167,16 @@ it('excludes custom repository when set in config', function (): void {
             [
                 'name' => 'custom-excluded-repo',
                 'description' => 'Excluded via config',
+                'id' => 8,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/custom-excluded-repo',
                 'language' => 'PHP',
             ],
             [
                 'name' => 'visible-repo',
                 'description' => 'Visible repo',
+                'id' => 9,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/visible-repo',
                 'language' => 'PHP',
             ],
@@ -182,12 +200,16 @@ it('filters out repositories without any description', function (): void {
             [
                 'name' => 'no-description-repo',
                 'description' => null,
+                'id' => 10,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/no-description-repo',
                 'language' => 'JavaScript',
             ],
             [
                 'name' => 'github-only-repo',
                 'description' => 'Described only on GitHub',
+                'id' => 11,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/github-only-repo',
                 'language' => 'JavaScript',
             ],
@@ -209,6 +231,8 @@ it('displays stars, topics and the repository totals', function (): void {
             [
                 'name' => 'starred-repo',
                 'description' => 'Starred repository',
+                'id' => 12,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/starred-repo',
                 'language' => 'PHP',
                 'stargazers_count' => 12,
@@ -235,6 +259,8 @@ it('tries master branch if main branch fails', function (): void {
             [
                 'name' => 'old-repo',
                 'description' => 'Old repository',
+                'id' => 13,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/old-repo',
                 'language' => 'PHP',
             ],
@@ -289,6 +315,8 @@ it('caches repositories', function (): void {
             [
                 'name' => 'cached-repo',
                 'description' => 'Cached repository',
+                'id' => 14,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/cached-repo',
                 'language' => 'PHP',
             ],
@@ -313,6 +341,8 @@ it('displays php version from composer.json', function (): void {
             [
                 'name' => 'php-package',
                 'description' => 'PHP package',
+                'id' => 15,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/php-package',
                 'language' => 'PHP',
             ],
@@ -337,6 +367,8 @@ it('filters out non-array repository items from github response', function (): v
             [
                 'name' => 'valid-repo',
                 'description' => 'Valid repo',
+                'id' => 16,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/valid-repo',
                 'language' => 'PHP',
             ],
@@ -359,6 +391,8 @@ it('filters out repos with empty name', function (): void {
             [
                 'name' => '',
                 'description' => 'No name repo',
+                'id' => 17,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/empty',
                 'language' => 'PHP',
             ],
@@ -377,6 +411,8 @@ it('handles composer php constraint without version pattern', function (): void 
             [
                 'name' => 'no-php-version-repo',
                 'description' => 'Repo without parseable PHP version',
+                'id' => 18,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/no-php-version-repo',
                 'language' => 'PHP',
             ],

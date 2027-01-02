@@ -15,6 +15,8 @@ test('json-ld never lets a github description break out of the script block', fu
             [
                 'name' => 'hostile',
                 'description' => '</script><script>alert(1)</script> & co',
+                'id' => 1,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/hostile',
                 'language' => 'PHP',
             ],
