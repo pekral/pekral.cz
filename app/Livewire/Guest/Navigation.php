@@ -17,38 +17,23 @@ final class Navigation extends Component
     {
         $prefix = app()->isLocale('cs') ? 'cs.' : '';
 
-        return [
-            [
+        $links = [];
+
+        foreach (['services' => 'ai-engineering', 'about' => 'about', 'skills' => 'skills', 'projects' => 'projects', 'blog' => 'blog.index'] as $name => $route) {
+            $links[] = [
                 'is_anchor' => false,
-                'name' => 'services',
-                'route' => route($prefix . 'ai-engineering'),
-            ],
-            [
-                'is_anchor' => false,
-                'name' => 'about',
-                'route' => route($prefix . 'about'),
-            ],
-            [
-                'is_anchor' => false,
-                'name' => 'skills',
-                'route' => route($prefix . 'skills'),
-            ],
-            [
-                'is_anchor' => false,
-                'name' => 'projects',
-                'route' => route($prefix . 'projects'),
-            ],
-            [
-                'is_anchor' => false,
-                'name' => 'blog',
-                'route' => route($prefix . 'blog.index'),
-            ],
-            [
-                'is_anchor' => true,
-                'name' => 'contact',
-                'route' => '#contact',
-            ],
+                'name' => $name,
+                'route' => route($prefix . $route),
+            ];
+        }
+
+        $links[] = [
+            'is_anchor' => true,
+            'name' => 'contact',
+            'route' => '#contact',
         ];
+
+        return $links;
     }
 
     public function render(): View

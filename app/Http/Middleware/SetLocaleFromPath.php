@@ -24,28 +24,39 @@ final class SetLocaleFromPath
         $request->setLocale($locale);
         app()->setLocale($locale);
 
-        $route = $request->route();
-        $name = Str::chopStart($route?->getName() ?? '', 'cs.');
-        $urls = [];
-
-        if (Route::has('cs.' . $name)) {
-            $parameters = array_intersect_key($route?->parameters() ?? [], ['name' => true, 'slug' => true]);
-
-            if ($name === 'blog.index' && $request->integer('page') > 1) {
-                $parameters['page'] = $request->integer('page');
-            }
-
-            $urls['en'] = route($name, $parameters);
-
-            if ($name !== 'blog.show' || app(BlogContentRepository::class)->hasCzechTranslation((string) $parameters['slug'])) {
-                $urls['cs'] = route('cs.' . $name, $parameters);
-            }
-        }
-
         View::share('pagePrefix', $locale === 'cs' ? 'cs.' : '');
-        View::share('pageUrls', $urls);
+        View::share('pageUrls', $this->pageUrls($request));
 
         return $next($request);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function pageUrls(Request $request): array
+    {
+        $route = $request->route();
+        $name = Str::chopStart($route?->getName() ?? '', 'cs.');
+
+        if (!Route::has('cs.' . $name)) {
+            return [];
+        }
+
+        $parameters = array_intersect_key($route?->parameters() ?? [], ['name' => true, 'slug' => true]);
+
+        if ($name === 'blog.index' && $request->integer('page') > 1) {
+            $parameters['page'] = $request->integer('page');
+        }
+
+        $urls['en'] = route($name, $parameters);
+
+        $slug = $parameters['slug'] ?? null;
+
+        if (!is_string($slug) || app(BlogContentRepository::class)->hasCzechTranslation($slug)) {
+            $urls['cs'] = route('cs.' . $name, $parameters);
+        }
+
+        return $urls;
     }
 
 }
