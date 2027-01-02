@@ -10,6 +10,7 @@ return [
         'sitemap' => 'Mapa webu',
     ],
     'nav' => [
+        'services' => 'služby',
         'skip' => 'Přejít na hlavní obsah',
         'about' => 'o mně',
         'skills' => 'dovednosti',
@@ -42,7 +43,7 @@ return [
     ],
     'footer' => [
         'author_name' => 'Petr Král',
-        'bio' => 'Vyvíjím webové aplikace a nástroje pro kontrolu kódu a testů, na kterých pracuje AI.',
+        'bio' => 'Pomáhám týmům zapojit AI agenty do vývoje v PHP a Laravelu a ověřit každou změnu před sloučením.',
         'nav_heading' => 'Navigace',
         'connect' => 'Spojení',
         'github' => 'GitHub',
@@ -130,7 +131,7 @@ return [
         ],
         'process' => [
             'title' => 'Jak pracuji',
-            'intro' => 'Jako seniorní vývojář v Ecomailu se nezabývám pouze psaním kódu. Významnou část mé práce tvoří návrh řešení, code review a kontrola kvality změn před jejich nasazením. Záleží mi na tom, aby byl software bezpečný, spolehlivý a dlouhodobě udržovatelný.',
+            'intro' => 'Při vývoji v PHP a Laravelu dávám agentům kontext, příklad chyby a jasná kritéria přijetí. Jeden agent připraví změnu, další ji nezávisle zkontroluje. CI spustí stejné testy, statickou analýzu a sestavení aplikace pro každou změnu. Když kontrola selže, sloučení se zastaví. Výsledky posoudí člověk.',
             'steps' => [
                 [
                     'title' => 'Porozumění problému',
@@ -167,7 +168,7 @@ return [
         'title' => 'O mně',
         'hero_title' => 'Ahoj, jsem Petr',
         'paragraph_1' => 'Jsem <strong class="text-foreground">senior PHP vývojář</strong> z České republiky. Přes 25 let vyvíjím webové aplikace, od e-shopů po platformy pro e-mailový marketing. Řeším, jak je zrychlit, zabezpečit a udržet v chodu i při výpadku dalších služeb.',
-        'paragraph_2' => 'Ve firmách hledám opakující se práci, kterou může převzít AI. Ukazuji také, jak může pomoct třeba s plánováním cest. V obou případech si nejdřív ujasním, co má AI připravit a co si chci ověřit sám.',
+        'paragraph_2' => 'V Ecomailu jako senior PHP vývojář navrhuji řešení a kontroluji změny před vydáním. Při konzultacích pomáhám týmům rozdělit práci mezi AI agenty. Jeden připraví opravu, druhý ji nezávisle prověří. O přijetí změny rozhoduje člověk.',
         'experience_heading' => 'Zkušenosti, štace po štaci',
         'focus_heading' => 'Na co se soustředím a co mě baví',
         'experiences' => [
@@ -189,9 +190,31 @@ return [
             'Odolnost aplikací ověřuji i při výpadku externí služby nebo opakovaném doručení požadavku.',
         ],
     ],
+    'services' => [
+        'link' => 'AI pro vývojové týmy',
+        'title' => 'AI ve vývojovém týmu',
+        'intro' => 'Používáte Claude Code nebo Codex a revize změn teď zabírají víc času než samotné programování? Pomůžu vám vybrat, co svěřit agentům a jak ověřit výsledek. Začneme jedním úkolem z vašeho projektu.',
+        'steps' => [
+            [
+                'title' => 'Audit vývoje s AI',
+                'text' => 'Projdu s vámi zadání, instrukce v repozitáři, přístup k datům a poslední revize kódu. Dostanete přehled rizik a plán změn seřazený podle dopadu.',
+            ],
+            [
+                'title' => 'Pilot na skutečné změně',
+                'text' => 'Jeden agent připraví úpravu, druhý provede nezávislé code review. V CI nastavím testy a sestavení aplikace. Na záměrně chybné změně ověříme, že ji kontroly zastaví. Sloučení schvaluje člověk.',
+            ],
+            [
+                'title' => 'Předání týmu a měření',
+                'text' => 'Další úkol projdou vývojáři se mnou. Předám jim instrukce, postup kontroly a plán měření. U podobných úkolů porovnáte čas strávený revizí a počet vrácených změn před pilotem a po něm.',
+            ],
+        ],
+        'start' => 'Co mi napsat?',
+        'brief' => 'Stačí stručně popsat tým, používané nástroje a jeden úkol, kde práce s AI vázne. Navrhnu, co na něm společně ověříme. Zdrojový kód ani přístupy neposílejte.',
+        'cta' => 'Probrat můj projekt',
+    ],
     'hero' => [
         'name' => 'Petr Král',
-        'bio' => 'Ahoj, jsem Petr, senior PHP vývojář s více než 25 lety praxe. Hlídám, aby aplikace chránila data a šla bezpečně upravit i za pár let. Vyvíjím vlastní open-source nástroje, které odhalí třeba to, že AI místo opravy chyby oslabila test.',
+        'bio' => 'Ahoj, jsem Petr, senior PHP vývojář s více než 25 lety praxe. Specializuji se na vedení vývoje s AI (AI Engineering Lead). Pomáhám týmům zapojit agenty do vývoje v PHP a Laravelu a odhalit, když agent místo opravy chyby jen oslabí test.',
         'headline_lead' => 'Kód píšu s AI.',
         'headline_accent' => 'Za kvalitu odpovídám já.',
         'cta_contact' => 'Napište mi',
@@ -214,12 +237,12 @@ return [
             'text' => 'Kontroluji, že se zákazník dostane jen ke svým fakturám, i když má odkaz na cizí doklad.',
         ],
         'business' => [
-            'heading' => 'AI ve firemních procesech',
-            'text' => 'AI shrne poptávku, upozorní na chybějící údaje a připraví odpověď. Obchodník ji zkontroluje a odešle.',
+            'heading' => 'Zavádění AI do vývojového týmu',
+            'text' => 'Na jednom úkolu rozdělíme práci mezi agenty a určíme, k jakým datům smějí a kdy musí požádat o souhlas.',
         ],
         'personal' => [
-            'heading' => 'AI v osobním životě',
-            'text' => 'Ukážu vám, jak s AI naplánovat rodinný výlet podle rozpočtu, času a zájmů dětí.',
+            'heading' => 'Kontrola kódu po AI',
+            'text' => 'Nastavím nezávislou kontrolu změn a testy v CI. Tým před schválením uvidí, zda oprava řeší původní chybu.',
         ],
     ],
     'contact' => [

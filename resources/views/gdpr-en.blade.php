@@ -1,6 +1,6 @@
 <x-layouts.guest.layout>
     <div class="container max-w-5xl mx-auto px-6 pt-36 pb-24">
-        <x-page-header :back="route('home')" :back-label="__('guest.gdpr.back_to_homepage')">
+        <x-page-header :back="route(($pagePrefix ?? '') . 'home')" :back-label="__('guest.gdpr.back_to_homepage')">
             {{ __('guest.gdpr.title') }}
             <x-slot:artwork>
                 <img src="/assets/work-security.webp" alt="" class="w-full" width="320" height="320">

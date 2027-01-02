@@ -11,7 +11,7 @@
     @keydown.escape.window="open = false"
 >
     <div class="flex items-center justify-between gap-3 px-4 py-2.5 md:px-5">
-        <a href="{{ route('home') }}" class="flex items-center gap-2 text-foreground hover:text-primary transition-colors" wire:navigate>
+        <a href="{{ route(($pagePrefix ?? '') . 'home') }}" class="flex items-center gap-2 text-foreground hover:text-primary transition-colors" wire:navigate>
             <svg class="w-6 h-6 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m18 16 4-4-4-4"></path>
                 <path d="m6 8-4 4 4 4"></path>
@@ -20,7 +20,7 @@
             <span class="font-mono font-semibold tracking-tight">pekral</span>
         </a>
 
-        <div class="hidden md:flex items-center gap-1">
+        <div class="hidden lg:flex items-center gap-1">
             @foreach($links as $link)
                 @if($link['is_anchor'])
                     <a href="{{ $link['route'] }}" class="btn btn-primary btn-nav ml-2">
@@ -47,13 +47,13 @@
 
         <div class="flex items-center gap-2">
             <div class="locale-switch" role="group" aria-label="{{ __('guest.locale.language') }}">
-                <a href="{{ route('locale.switch', 'cs') }}" aria-label="{{ __('guest.locale.switch_to_cz') }}" @if($currentLocale === 'cs') aria-current="true" @endif>cs</a>
-                <a href="{{ route('locale.switch', 'en') }}" aria-label="{{ __('guest.locale.switch_to_en') }}" @if($currentLocale === 'en') aria-current="true" @endif>en</a>
+                <a href="{{ $pageUrls['cs'] ?? route('cs.home') }}" aria-label="{{ __('guest.locale.switch_to_cz') }}" @if($currentLocale === 'cs') aria-current="true" @endif>cs</a>
+                <a href="{{ $pageUrls['en'] ?? route('home') }}" aria-label="{{ __('guest.locale.switch_to_en') }}" @if($currentLocale === 'en') aria-current="true" @endif>en</a>
             </div>
 
             <button
                 type="button"
-                class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-border bg-secondary/60 text-foreground hover:text-primary transition-colors"
+                class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-border bg-secondary/60 text-foreground hover:text-primary transition-colors"
                 @click="open = !open"
                 :aria-expanded="open"
                 :aria-label="open ? @js(__('guest.nav.close_menu')) : @js(__('guest.nav.open_menu'))"
@@ -74,7 +74,7 @@
 
     <div
         id="mobile-menu"
-        class="md:hidden flex flex-col gap-1 border-t border-border px-4 py-4"
+        class="lg:hidden flex flex-col gap-1 border-t border-border px-4 py-4"
         x-show="open"
         x-cloak
         x-transition.opacity.duration.200ms

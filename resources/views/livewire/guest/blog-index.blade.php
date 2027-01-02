@@ -1,5 +1,5 @@
 <div>
-    <x-page-header :back="route('home')" :back-label="__('guest.blog.back_to_home')">
+    <x-page-header :back="route(($pagePrefix ?? '') . 'home')" :back-label="__('guest.blog.back_to_home')">
         {{ __('guest.blog.title') }}
         <x-slot:artwork>
             <img src="/assets/notebook.webp" alt="" class="w-full" width="512" height="512">
@@ -7,7 +7,7 @@
         <x-slot:lead>
             <p>{{ __('guest.blog.subtitle') }}</p>
             <p>
-                <a href="{{ route('feed') }}" class="inline-flex items-center gap-2 text-sm text-primary hover:underline font-mono">
+                <a href="{{ route(($pagePrefix ?? '') . 'feed') }}" class="inline-flex items-center gap-2 text-sm text-primary hover:underline font-mono">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4 11a9 9 0 0 1 9 9"></path>
                         <path d="M4 4a16 16 0 0 1 16 16"></path>
@@ -36,4 +36,5 @@
             </div>
         @endif
     @endif
+    <a href="{{ route(($pagePrefix ?? '') . 'ai-engineering') }}" class="mt-8 inline-flex min-h-11 items-center text-primary hover:underline" wire:navigate>{{ __('guest.services.link') }} →</a>
 </div>

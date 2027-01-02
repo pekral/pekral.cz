@@ -36,10 +36,11 @@ test('llms.txt describes the site, its pages and articles for ai agents', functi
     $response->assertSee('RSS feed: ' . url('/feed.xml'));
 });
 
-test('llms.txt follows the visitor locale', function (): void {
+test('llms.txt lists Czech resources at a stable address', function (): void {
     /** @var \Tests\TestCase $this */
-    $response = $this->withSession(['locale' => 'cs'])->get('/llms.txt');
+    $response = $this->get('/cs/llms.txt');
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
     $response->assertSuccessful();
     $response->assertSee('AI agenty');
+    $response->assertSee(url('/cs/ai-engineering'));
 });

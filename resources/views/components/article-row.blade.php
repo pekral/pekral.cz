@@ -1,6 +1,6 @@
 @props(['article'])
 
-<a href="{{ route('blog.show', $article->slug) }}" {{ $attributes->merge(['class' => 'border-t border-border py-8 group block no-underline']) }} wire:navigate>
+<a href="{{ route(($pagePrefix ?? '') . 'blog.show', $article->slug) }}" {{ $attributes->merge(['class' => 'border-t border-border py-8 group block no-underline']) }} wire:navigate>
     <div class="flex flex-col sm:flex-row sm:items-center gap-6 md:gap-10">
         @if($article->imageVersion !== null)
             <div class="sm:w-1/3 shrink-0 aspect-video rounded-xl overflow-hidden bg-muted border border-border">

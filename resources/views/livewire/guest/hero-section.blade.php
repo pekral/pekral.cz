@@ -15,10 +15,11 @@
             </p>
 
             <div class="mt-8 flex flex-wrap items-center gap-3">
-                <x-obfuscated-email class="btn btn-primary" :showIcon="true">
+                <a href="{{ route(($pagePrefix ?? '') . 'ai-engineering') }}" class="btn btn-primary" wire:navigate>{{ __('guest.services.link') }}</a>
+                <x-obfuscated-email class="btn btn-ghost" :showIcon="true">
                     {{ __('guest.hero.cta_contact') }}
                 </x-obfuscated-email>
-                <a href="{{ route('projects') }}#agentic-vibes" class="btn btn-ghost" wire:navigate>
+                <a href="{{ route(($pagePrefix ?? '') . 'projects') }}#agentic-vibes" class="btn btn-ghost" wire:navigate>
                     {{ __('guest.hero.cta_projects') }}
                 </a>
             </div>

@@ -1,5 +1,5 @@
 <article>
-    <x-page-header :back="route('home')" :back-label="__('guest.common.back_to_home')">
+    <x-page-header :back="route(($pagePrefix ?? '') . 'home')" :back-label="__('guest.common.back_to_home')">
         {{ __('guest.skills.hero_title') }}
         <x-slot:artwork>
             <img src="/assets/toolbox.webp" alt="" class="ml-auto w-full max-w-40" width="512" height="512">
@@ -45,7 +45,7 @@
         <h2 class="display-sm pt-6">{{ __('guest.skills.story.question') }}</h2>
         <p>{{ __('guest.skills.story.ai') }}</p>
         <p>{{ __('guest.skills.story.check') }}</p>
-        <a href="{{ route('projects') }}#agentic-vibes" class="inline-block py-2 font-medium text-primary hover:underline" wire:navigate>
+        <a href="{{ route(($pagePrefix ?? '') . 'projects') }}#agentic-vibes" class="inline-block py-2 font-medium text-primary hover:underline" wire:navigate>
             {{ __('guest.skills.story.tools') }} <span aria-hidden="true">→</span>
         </a>
 
@@ -67,4 +67,5 @@
             </ul>
         </section>
     </div>
+    <a href="{{ route(($pagePrefix ?? '') . 'ai-engineering') }}" class="mt-8 inline-flex min-h-11 items-center text-primary hover:underline" wire:navigate>{{ __('guest.services.link') }} →</a>
 </article>

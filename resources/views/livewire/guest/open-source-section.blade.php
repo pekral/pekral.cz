@@ -39,7 +39,7 @@
     @endif
 
     <div class="mt-5 flex flex-wrap gap-x-6 text-sm font-medium">
-        <a href="{{ route('projects') }}" class="inline-flex min-h-11 items-center gap-2 text-primary hover:underline" wire:navigate>
+        <a href="{{ route(($pagePrefix ?? '') . 'projects') }}" class="inline-flex min-h-11 items-center gap-2 text-primary hover:underline" wire:navigate>
             {{ __('guest.projects.view_all_projects') }} <span aria-hidden="true">→</span>
         </a>
         <a href="{{ config('social.github') }}?tab=repositories" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 hover:text-primary">
