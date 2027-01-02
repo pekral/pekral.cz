@@ -101,11 +101,16 @@ final readonly class BlogContentRepository
         return is_readable($path) ? $path : null;
     }
 
+    public function hasCzechTranslation(string $slug): bool
+    {
+        return $this->isValidSlug($slug) && is_file($this->contentPath . '/' . $slug . '/article.cs.md');
+    }
+
     private function articleFilePath(string $slug): string
     {
         $directory = $this->contentPath . '/' . $slug . '/';
 
-        if (app()->isLocale('cs') && is_file($directory . 'article.cs.md')) {
+        if (app()->isLocale('cs')) {
             return $directory . 'article.cs.md';
         }
 

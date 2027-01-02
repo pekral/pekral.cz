@@ -2,9 +2,10 @@
 
 return [
     'title' => [
-        'home' => 'Petr Král | Webové aplikace, bezpečnost a AI',
-        'about' => 'O Petru Královi | Senior PHP vývojář',
-        'skills' => 'Jak řeším chyby v aplikacích | Petr Král',
+        'ai-engineering' => 'Konzultace AI pro vývojové týmy | Petr Král',
+        'home' => 'Petr Král | AI Engineering Lead • agentní vývoj • PHP/Laravel',
+        'about' => 'Petr Král | Senior PHP vývojář a AI engineering',
+        'skills' => 'Jak ověřuji kód od AI agentů | Petr Král',
         'projects' => 'Moje projekty | Petr Král',
         'project' => ':name | Open source projekt | Petr Král',
         'privacy-policy' => 'Zásady ochrany osobních údajů | Petr Král - PHP vývojář',
@@ -15,9 +16,10 @@ return [
         'default' => 'Petr Král | PHP vývojář',
     ],
     'description' => [
-        'home' => 'Petr Král, senior PHP vývojář. Vyvíjím a zabezpečuji webové aplikace, pomáhám firmám zjednodušit procesy s AI a ukazuji, jak AI využít doma.',
-        'about' => 'Petr Král má přes 25 let praxe ve vývoji webových aplikací. Věnuje se jejich bezpečnosti, výkonu a využití AI v práci i doma.',
-        'skills' => 'Na příkladu dvojí objednávky ukazuji, jak hledám příčinu chyby, kde mi pomáhá AI a jak si ověřím, že oprava funguje.',
+        'ai-engineering' => 'Pomůžu vám zavést AI do vývojového týmu. Získáte audit rizik, ověřený pilot s testy a code review v CI a plán měření výsledků.',
+        'home' => 'Jsem senior PHP vývojář. Pomáhám týmům zavádět AI agenty do vývoje v Laravelu a ověřovat změny pomocí testů, CI a nezávislého code review.',
+        'about' => 'Přes 25 let vyvíjím webové aplikace. Navrhuji řešení, kontroluji kód a pomáhám týmům rozdělit práci mezi AI agenty.',
+        'skills' => 'Na příkladu dvojí objednávky ukazuji, jak AI agentům zadávám opravu a jak ji ověřím testy a nezávislou revizí.',
         'projects' => 'Open source projekty Petra Krále a nástroje Agentic Vibes pro kontrolu kódu a práci s AI agenty.',
         'project' => 'Open source projekt :name od Petra Krále: k čemu je, jak ho nainstalovat a kompletní README.',
         'privacy-policy' => 'Zásady ochrany osobních údajů pro portfolio web Petra Krále, senior PHP vývojáře.',
@@ -34,8 +36,8 @@ return [
         'education' => 'Vývojář samouk',
         'region' => 'Královéhradecký kraj',
         'author' => 'Petr Král',
-        'keywords' => 'Petr Král, PHP, webové aplikace, bezpečnost aplikací, AI ve firmách, AI v osobním životě, Agentic Vibes',
-        'site_name' => 'Petr Král - Senior PHP vývojář',
+        'keywords' => 'Petr Král, AI engineering, PHP, Laravel, Agentic Vibes',
+        'site_name' => 'Petr Král | AI engineering a PHP',
         'image_alt' => 'Petr Král – webové aplikace, bezpečnost a AI',
         'image_alt_short' => 'Petr Král - Senior PHP vývojář',
     ],

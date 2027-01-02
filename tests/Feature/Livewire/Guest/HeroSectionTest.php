@@ -23,7 +23,7 @@ it('displays role', function (): void {
     /** @var \Livewire\Features\SupportTesting\Testable<\Livewire\Component> $component */
     $component = Livewire::test(HeroSection::class);
     $component->assertSee('PHP Developer');
-    $component->assertDontSee('Laravel');
+    $component->assertSee('Laravel');
 });
 
 it('displays bio text', function (): void {
@@ -31,7 +31,7 @@ it('displays bio text', function (): void {
     $component = Livewire::test(HeroSection::class);
     $component->assertSee('Senior PHP Developer');
     $component->assertSee('over 25 years of experience');
-    $component->assertSee('secure web applications');
+    $component->assertSee('AI Engineering Lead');
     $component->assertSee('open-source tools');
     $component->assertSee('weakening a test');
 });

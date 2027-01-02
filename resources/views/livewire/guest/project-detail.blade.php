@@ -1,5 +1,5 @@
 <div>
-    <x-page-header :back="route('projects')" :back-label="__('guest.projects.detail.back_to_projects')">
+    <x-page-header :back="route(($pagePrefix ?? '') . 'projects')" :back-label="__('guest.projects.detail.back_to_projects')">
         {{ $repository->name }}
         <x-slot:artwork>
             <img src="/assets/packages.webp" alt="" class="w-full" width="512" height="512">
@@ -70,4 +70,5 @@
             </p>
         @endif
     </section>
+    <a href="{{ route(($pagePrefix ?? '') . 'ai-engineering') }}" class="mt-8 inline-flex min-h-11 items-center text-primary hover:underline" wire:navigate>{{ __('guest.services.link') }} →</a>
 </div>

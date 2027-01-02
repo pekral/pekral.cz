@@ -37,6 +37,26 @@ test('sitemap contains all public pages', function (): void {
     expect($content)->toContain('<loc>' . url('/projects') . '</loc>');
     expect($content)->toContain('<loc>' . url('/blog') . '</loc>');
     expect($content)->toContain('<loc>' . url('/privacy-policy') . '</loc>');
+    assert(is_string($content));
+    $xml = simplexml_load_string($content);
+    assert($xml !== false);
+    $locations = [];
+
+    foreach ($xml->url as $entry) {
+        $locations[] = (string) $entry->loc;
+        $links = $entry->children('xhtml', isPrefix: true);
+        $targets = [];
+
+        foreach ($links as $link) {
+            $targets[(string) $link->attributes()->hreflang] = (string) $link->attributes()->href;
+        }
+
+        expect($targets['en'])->toBe($targets['x-default'])
+            ->and($targets['cs'])->toBe(url('/cs' . parse_url($targets['en'], PHP_URL_PATH)))
+            ->and((string) $entry->loc)->toBeIn([$targets['en'], $targets['cs']]);
+    }
+
+    expect($locations)->toContain(url('/cs/ai-engineering'), url('/ai-engineering'), url('/cs/blog/vibe-coding-with-ai-good-servant-bad-master'));
 });
 
 test('sitemap does not contain private pages', function (): void {

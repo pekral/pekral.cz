@@ -10,6 +10,7 @@ return [
         'sitemap' => 'Sitemap',
     ],
     'nav' => [
+        'services' => 'services',
         'skip' => 'Skip to main content',
         'about' => 'about',
         'skills' => 'skills',
@@ -42,7 +43,7 @@ return [
     ],
     'footer' => [
         'author_name' => 'Petr Král',
-        'bio' => 'I build web applications and tools for reviewing AI-assisted code and tests.',
+        'bio' => 'I help PHP and Laravel teams use AI agents and verify each change before merging it.',
         'nav_heading' => 'Navigation',
         'connect' => 'Connect',
         'github' => 'GitHub',
@@ -119,7 +120,7 @@ return [
         ],
         'process' => [
             'title' => 'How I work',
-            'intro' => 'As a Senior Developer at Ecomail, my role involves more than writing code. A significant part of my work is designing solutions, reviewing code and assessing changes before they are released. I care about building secure, reliable software that remains maintainable over time.',
+            'intro' => 'For PHP and Laravel changes, I give agents the relevant code, a way to reproduce the bug and acceptance criteria. One agent implements the fix and another reviews it independently. CI runs the same tests, static analysis and build on every change. A failure blocks the merge. A person reviews the evidence and approves the change.',
             'steps' => [
                 [
                     'title' => 'Understanding the problem',
@@ -156,7 +157,7 @@ return [
         'title' => 'About',
         'hero_title' => 'Hi, I’m Petr',
         'paragraph_1' => 'I’m a <strong class="text-foreground">Senior PHP Developer</strong> based in the Czech Republic. For over 25 years I’ve built web applications, from online stores to email marketing platforms. I work on making them faster, keeping customer data safe and handling outages.',
-        'paragraph_2' => 'I help teams find repetitive tasks that AI can take on. I also show how AI can help with everyday tasks like planning trips. In both cases I decide what to delegate and what to check myself.',
+        'paragraph_2' => 'As a Senior PHP Developer at Ecomail, I design solutions and review changes before release. In my consulting work, I help teams divide work between AI agents. One proposes a fix and another reviews it independently. A person decides whether to merge.',
         'experience_heading' => 'Experience, job by job',
         'focus_heading' => 'What I Focus On and Enjoy',
         'experiences' => [
@@ -178,9 +179,31 @@ return [
             'I test application resilience by checking what happens when an external service fails or a request arrives twice.',
         ],
     ],
+    'services' => [
+        'link' => 'AI engineering consulting',
+        'title' => 'AI engineering for software teams',
+        'intro' => 'Does reviewing changes from Claude Code or Codex take longer than writing them? As an AI engineering consultant, I help engineering leads decide what to delegate and how to verify the result. We start with one task from your backlog.',
+        'steps' => [
+            [
+                'title' => 'Audit your AI coding workflow',
+                'text' => 'We walk through a recent change, from the brief and repository instructions to data access and code review. You get a list of risks and a roadmap ordered by impact.',
+            ],
+            [
+                'title' => 'Pilot on a real change',
+                'text' => 'One agent makes the change. Another runs an independent AI code review. I set up tests and a build in CI. We use a deliberately broken change to verify that the checks block it. A human approves the merge.',
+            ],
+            [
+                'title' => 'Hand over to your team',
+                'text' => 'Your developers run the next task with me. I leave them with written instructions, a review checklist and a measurement plan. Compare review time and changes sent back for rework on similar tasks before and after the pilot.',
+            ],
+        ],
+        'start' => 'Where do we start?',
+        'brief' => 'Tell me about your team, your tools and one task where AI gets in the way. I’ll suggest what we can test together. Please leave out source code and credentials.',
+        'cta' => 'Discuss my project',
+    ],
     'hero' => [
         'name' => 'Petr Král',
-        'bio' => 'Hi, I’m Petr, a Senior PHP Developer with over 25 years of experience. I build secure web applications that teams can maintain for years. I also build open-source tools to spot changes like an AI agent weakening a test instead of fixing the bug.',
+        'bio' => 'Hi, I’m Petr, a Senior PHP Developer with over 25 years of experience. My focus as an AI Engineering Lead is helping PHP and Laravel teams use agents safely. My open-source tools help catch shortcuts like an agent weakening a test to make it pass.',
         'headline_lead' => 'I code with AI.',
         'headline_accent' => 'Quality is my responsibility.',
         'cta_contact' => 'Say hi',
@@ -203,12 +226,12 @@ return [
             'text' => 'I check that customers can only see their own invoices, even if they have a direct link to someone else’s.',
         ],
         'business' => [
-            'heading' => 'AI for business processes',
-            'text' => 'AI can summarise an enquiry, flag missing details and draft a reply. A member of your team reviews and sends it.',
+            'heading' => 'AI agents in your development team',
+            'text' => 'We take one task, assign each agent a role and decide which data it can access and when it needs permission.',
         ],
         'personal' => [
-            'heading' => 'AI in everyday life',
-            'text' => 'I show you how to plan a family trip with AI around your budget, the time you have and what your kids enjoy.',
+            'heading' => 'AI code review',
+            'text' => 'I set up independent review and CI tests so your team can see whether the fix addresses the original bug before approving it.',
         ],
     ],
     'contact' => [

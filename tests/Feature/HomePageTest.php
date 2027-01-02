@@ -135,7 +135,7 @@ test('homepage presents four areas of work and the Agentic Vibes organization', 
     $response = $this->get('/');
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
     $response->assertSuccessful();
-    $response->assertSeeTextInOrder(['Web applications', 'Web application security', 'AI for business processes', 'AI in everyday life']);
+    $response->assertSeeTextInOrder(['Web applications', 'Web application security', 'AI agents in your development team', 'AI code review']);
     $response->assertSeeTextInOrder(['My projects', 'Agentic Vibes', 'Skill Checker', 'Personal repositories', 'ai-olympus']);
     $response->assertSeeHtml('href="https://github.com/agentic-vibes"');
     $response->assertSeeHtml('href="https://github.com/agentic-vibes/skill-checker"');

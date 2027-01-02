@@ -66,5 +66,5 @@ it('marks the current locale in the language switch', function (string $locale):
     $component = Livewire::test(Navigation::class);
     $html = $component->html();
     expect(substr_count($html, 'aria-current="true"'))->toBe(1);
-    expect(preg_match(sprintf('~href="%s"[^>]*aria-current="true"~', preg_quote(route('locale.switch', $locale), '~')), $html))->toBe(1);
+    expect(preg_match(sprintf('~href="%s"[^>]*aria-current="true"~', preg_quote(route($locale === 'cs' ? 'cs.home' : 'home'), '~')), $html))->toBe(1);
 })->with(['en', 'cs']);

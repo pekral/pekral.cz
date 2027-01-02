@@ -98,7 +98,7 @@ test('social image endpoint does not become the previous url of the locale switc
     /** @var \Tests\TestCase $this */
     $response = $this->get('/locale/cs');
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
-    $response->assertRedirect(url('/about'));
+    $response->assertRedirect(url('/cs/about'));
 });
 
 test('social image endpoint returns 404 for an unknown repository without fetching anything', function (): void {

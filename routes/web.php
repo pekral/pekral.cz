@@ -8,7 +8,9 @@ use App\Data\RepositoryData;
 use App\Http\Controllers\BlogImageController;
 use App\Http\Controllers\CompanyFaviconController;
 use App\Http\Controllers\RepositorySocialImageController;
-use App\Http\Middleware\SetLocaleFromSession;
+use App\Http\Middleware\SetLocaleFromPath;
+use App\Repositories\BlogContentRepository;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
@@ -16,64 +18,59 @@ use Illuminate\Support\Facades\View;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Livewire\Volt\Volt;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+$portfolio = static function (): void {
+    Route::view('/', 'welcome')->name('home');
+    Route::view('about', 'about')->name('about');
+    Route::view('skills', 'skills')->name('skills');
+    Route::view('ai-engineering', 'ai-engineering')->name('ai-engineering');
+    Route::view('projects', 'projects')->name('projects');
+    Route::get('/projects/{name}', function (string $name, GetGitHubRepositoryByNameAction $getGitHubRepositoryByName) {
+        $project = $getGitHubRepositoryByName($name);
+        if ($project === null) {
+            abort(404);
+        }
+        View::share('project', $project);
+
+        return view('projects.show', ['name' => $name]);
+    })->name('projects.show')->where('name', '[A-Za-z0-9._-]+');
+    Route::view('privacy-policy', 'gdpr-en')->name('privacy-policy');
+
+    Route::get('/blog', fn () => view('blog'))->name('blog.index');
+    Route::get('/blog/{slug}', function (string $slug, GetBlogArticleBySlugAction $getArticle) {
+        $article = $getArticle($slug);
+        if ($article === null) {
+            abort(404);
+        }
+        View::share('article', $article);
+
+        return view('blog.show', ['slug' => $slug]);
+    })->name('blog.show');
+};
+
+Route::group([], $portfolio);
+Route::prefix('cs')->name('cs.')->group($portfolio);
 
 Route::get('/locale/{locale}', function (string $locale) {
-    $supported = config('app.supported_locales', ['en', 'cs']);
-    if (!in_array($locale, $supported, true)) {
-        abort(400, 'Unsupported locale');
+    $previous = session()->previousRoute();
+    $name = is_string($previous) ? Str::chopStart($previous, 'cs.') : 'home';
+    if (!Route::has('cs.' . $name) || str_ends_with($name, '.show')) {
+        $name = 'home';
     }
-    session()->put('locale', $locale);
 
-    return redirect()->back();
+    return redirect()->route(($locale === 'cs' ? 'cs.' : '') . $name);
 })->name('locale.switch')->whereIn('locale', ['en', 'cs']);
 
-Route::get('/about', function () {
-    return view('about');
-})->name('about');
-
-Route::get('/skills', function () {
-    return view('skills');
-})->name('skills');
-
-Route::get('/projects', function () {
-    return view('projects');
-})->name('projects');
-
-Route::get('/projects/{name}', function (string $name, GetGitHubRepositoryByNameAction $getGitHubRepositoryByName) {
-    $project = $getGitHubRepositoryByName($name);
-    if ($project === null) {
-        abort(404);
-    }
-    View::share('project', $project);
-
-    return view('projects.show', ['name' => $name]);
-})->name('projects.show')->where('name', '[A-Za-z0-9._-]+');
 Route::get('/projects/{name}/social-image', [RepositorySocialImageController::class, 'show'])
     ->name('projects.social-image')
     ->where('name', '[A-Za-z0-9._-]+')
     ->middleware('throttle:60,1')
-    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, SetLocaleFromSession::class, PreventRequestForgery::class]);
+    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, SetLocaleFromPath::class, PreventRequestForgery::class]);
 Route::get('/company-icon/{host}', [CompanyFaviconController::class, 'show'])
     ->name('company.icon')
     ->where('host', '[a-z0-9.-]+')
     ->middleware('throttle:60,1')
-    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, SetLocaleFromSession::class, PreventRequestForgery::class]);
+    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, SetLocaleFromPath::class, PreventRequestForgery::class]);
 
-Route::view('privacy-policy', 'gdpr-en')->name('privacy-policy');
-
-Route::get('/blog', fn () => view('blog'))->name('blog.index');
-Route::get('/blog/{slug}', function (string $slug, GetBlogArticleBySlugAction $getArticle) {
-    $article = $getArticle($slug);
-    if ($article === null) {
-        abort(404);
-    }
-    View::share('article', $article);
-
-    return view('blog.show', ['slug' => $slug]);
-})->name('blog.show');
 Route::get('/blog/{slug}/image', [BlogImageController::class, 'show'])->name('blog.image');
 
 Route::get('robots.txt', function () {
@@ -101,12 +98,11 @@ Route::get('robots.txt', function () {
     ]);
 })->name('robots');
 
-Route::get('sitemap.xml', function () {
-    $supportedLocales = config('app.supported_locales', ['en', 'cs']);
-    $defaultLocale = config('app.locale', 'en');
+Route::get('sitemap.xml', function (BlogContentRepository $blog) {
 
     $pages = [
         ['path' => '/', 'priority' => '1.0', 'changefreq' => 'monthly'],
+        ['path' => '/ai-engineering', 'priority' => '0.9', 'changefreq' => 'monthly'],
         ['path' => '/about', 'priority' => '0.8', 'changefreq' => 'monthly'],
         ['path' => '/skills', 'priority' => '0.8', 'changefreq' => 'monthly'],
         ['path' => '/projects', 'priority' => '0.9', 'changefreq' => 'weekly'],
@@ -114,9 +110,10 @@ Route::get('sitemap.xml', function () {
         ['path' => '/privacy-policy', 'priority' => '0.3', 'changefreq' => 'yearly'],
     ];
 
-    $staticUrls = collect($pages)->map(function (array $page) use ($supportedLocales, $defaultLocale): array {
+    $staticUrls = collect($pages)->map(function (array $page): array {
         $viewFile = match ($page['path']) {
             '/' => resource_path('views/welcome.blade.php'),
+            '/ai-engineering' => resource_path('views/ai-engineering.blade.php'),
             '/about' => resource_path('views/about.blade.php'),
             '/skills' => resource_path('views/skills.blade.php'),
             '/projects' => resource_path('views/projects.blade.php'),
@@ -129,50 +126,47 @@ Route::get('sitemap.xml', function () {
             ? date('Y-m-d', filemtime($viewFile))
             : now()->format('Y-m-d');
 
-        $loc = url($page['path']);
-
         return [
-            'loc' => $loc,
+            'path' => $page['path'],
             'lastmod' => $lastmod,
             'changefreq' => $page['changefreq'],
             'priority' => $page['priority'],
-            'alternates' => $supportedLocales,
-            'default_locale' => $defaultLocale,
         ];
     });
 
     $getAllBlogArticles = app(GetAllBlogArticlesAction::class);
     $blogArticleUrls = $getAllBlogArticles()->map(fn ($article): array => [
-        'loc' => url('/blog/' . $article->slug),
+        'path' => '/blog/' . $article->slug,
+        'translated' => $blog->hasCzechTranslation($article->slug),
         'lastmod' => $article->date->format('Y-m-d'),
         'changefreq' => 'monthly',
         'priority' => '0.8',
-        'alternates' => $supportedLocales,
-        'default_locale' => $defaultLocale,
     ])->all();
 
     $projectUrls = app(GetGitHubRepositoriesAction::class)()->map(static fn (RepositoryData $repository): array => [
-        'loc' => url('/projects/' . $repository->name),
+        'path' => '/projects/' . $repository->name,
         'lastmod' => now(config('app.timezone'))->format('Y-m-d'),
         'changefreq' => 'weekly',
         'priority' => '0.7',
-        'alternates' => $supportedLocales,
-        'default_locale' => $defaultLocale,
     ])->all();
 
     $urls = array_merge($staticUrls->all(), $blogArticleUrls, $projectUrls);
 
-    $urlEntries = collect($urls)->map(function (array $url): string {
-        $loc = $url['loc'];
-        $locEscaped = e($loc);
-        $defaultLocale = $url['default_locale'] ?? 'en';
-        $alternates = $url['alternates'] ?? [];
-
-        $alternateLinks = [];
-        foreach ($alternates as $locale) {
-            $alternateLinks[] = '<xhtml:link rel="alternate" hreflang="' . $locale . '" href="' . $locEscaped . '" />';
+    $urlEntries = collect($urls)->flatMap(static function (array $url): array {
+        $english = url($url['path']);
+        $czech = url('/cs' . $url['path']);
+        $alternates = ($url['translated'] ?? true) ? ['en' => $english, 'cs' => $czech, 'x-default' => $english] : [];
+        $entries = [];
+        foreach ($alternates === [] ? [$english] : [$english, $czech] as $location) {
+            $entries[] = $url + ['loc' => $location, 'alternates' => $alternates];
         }
-        $alternateLinks[] = '<xhtml:link rel="alternate" hreflang="x-default" href="' . $locEscaped . '" />';
+
+        return $entries;
+    })->map(static function (array $url): string {
+        $alternateLinks = [];
+        foreach ($url['alternates'] as $locale => $href) {
+            $alternateLinks[] = '<xhtml:link rel="alternate" hreflang="' . $locale . '" href="' . e($href) . '" />';
+        }
 
         $alternatesXml = $alternateLinks !== []
             ? "\n                " . implode("\n                ", $alternateLinks) . "\n            "
@@ -186,7 +180,7 @@ Route::get('sitemap.xml', function () {
                 <priority>:priority</priority>:alternatesXml
             </url>
         XML, [
-            ':loc' => $loc,
+            ':loc' => e($url['loc']),
             ':lastmod' => $url['lastmod'],
             ':changefreq' => $url['changefreq'],
             ':priority' => $url['priority'],
@@ -209,16 +203,17 @@ Route::get('sitemap.xml', function () {
     ]);
 })->name('sitemap');
 
-Route::get('feed.xml', function (GetAllBlogArticlesAction $getAllBlogArticles) {
+$feed = function (GetAllBlogArticlesAction $getAllBlogArticles) {
+    $prefix = app()->isLocale('cs') ? '/cs' : '';
     $articles = $getAllBlogArticles();
     $siteName = __('head.meta.site_name');
-    $blogUrl = url('/blog');
-    $feedUrl = url('/feed.xml');
+    $blogUrl = url($prefix . '/blog');
+    $feedUrl = url($prefix . '/feed.xml');
     $feedDescription = e(__('head.description.blog.index'));
     $lastBuildDate = ($articles->first()?->date ?? now(config('app.timezone')))->toRfc2822String();
 
-    $items = $articles->map(static function ($article): string {
-        $articleUrl = url('/blog/' . $article->slug);
+    $items = $articles->map(static function ($article) use ($prefix): string {
+        $articleUrl = url($prefix . '/blog/' . $article->slug);
         $title = e($article->title);
         $description = e($article->description);
         $pubDate = $article->date->toRfc2822String();
@@ -271,30 +266,34 @@ Route::get('feed.xml', function (GetAllBlogArticlesAction $getAllBlogArticles) {
         'Content-Type' => 'application/rss+xml; charset=UTF-8',
         'X-Robots-Tag' => 'noindex',
     ]);
-})->name('feed');
+};
+Route::get('feed.xml', $feed)->name('feed');
+Route::get('cs/feed.xml', $feed)->name('cs.feed');
 
-Route::get('llms.txt', function (GetAllBlogArticlesAction $getAllBlogArticles, GetGitHubRepositoriesAction $getGitHubRepositories) {
+$llms = function (GetAllBlogArticlesAction $getAllBlogArticles, GetGitHubRepositoriesAction $getGitHubRepositories) {
+    $prefix = app()->isLocale('cs') ? '/cs' : '';
     $pages = collect([
         ['/', 'head.title.home', 'head.description.home'],
+        ['/ai-engineering', 'head.title.ai-engineering', 'head.description.ai-engineering'],
         ['/about', 'head.title.about', 'head.description.about'],
         ['/skills', 'head.title.skills', 'head.description.skills'],
         ['/projects', 'head.title.projects', 'head.description.projects'],
         ['/blog', 'head.title.blog.index', 'head.description.blog.index'],
-    ])->map(static fn (array $page): string => sprintf('- [%s](%s): %s', __($page[1]), url($page[0]), __($page[2])))->implode("\n");
+    ])->map(static fn (array $page): string => sprintf('- [%s](%s): %s', __($page[1]), url($prefix . $page[0]), __($page[2])))->implode("\n");
 
     $articles = $getAllBlogArticles()
-        ->map(static fn ($article): string => sprintf('- [%s](%s): %s', $article->title, url('/blog/' . $article->slug), $article->description))
+        ->map(static fn ($article): string => sprintf('- [%s](%s): %s', $article->title, url($prefix . '/blog/' . $article->slug), $article->description))
         ->implode("\n");
 
     $projects = $getGitHubRepositories()
-        ->map(static fn (RepositoryData $repository): string => sprintf('- [%s](%s): %s', $repository->name, url('/projects/' . $repository->name), $repository->localizedSummary()))
+        ->map(static fn (RepositoryData $repository): string => sprintf('- [%s](%s): %s', $repository->name, url($prefix . '/projects/' . $repository->name), $repository->localizedSummary()))
         ->implode("\n");
 
     $github = config('social.github');
     $linkedin = config('social.linkedin');
     $description = __('head.description.home');
     $sitemapUrl = url('/sitemap.xml');
-    $feedUrl = url('/feed.xml');
+    $feedUrl = url($prefix . '/feed.xml');
 
     $text = strtr(<<<'MARKDOWN'
         # Petr Král - pekral.cz
@@ -341,7 +340,9 @@ Route::get('llms.txt', function (GetAllBlogArticlesAction $getAllBlogArticles, G
         'Content-Type' => 'text/markdown; charset=UTF-8',
         'X-Robots-Tag' => 'noindex',
     ]);
-})->name('llms');
+};
+Route::get('llms.txt', $llms)->name('llms');
+Route::get('cs/llms.txt', $llms)->name('cs.llms');
 
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
@@ -358,4 +359,4 @@ Route::middleware(['auth'])->group(function (): void {
 require __DIR__ . '/auth.php';
 
 // Runs inside the "web" group so the 404 page is rendered in the visitor's locale.
-Route::fallback(fn () => response()->view('errors.404', [], 404));
+Route::fallback(fn () => response()->view('errors.404', [], 404))->name('missing');

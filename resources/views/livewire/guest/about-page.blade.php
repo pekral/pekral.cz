@@ -1,5 +1,5 @@
 <div>
-    <x-page-header :back="route('home')" :back-label="__('guest.common.back_to_home')">
+    <x-page-header :back="route(($pagePrefix ?? '') . 'home')" :back-label="__('guest.common.back_to_home')">
         {{ __('guest.about.hero_title') }}
         <x-slot:artwork>
             <span class="hero-halo block">
@@ -11,7 +11,7 @@
             <p>{!! __('guest.about.paragraph_2') !!}</p>
             <p>
                 {{ __('guest.agentic_vibes.role') }}
-                <a href="{{ route('projects') }}#agentic-vibes" class="mt-2 block w-fit text-primary hover:underline">{{ __('guest.agentic_vibes.tools') }} →</a>
+                <a href="{{ route(($pagePrefix ?? '') . 'projects') }}#agentic-vibes" class="mt-2 block w-fit text-primary hover:underline">{{ __('guest.agentic_vibes.tools') }} →</a>
             </p>
         </x-slot:lead>
     </x-page-header>
@@ -84,4 +84,5 @@
             @endforeach
         </ul>
     </section>
+    <a href="{{ route(($pagePrefix ?? '') . 'ai-engineering') }}" class="mt-8 inline-flex min-h-11 items-center text-primary hover:underline" wire:navigate>{{ __('guest.services.link') }} →</a>
 </div>

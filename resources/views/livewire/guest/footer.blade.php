@@ -6,7 +6,7 @@
     <div class="container max-w-5xl mx-auto px-6 border-t border-border py-14 mt-8">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-10">
             <div>
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-2 text-foreground hover:text-primary transition-colors mb-4" wire:navigate>
+                <a href="{{ route(($pagePrefix ?? '') . 'home') }}" class="inline-flex items-center gap-2 text-foreground hover:text-primary transition-colors mb-4" wire:navigate>
                     <svg class="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m18 16 4-4-4-4"></path>
                         <path d="m6 8-4 4 4 4"></path>
@@ -25,13 +25,14 @@
                 </h2>
                 <nav aria-label="{{ __('guest.nav.footer_label') }}">
                     <ul class="space-y-2 text-sm">
-                        <li><a href="{{ route('home') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.nav.home') }}</a></li>
-                        <li><a href="{{ route('about') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.nav.about_me') }}</a></li>
-                        <li><a href="{{ route('skills') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.nav.technical_skills') }}</a></li>
-                        <li><a href="{{ route('projects') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.nav.open_source_projects') }}</a></li>
-                        <li><a href="{{ route('blog.index') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.blog.title') }}</a></li>
+                        <li><a href="{{ route(($pagePrefix ?? '') . 'home') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.nav.home') }}</a></li>
+                        <li><a href="{{ route(($pagePrefix ?? '') . 'ai-engineering') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.services.link') }}</a></li>
+                        <li><a href="{{ route(($pagePrefix ?? '') . 'about') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.nav.about_me') }}</a></li>
+                        <li><a href="{{ route(($pagePrefix ?? '') . 'skills') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.nav.technical_skills') }}</a></li>
+                        <li><a href="{{ route(($pagePrefix ?? '') . 'projects') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.nav.open_source_projects') }}</a></li>
+                        <li><a href="{{ route(($pagePrefix ?? '') . 'blog.index') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.blog.title') }}</a></li>
                         <li><a href="#contact" class="text-muted-foreground hover:text-primary transition-colors capitalize">{{ __('guest.nav.contact') }}</a></li>
-                        <li><a href="{{ route('privacy-policy') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.nav.privacy_policy') }}</a></li>
+                        <li><a href="{{ route(($pagePrefix ?? '') . 'privacy-policy') }}" class="text-muted-foreground hover:text-primary transition-colors" wire:navigate>{{ __('guest.nav.privacy_policy') }}</a></li>
                     </ul>
                 </nav>
             </div>
@@ -70,7 +71,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('feed') }}" class="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2">
+                        <a href="{{ route(($pagePrefix ?? '') . 'feed') }}" class="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M4 11a9 9 0 0 1 9 9"></path>
                                 <path d="M4 4a16 16 0 0 1 16 16"></path>
@@ -80,7 +81,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('llms') }}" class="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 font-mono">
+                        <a href="{{ route(($pagePrefix ?? '') . 'llms') }}" class="text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-2 font-mono">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M12 8V4H8"></path>
                                 <rect width="16" height="12" x="4" y="8" rx="2"></rect>

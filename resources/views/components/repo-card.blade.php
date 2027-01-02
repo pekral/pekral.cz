@@ -12,7 +12,7 @@
 @endphp
 
 <a
-    href="{{ route('projects.show', $repository->name) }}"
+    href="{{ route(($pagePrefix ?? '') . 'projects.show', $repository->name) }}"
     aria-label="{{ __('guest.projects.open_detail', ['name' => $repository->name]) }}"
     {{ $attributes->class(['group flex flex-col no-underline gap-3 border-t border-border py-6 [overflow-wrap:anywhere]']) }}
     wire:navigate

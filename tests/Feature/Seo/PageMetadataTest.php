@@ -2,6 +2,8 @@
 
 declare(strict_types = 1);
 
+use App\Repositories\BlogContentRepository;
+use Dom\HTMLDocument;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -23,12 +25,12 @@ beforeEach(function (): void {
  */
 function publicPaths(): array
 {
-    return ['/', '/about', '/skills', '/projects', '/blog', '/privacy-policy'];
+    return ['/', '/about', '/skills', '/ai-engineering', '/projects', '/blog', '/privacy-policy'];
 }
 
 test('blog index renders a localized title without a translation key', function (string $locale, string $expectedTitle): void {
     /** @var \Tests\TestCase $this */
-    $response = $this->withSession(['locale' => $locale])->get('/blog');
+    $response = $this->get(($locale === 'cs' ? '/cs' : '') . '/blog');
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
     $response->assertSuccessful();
     $response->assertSee(sprintf('<title>%s</title>', $expectedTitle), escape: false);
@@ -42,9 +44,13 @@ test('blog index renders a localized title without a translation key', function 
 test('public pages never render a raw translation key', function (string $locale): void {
     foreach (publicPaths() as $path) {
         /** @var \Tests\TestCase $this */
-        $response = $this->withSession(['locale' => $locale])->get($path);
+        $response = $this->get(($locale === 'cs' ? '/cs' : '') . $path);
         /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
         $response->assertSuccessful();
+        $response->assertSeeHtml('rel="canonical" href="' . url(($locale === 'cs' ? '/cs' : '') . $path) . '"');
+        $response->assertSeeHtml('hreflang="cs" href="' . url('/cs' . $path) . '"');
+        $response->assertSeeHtml('hreflang="en" href="' . url($path) . '"');
+        $response->assertSeeHtml('hreflang="x-default" href="' . url($path) . '"');
         $response->assertDontSee('head.title.', escape: false);
         $response->assertDontSee('head.description.', escape: false);
         $response->assertDontSee('head.meta.', escape: false);
@@ -63,7 +69,7 @@ test('every public page has a unique title and meta description', function (stri
 
     foreach (publicPaths() as $path) {
         /** @var \Tests\TestCase $this */
-        $response = $this->withSession(['locale' => $locale])->get($path);
+        $response = $this->get(($locale === 'cs' ? '/cs' : '') . $path);
         /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
         $html = $response->getContent();
 
@@ -82,13 +88,55 @@ test('every public page has a unique title and meta description', function (stri
 
 test('structured data uses the current locale and correctly encoded name', function (string $locale, string $expectedLanguage): void {
     /** @var \Tests\TestCase $this */
-    $response = $this->withSession(['locale' => $locale])->get('/');
+    $response = $this->get(($locale === 'cs' ? '/cs' : '') . '/');
     /** @var \Illuminate\Testing\TestResponse<\Symfony\Component\HttpFoundation\Response> $response */
     $response->assertSuccessful();
     $response->assertSee(sprintf('"inLanguage": "%s"', $expectedLanguage), escape: false);
     $response->assertSee('"name": "Petr Král"', escape: false);
     $response->assertDontSee('Kr?l', escape: false);
+    $response->assertSeeHtml('<title>Petr Král | AI Engineering Lead');
+    $response->assertSeeHtml('<meta name="description" content="' . e(__('head.description.home')) . '">');
+    $response->assertSeeHtml('"@type": "ProfilePage"');
+    $response->assertSeeHtml('"jobTitle": "' . ($locale === 'cs' ? 'Senior PHP vývojář' : 'Senior PHP Developer') . '"');
+    $response->assertSeeHtml('"@id": "' . url('/') . '#person"');
+    $document = HTMLDocument::createFromString((string) $response->getContent(), LIBXML_NOERROR);
+    expect($document->querySelector('h1')?->textContent)->toContain($locale === 'cs' ? 'Za kvalitu odpovídám já.' : 'Quality is my responsibility.');
 })->with([
     ['en', 'en-US'],
     ['cs', 'cs-CZ'],
 ]);
+
+test('the service page leads from navigation to the contact section', function (string $prefix, string $heading, string $cta): void {
+    /** @var \Tests\TestCase $this */
+    $response = $this->get($prefix . '/ai-engineering');
+    $response->assertOk();
+    $response->assertSeeHtml('"@type": "Service"');
+    $document = HTMLDocument::createFromString((string) $response->getContent(), LIBXML_NOERROR);
+    expect(trim((string) $document->querySelector('h1')?->textContent))->toBe($heading)
+        ->and($document->querySelector('nav a[aria-current="page"]')?->getAttribute('href'))->toBe(url($prefix . '/ai-engineering'))
+        ->and(trim((string) $document->querySelector('main a[href="#contact"]')?->textContent))->toBe($cta)
+        ->and($document->querySelector('#contact a[data-email-link]')?->getAttribute('href'))->toBe(url($prefix . '/privacy-policy') . '#contact-email');
+})->with([
+    ['/cs', 'AI ve vývojovém týmu', 'Probrat můj projekt'],
+    ['', 'AI engineering for software teams', 'Discuss my project'],
+]);
+
+test('an English-only article has no Czech page or alternate', function (): void {
+    $base = sys_get_temp_dir() . '/blog-test-' . uniqid();
+    $directory = $base . '/english-only';
+    mkdir($directory, 0755, recursive: true);
+    file_put_contents($directory . '/article.md', '# English only');
+
+    try {
+        app()->instance(BlogContentRepository::class, new BlogContentRepository($base));
+        /** @var \Tests\TestCase $this */
+        $this->get('/blog/english-only')->assertOk()->assertDontSeeHtml('hreflang=');
+        $this->get('/cs/blog/english-only')->assertNotFound();
+        $this->get('/cs/blog')->assertDontSeeText('English only');
+        $this->get('/sitemap.xml')->assertSeeHtml('<loc>' . url('/blog/english-only') . '</loc>')->assertDontSee('/cs/blog/english-only');
+    } finally {
+        unlink($directory . '/article.md');
+        rmdir($directory);
+        rmdir($base);
+    }
+});

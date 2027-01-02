@@ -1,5 +1,10 @@
 @php
-    $routeName = Route::currentRouteName() ?? 'default';
+    $routeName = Str::chopStart(Route::currentRouteName() ?? 'default', 'cs.');
+    $missing = $routeName === 'missing' || ($routeName === 'blog.show' && !isset($article)) || ($routeName === 'projects.show' && !isset($project));
+    if ($missing) {
+        $routeName = 'default';
+    }
+    $canonical = $pageUrls[app()->getLocale()] ?? url()->current();
     $structuredDataLocale = app()->getLocale() === 'cs' ? 'cs-CZ' : 'en-US';
     $isArticle = $routeName === 'blog.show' && isset($article);
     $isProject = $routeName === 'projects.show' && isset($project);
@@ -16,15 +21,15 @@
         $pageDescription = __('head.description.' . $routeName);
         $pageImage = asset('assets/profile-photo.jpg');
     }
-    $breadcrumbs = [['name' => __('guest.nav.home'), 'url' => route('home')]];
+    $breadcrumbs = [['name' => __('guest.nav.home'), 'url' => route(($pagePrefix ?? '') . 'home')]];
     if ($isArticle) {
-        $breadcrumbs[] = ['name' => __('guest.blog.title'), 'url' => route('blog.index')];
-        $breadcrumbs[] = ['name' => $article->title, 'url' => url()->current()];
+        $breadcrumbs[] = ['name' => __('guest.blog.title'), 'url' => route(($pagePrefix ?? '') . 'blog.index')];
+        $breadcrumbs[] = ['name' => $article->title, 'url' => $canonical];
     } elseif ($isProject) {
-        $breadcrumbs[] = ['name' => __('guest.nav.open_source_projects'), 'url' => route('projects')];
-        $breadcrumbs[] = ['name' => $project->name, 'url' => url()->current()];
+        $breadcrumbs[] = ['name' => __('guest.nav.open_source_projects'), 'url' => route(($pagePrefix ?? '') . 'projects')];
+        $breadcrumbs[] = ['name' => $project->name, 'url' => $canonical];
     } elseif ($routeName !== 'home') {
-        $breadcrumbs[] = ['name' => $pageTitle, 'url' => url()->current()];
+        $breadcrumbs[] = ['name' => $pageTitle, 'url' => $canonical];
     }
 @endphp
 
@@ -34,21 +39,32 @@
 <meta name="description" content="{{ $pageDescription }}">
 <meta name="author" content="{{ __('head.meta.author') }}">
 <meta name="keywords" content="{{ __('head.meta.keywords') }}">
+@if($missing)
+<meta name="robots" content="noindex">
+@else
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+@endif
 <meta name="language" content="{{ app()->getLocale() }}">
 <meta name="geo.region" content="CZ">
 <meta name="geo.placename" content="Chlumec nad Cidlinou">
 <meta name="theme-color" content="#0b0d11">
 <meta name="color-scheme" content="dark">
 
-<link rel="canonical" href="{{ url()->current() }}">
+@unless($missing)
+<link rel="canonical" href="{{ $canonical }}">
+@if(isset($pageUrls['en'], $pageUrls['cs']))
+@foreach($pageUrls + ['x-default' => $pageUrls['en']] as $language => $href)
+<link rel="alternate" hreflang="{{ $language }}" href="{{ $href }}">
+@endforeach
+@endif
+@endunless
 <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ url('/sitemap.xml') }}">
-<link rel="alternate" type="application/rss+xml" title="{{ __('head.meta.site_name') }} - {{ __('guest.blog.title') }}" href="{{ route('feed') }}">
+<link rel="alternate" type="application/rss+xml" title="{{ __('head.meta.site_name') }} - {{ __('guest.blog.title') }}" href="{{ route(($pagePrefix ?? '') . 'feed') }}">
 
 <meta property="og:title" content="{{ $pageTitle }}">
 <meta property="og:description" content="{{ $pageDescription }}">
-<meta property="og:type" content="{{ $isArticle ? 'article' : (Route::currentRouteName() === 'home' ? 'profile' : 'website') }}">
-<meta property="og:url" content="{{ url()->current() }}">
+<meta property="og:type" content="{{ $isArticle ? 'article' : ($routeName === 'home' ? 'profile' : 'website') }}">
+<meta property="og:url" content="{{ $canonical }}">
 <meta property="og:site_name" content="{{ __('head.meta.site_name') }}">
 <meta property="og:locale" content="{{ app()->getLocale() === 'cs' ? 'cs_CZ' : 'en_US' }}">
 <meta property="og:image" content="{{ $pageImage }}">
@@ -88,12 +104,13 @@
 <link rel="dns-prefetch" href="https://fonts.bunny.net">
 <link href="https://fonts.bunny.net/css?family=jetbrains-mono:400,500,600,700|inter:400,500,600,700|instrument-serif:400i" rel="stylesheet" />
 
-@if(Route::currentRouteName() === 'about')
+@if($routeName === 'about')
 <link rel="preload" href="{{ asset('assets/profile-photo.jpg') }}" as="image" type="image/jpeg">
 @endif
 
 @vite(['resources/css/fe.css'])
 
+@unless($missing)
 <!-- JSON-LD Structured Data - Person -->
 <script type="application/ld+json">
 {!! json_encode([
@@ -134,8 +151,8 @@
     'knowsAbout' => [
         'PHP Development',
         'Web application security',
-        'AI for business processes',
-        'AI in everyday life',
+        'Agentic software development',
+        'Laravel',
         'Open Source Software',
         'Backend Programming',
         'Symfony Framework',
@@ -201,9 +218,19 @@
 <script type="application/ld+json">
 {!! json_encode([
     '@context' => 'https://schema.org',
-    '@type' => 'WebPage',
-    '@id' => url()->current() . '#webpage',
-    'url' => url()->current(),
+    '@type' => in_array($routeName, ['home', 'about'], true) ? 'ProfilePage' : 'WebPage',
+    ...match ($routeName) {
+        'home', 'about' => ['mainEntity' => ['@id' => url('/') . '#person']],
+        'ai-engineering' => ['mainEntity' => [
+            '@type' => 'Service',
+            'name' => __('guest.services.title'),
+            'description' => $pageDescription,
+            'provider' => ['@id' => url('/') . '#person'],
+        ]],
+        default => [],
+    },
+    '@id' => $canonical . '#webpage',
+    'url' => $canonical,
     'name' => $pageTitle,
     'description' => $pageDescription,
     'isPartOf' => [
@@ -240,7 +267,7 @@
 {!! json_encode([
     '@context' => 'https://schema.org',
     '@type' => 'BlogPosting',
-    '@id' => url()->current() . '#article',
+    '@id' => $canonical . '#article',
     'headline' => $article->title,
     'description' => $pageDescription,
     'image' => $pageImage,
@@ -248,8 +275,8 @@
     'dateModified' => $article->date->toIso8601String(),
     'author' => ['@id' => url('/') . '#person'],
     'publisher' => ['@id' => url('/') . '#person'],
-    'mainEntityOfPage' => ['@id' => url()->current() . '#webpage'],
-    'url' => url()->current(),
+    'mainEntityOfPage' => ['@id' => $canonical . '#webpage'],
+    'url' => $canonical,
     'inLanguage' => $structuredDataLocale,
     'timeRequired' => 'PT' . $article->readingTimeMinutes . 'M',
     'isPartOf' => ['@id' => url('/') . '#website'],
@@ -263,7 +290,7 @@
 {!! json_encode([
     '@context' => 'https://schema.org',
     '@type' => 'SoftwareSourceCode',
-    '@id' => url()->current() . '#software',
+    '@id' => $canonical . '#software',
     'name' => $project->name,
     'description' => $pageDescription,
     'codeRepository' => $project->url,
@@ -273,9 +300,10 @@
     'license' => 'https://opensource.org/licenses/MIT',
     'author' => ['@id' => url('/') . '#person'],
     'maintainer' => ['@id' => url('/') . '#person'],
-    'url' => url()->current(),
+    'url' => $canonical,
     'image' => $pageImage,
     'isPartOf' => ['@id' => url('/') . '#website'],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP) !!}
 </script>
 @endif
+@endunless

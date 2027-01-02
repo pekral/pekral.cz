@@ -2,9 +2,10 @@
 
 return [
     'title' => [
-        'home' => 'Petr Král | Web Applications, Security and AI',
-        'about' => 'About Petr Král | Senior PHP Developer',
-        'skills' => 'How I troubleshoot applications | Petr Král',
+        'ai-engineering' => 'AI Engineering Consultant for Software Teams | Petr Král',
+        'home' => 'Petr Král | AI Engineering Lead • Agentic Software Development • PHP/Laravel',
+        'about' => 'About Petr Král | Senior PHP Developer and AI engineering',
+        'skills' => 'How I verify AI-generated code | Petr Král',
         'projects' => 'My projects | Petr Král',
         'project' => ':name | Open source project | Petr Král',
         'privacy-policy' => 'Privacy Policy | Petr Král - PHP Developer',
@@ -15,9 +16,10 @@ return [
         'default' => 'Petr Král | PHP Developer',
     ],
     'description' => [
-        'home' => 'Petr Král, Senior PHP Developer. I build and secure web applications, help teams use AI agents in business processes and explore AI in everyday life.',
-        'about' => 'Petr Král has over 25 years of experience building web applications. His work covers security, performance and practical AI at work and at home.',
-        'skills' => 'I use a duplicate order to show how I trace a bug to its cause, where AI helps and how I check that the fix works.',
+        'ai-engineering' => 'Bring agentic software development to your team with a workflow audit, a verified pilot, CI checks and a plan to measure review time and rework.',
+        'home' => 'I’m a Senior PHP Developer helping Laravel teams integrate AI agents into development and verify changes with tests, CI and independent code review.',
+        'about' => 'I have built web applications for over 25 years. I design solutions, review code and help teams coordinate AI agents.',
+        'skills' => 'A duplicate order shows how I brief AI agents on a bug and verify the fix with tests and independent review.',
         'projects' => 'Open source projects by Petr Král and Agentic Vibes tools for code review and AI-assisted development.',
         'project' => 'Open source project :name by Petr Král: what it is for, how to install it and the full README.',
         'privacy-policy' => 'Privacy policy for the portfolio website of Petr Král, Senior PHP Developer.',
@@ -34,8 +36,8 @@ return [
         'education' => 'Self-taught Developer',
         'region' => 'Hradec Králové Region',
         'author' => 'Petr Král',
-        'keywords' => 'Petr Král, PHP, web applications, application security, AI for business, AI in everyday life, Agentic Vibes',
-        'site_name' => 'Petr Král - Senior PHP Developer',
+        'keywords' => 'Petr Král, AI engineering, PHP, Laravel, Agentic Vibes',
+        'site_name' => 'Petr Král | AI engineering and PHP',
         'image_alt' => 'Petr Král – web applications, security and AI',
         'image_alt_short' => 'Petr Král - Senior PHP Developer',
     ],

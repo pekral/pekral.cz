@@ -8,9 +8,9 @@
             <x-slot:lead>
                 <p>{{ __('errors.404.message') }}</p>
                 <nav class="mt-8 flex flex-wrap gap-3" aria-label="{{ __('errors.404.nav_label') }}">
-                    <a href="{{ route('home') }}" class="btn btn-primary">{{ __('errors.404.home') }}</a>
-                    <a href="{{ route('blog.index') }}" class="btn btn-ghost">{{ __('errors.404.blog') }}</a>
-                    <a href="{{ route('projects') }}" class="btn btn-ghost">{{ __('errors.404.projects') }}</a>
+                    <a href="{{ route(($pagePrefix ?? '') . 'home') }}" class="btn btn-primary">{{ __('errors.404.home') }}</a>
+                    <a href="{{ route(($pagePrefix ?? '') . 'blog.index') }}" class="btn btn-ghost">{{ __('errors.404.blog') }}</a>
+                    <a href="{{ route(($pagePrefix ?? '') . 'projects') }}" class="btn btn-ghost">{{ __('errors.404.projects') }}</a>
                 </nav>
             </x-slot:lead>
         </x-page-header>
