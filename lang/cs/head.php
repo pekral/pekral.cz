@@ -2,7 +2,7 @@
 
 return [
     'title' => [
-        'ai-engineering' => 'Konzultace AI pro vývojové týmy | Petr Král',
+        'ai-engineering' => 'AI pro firmy | Zavádění AI do každodenní práce | Petr Král',
         'home' => 'Petr Král | AI Engineering Lead • agentní vývoj • PHP/Laravel',
         'about' => 'Petr Král | Senior PHP vývojář a AI engineering',
         'skills' => 'Jak ověřuji kód od AI agentů | Petr Král',
@@ -16,7 +16,7 @@ return [
         'default' => 'Petr Král | PHP vývojář',
     ],
     'description' => [
-        'ai-engineering' => 'Pomůžu vám zavést AI do vývojového týmu. Získáte audit rizik, ověřený pilot s testy a code review v CI a plán měření výsledků.',
+        'ai-engineering' => 'Pomůžu vám vybrat, kde ve firmě využít AI. Na vašich příkladech ověříme výsledky, čas na opravy i to, jak řešení zapojit do nástrojů, které už používáte.',
         'home' => 'Jsem senior PHP vývojář. Pomáhám týmům zavádět AI agenty do vývoje v Laravelu a ověřovat změny pomocí testů, CI a nezávislého code review.',
         'about' => 'Přes 25 let vyvíjím webové aplikace. Navrhuji řešení, kontroluji kód a pomáhám týmům rozdělit práci mezi AI agenty.',
         'skills' => 'Na příkladu dvojí objednávky ukazuji, jak AI agentům zadávám opravu a jak ji ověřím testy a nezávislou revizí.',

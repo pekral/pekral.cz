@@ -180,26 +180,44 @@ return [
         ],
     ],
     'services' => [
-        'link' => 'AI engineering consulting',
-        'title' => 'AI engineering for software teams',
-        'intro' => 'Does reviewing changes from Claude Code or Codex take longer than writing them? As an AI engineering consultant, I help engineering leads decide what to delegate and how to verify the result. We start with one task from your backlog.',
-        'steps' => [
+        'link' => 'AI for business',
+        'title' => 'Using AI in your business',
+        'intro' => 'How often does someone on your team look up the same information, copy data between systems or pull together a report from several files? We’ll pick one of those tasks and see which parts AI can handle. Then we’ll check whether it actually saves you work.',
+        'examples_title' => 'Where AI can help',
+        'examples' => [
             [
-                'title' => 'Audit your AI coding workflow',
-                'text' => 'We walk through a recent change, from the brief and repository instructions to data access and code review. You get a list of risks and a roadmap ordered by impact.',
+                'title' => 'Answers from your own documents',
+                'text' => 'AI finds an answer in your internal guides and links to the exact paragraph. If two guides disagree, it flags the difference.',
             ],
             [
-                'title' => 'Pilot on a real change',
-                'text' => 'One agent makes the change. Another runs an independent AI code review. I set up tests and a build in CI. We use a deliberately broken change to verify that the checks block it. A human approves the merge.',
+                'title' => 'From meeting notes to tasks',
+                'text' => 'AI extracts who agreed to do what and by when. If nobody set a deadline, it leaves the date blank for someone to fill in.',
             ],
             [
-                'title' => 'Hand over to your team',
-                'text' => 'Your developers run the next task with me. I leave them with written instructions, a review checklist and a measurement plan. Compare review time and changes sent back for rework on similar tasks before and after the pilot.',
+                'title' => 'A weekly summary of changes',
+                'text' => 'AI compares two reports and lists new entries, changes and missing information. You can trace each change back to the original file.',
             ],
         ],
-        'start' => 'Where do we start?',
-        'brief' => 'Tell me about your team, your tools and one task where AI gets in the way. I’ll suggest what we can test together. Please leave out source code and credentials.',
-        'cta' => 'Discuss my project',
+        'process_title' => 'How we’ll work together',
+        'steps' => [
+            [
+                'title' => 'Walk through a typical day',
+                'text' => 'The person who does the work shows me a recent example. We look at what takes the most time and what often needs correcting. Sometimes changing a form or connecting two systems is enough.',
+            ],
+            [
+                'title' => 'Test what can go wrong',
+                'text' => 'I build a first version using cases where you already know the outcome. We agree on what data AI can access and what a person must approve before anything goes out. We also try incomplete requests and duplicates.',
+            ],
+            [
+                'title' => 'Count the time spent on corrections',
+                'text' => 'We compare the old and new processes, including time spent reviewing and correcting the results. If the change is worthwhile, I connect it to your tools, walk your team through it and leave you with a short guide.',
+            ],
+        ],
+        'experience_title' => 'Why I check the results',
+        'experience' => 'I’ve spent over 25 years building web applications. When I tested how AI updates instructions, I gave it the same task twice. With my detailed guidance, it dropped an important paragraph. Without it, it kept the paragraph. That’s why we agree up front on what the result must include and check it together.',
+        'article' => 'See how the two versions of the guide compared',
+        'contact_heading' => 'What slows your team down?',
+        'contact_text' => 'In our first conversation, we can walk through one task and decide what’s worth trying.',
     ],
     'hero' => [
         'name' => 'Petr Král',

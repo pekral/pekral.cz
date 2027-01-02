@@ -2,7 +2,7 @@
 
 return [
     'title' => [
-        'ai-engineering' => 'AI Engineering Consultant for Software Teams | Petr Král',
+        'ai-engineering' => 'AI Consulting for Businesses | Petr Král',
         'home' => 'Petr Král | AI Engineering Lead • Agentic Software Development • PHP/Laravel',
         'about' => 'About Petr Král | Senior PHP Developer and AI engineering',
         'skills' => 'How I verify AI-generated code | Petr Král',
@@ -16,7 +16,7 @@ return [
         'default' => 'Petr Král | PHP Developer',
     ],
     'description' => [
-        'ai-engineering' => 'Bring agentic software development to your team with a workflow audit, a verified pilot, CI checks and a plan to measure review time and rework.',
+        'ai-engineering' => 'Find out where AI can help your team. We’ll test one everyday task, measure time spent on corrections and see how it fits your existing tools.',
         'home' => 'I’m a Senior PHP Developer helping Laravel teams integrate AI agents into development and verify changes with tests, CI and independent code review.',
         'about' => 'I have built web applications for over 25 years. I design solutions, review code and help teams coordinate AI agents.',
         'skills' => 'A duplicate order shows how I brief AI agents on a bug and verify the fix with tests and independent review.',

@@ -191,26 +191,44 @@ return [
         ],
     ],
     'services' => [
-        'link' => 'AI pro vývojové týmy',
-        'title' => 'AI ve vývojovém týmu',
-        'intro' => 'Používáte Claude Code nebo Codex a revize změn teď zabírají víc času než samotné programování? Pomůžu vám vybrat, co svěřit agentům a jak ověřit výsledek. Začneme jedním úkolem z vašeho projektu.',
-        'steps' => [
+        'link' => 'AI pro firmy',
+        'title' => 'Jak zapojit AI do práce ve firmě',
+        'intro' => 'Kolikrát za týden někdo u vás hledá stejnou informaci, přepisuje údaje nebo skládá přehled z několika souborů? Společně vybereme jeden takový úkol. Ukážu vám, co z něj může převzít AI a jak poznáte, jestli vám opravdu ubyla práce.',
+        'examples_title' => 'Kde může AI pomoct',
+        'examples' => [
             [
-                'title' => 'Audit vývoje s AI',
-                'text' => 'Projdu s vámi zadání, instrukce v repozitáři, přístup k datům a poslední revize kódu. Dostanete přehled rizik a plán změn seřazený podle dopadu.',
+                'title' => 'Odpovědi podle vašich podkladů',
+                'text' => 'AI najde odpověď v interních návodech a připojí odkaz na konkrétní odstavec. Když se dva návody rozcházejí, upozorní na rozdíl.',
             ],
             [
-                'title' => 'Pilot na skutečné změně',
-                'text' => 'Jeden agent připraví úpravu, druhý provede nezávislé code review. V CI nastavím testy a sestavení aplikace. Na záměrně chybné změně ověříme, že ji kontroly zastaví. Sloučení schvaluje člověk.',
+                'title' => 'Z poznámek rovnou k úkolům',
+                'text' => 'Ze zápisu z porady AI vytáhne, kdo se čeho ujal a do kdy. Pokud jste se na termínu nedohodli, nechá ho k doplnění.',
             ],
             [
-                'title' => 'Předání týmu a měření',
-                'text' => 'Další úkol projdou vývojáři se mnou. Předám jim instrukce, postup kontroly a plán měření. U podobných úkolů porovnáte čas strávený revizí a počet vrácených změn před pilotem a po něm.',
+                'title' => 'Přehled změn za týden',
+                'text' => 'AI porovná dva přehledy a vypíše, co přibylo, co se změnilo a kde chybí údaje. Každou změnu si můžete ověřit v původním souboru.',
             ],
         ],
-        'start' => 'Co mi napsat?',
-        'brief' => 'Stačí stručně popsat tým, používané nástroje a jeden úkol, kde práce s AI vázne. Navrhnu, co na něm společně ověříme. Zdrojový kód ani přístupy neposílejte.',
-        'cta' => 'Probrat můj projekt',
+        'process_title' => 'Jak budeme postupovat',
+        'steps' => [
+            [
+                'title' => 'Projdeme si běžný pracovní den',
+                'text' => 'Člověk, který úkol dělá, mi ukáže poslední hotový příklad. Zjistíme, kde tráví nejvíc času a co se často vrací k opravě. Někdy stačí upravit formulář nebo propojit dva systémy.',
+            ],
+            [
+                'title' => 'Vyzkoušíme i to, co se může pokazit',
+                'text' => 'Na několika známých případech připravím první řešení. Určíme, ke kterým datům smí AI přistupovat a co musí před odesláním schválit člověk. Vyzkoušíme třeba i neúplné zadání nebo stejný požadavek doručený dvakrát.',
+            ],
+            [
+                'title' => 'Spočítáme čas včetně oprav',
+                'text' => 'Porovnáme původní postup s novým. Započítáme i čas na kontrolu a opravy. Když se změna osvědčí, propojím řešení s vašimi nástroji a s týmem projdu celý postup podle krátkého návodu, který vám zůstane.',
+            ],
+        ],
+        'experience_title' => 'Proč si výsledky ověřuji',
+        'experience' => 'Přes 25 let vyvíjím webové aplikace. Když jsem zkoušel, jak AI aktualizuje návody, dal jsem jí stejný úkol dvakrát. S mými podrobnými pokyny vynechala důležitý odstavec. Bez nich ho zachovala. Proto se předem domluvíme, co ve výsledku nesmí chybět, a podle toho ho společně zkontrolujeme.',
+        'article' => 'Jak dopadlo srovnání obou verzí návodu',
+        'contact_heading' => 'Kde vám práce vázne?',
+        'contact_text' => 'Na první konzultaci můžeme projít jeden konkrétní úkol a vybrat, co má smysl vyzkoušet.',
     ],
     'hero' => [
         'name' => 'Petr Král',
