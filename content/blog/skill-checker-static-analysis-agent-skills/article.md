@@ -106,3 +106,5 @@ My goal with Agentic Vibes is to bring software engineering practices into the w
 If you maintain your own Agent Skills, try Skill Checker on them. A missed defect or a report that looks incorrect would make a useful regression case.
 
 The source code is available under the MIT license at [github.com/agentic-vibes/skill-checker](https://github.com/agentic-vibes/skill-checker).
+
+Try two short examples to see [how to find a missing file in a skill](/blog/skill-checker-missing-reference) and [why Codex can skip an entire AGENTS.md file](/blog/codex-shadowed-instructions).

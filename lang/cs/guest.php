@@ -57,12 +57,13 @@ return [
         'back_to_home' => 'Zpátky na úvod',
     ],
     'agentic_vibes' => [
-        'role' => 'Když AI přepíše test, chci vědět, jestli by pořád odhalil původní chybu. Právě proto v Agentic Vibes vyvíjím nástroje pro kontrolu práce AI agentů. Starám se tam o všechny repozitáře na GitHubu.',
+        'role' => 'V Agentic Vibes vyvíjím nástroje pro kontrolu instrukcí AI agentů. Před spuštěním agenta si tak můžu ověřit, zda má k dispozici potřebné soubory a která pravidla dostanou přednost.',
         'repositories' => 'Všechny repozitáře Agentic Vibes',
         'tools' => 'Nástroje pro vývoj s AI',
         'skill-checker' => 'Kontroluje strukturu a odkazy v dovednostech AI agentů bez volání jazykového modelu.',
         'ai-instruction-checker' => 'Ukáže, které instrukce v projektu načte Codex nebo Claude Code.',
-        'ai-test-integrity' => 'V rozdílech mezi verzemi hledá oslabené testy a kontroly v CI.',
+        'skill-checker-missing-reference' => 'Jak Skill Checker našel chybějící soubor v návodu',
+        'codex-shadowed-instructions' => 'Proč Codex přeskočil pravidla v AGENTS.md',
         'personal' => 'Osobní repozitáře',
     ],
     'projects' => [

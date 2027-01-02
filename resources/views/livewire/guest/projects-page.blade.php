@@ -14,6 +14,7 @@
             <a href="{{ config('social.agentic_vibes') }}" class="hover:text-primary">Agentic Vibes</a>
         </x-section-heading>
         <x-agentic-vibes-tools />
+        <x-case-study-links />
     </section>
 
     <section aria-labelledby="personal-projects" class="mb-16">

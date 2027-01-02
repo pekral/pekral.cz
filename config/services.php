@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'github' => [
+        'public_token' => env('GITHUB_PUBLIC_TOKEN'),
+    ],
+
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],

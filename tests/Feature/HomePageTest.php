@@ -14,6 +14,8 @@ beforeEach(function (): void {
             [
                 'name' => 'ai-olympus',
                 'description' => 'Agentic AI framework for Laravel',
+                'id' => 1,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/ai-olympus',
                 'language' => 'PHP',
                 'stargazers_count' => 1,
@@ -139,5 +141,9 @@ test('homepage presents four areas of work and the Agentic Vibes organization', 
     $response->assertSeeTextInOrder(['My projects', 'Agentic Vibes', 'Skill Checker', 'Personal repositories', 'ai-olympus']);
     $response->assertSeeHtml('href="https://github.com/agentic-vibes"');
     $response->assertSeeHtml('href="https://github.com/agentic-vibes/skill-checker"');
+    $response->assertSeeHtml('href="https://github.com/agentic-vibes/ai-instruction-checker"');
+    $content = $response->getContent();
+    assert(is_string($content));
+    expect(substr_count($content, 'href="https://github.com/agentic-vibes/'))->toBe(2);
     $response->assertSeeHtml('href="https://github.com/orgs/agentic-vibes/repositories"');
 });

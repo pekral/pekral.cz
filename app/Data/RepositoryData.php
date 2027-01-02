@@ -6,9 +6,6 @@ namespace App\Data;
 
 use function is_string;
 
-/**
- * @phpstan-type RepositoryArray array{name: string, description: string, url: string, language: string, composerName: string, composerDescription: string, phpVersion: string, stars: int, topics: list<string>}
- */
 final readonly class RepositoryData
 {
 
@@ -16,6 +13,7 @@ final readonly class RepositoryData
      * @param list<string> $topics
      */
     public function __construct(
+        public int $id,
         public string $name,
         public string $description,
         public string $url,
@@ -26,42 +24,6 @@ final readonly class RepositoryData
         public int $stars,
         public array $topics,
     ) {}
-
-    /**
-     * @param RepositoryArray $data
-     */
-    public static function fromArray(array $data): self
-    {
-        return new self(
-            name: $data['name'],
-            description: $data['description'],
-            url: $data['url'],
-            language: $data['language'],
-            composerName: $data['composerName'],
-            composerDescription: $data['composerDescription'],
-            phpVersion: $data['phpVersion'],
-            stars: $data['stars'],
-            topics: $data['topics'],
-        );
-    }
-
-    /**
-     * @return RepositoryArray
-     */
-    public function toArray(): array
-    {
-        return [
-            'composerDescription' => $this->composerDescription,
-            'composerName' => $this->composerName,
-            'description' => $this->description,
-            'language' => $this->language,
-            'name' => $this->name,
-            'phpVersion' => $this->phpVersion,
-            'stars' => $this->stars,
-            'topics' => $this->topics,
-            'url' => $this->url,
-        ];
-    }
 
     public function summary(): string
     {

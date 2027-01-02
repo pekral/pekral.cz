@@ -15,27 +15,27 @@ final class RepositorySocialImageController extends Controller
 
     private const string FALLBACK_URL = 'https://opengraph.githubassets.com/pekral/pekral/%s';
 
-    private const int MAX_AGE_SECONDS = 14_400;
-
     public function show(
         GetGitHubRepositoryByNameAction $getGitHubRepositoryByName,
         GetRepositorySocialImagePathAction $getRepositorySocialImagePath,
         string $name,
     ): BinaryFileResponse|RedirectResponse {
-        if (!$getGitHubRepositoryByName($name) instanceof RepositoryData) {
+        $repository = $getGitHubRepositoryByName($name);
+
+        if (!$repository instanceof RepositoryData) {
             abort(404);
         }
 
-        $path = $getRepositorySocialImagePath($name);
+        $path = $getRepositorySocialImagePath($repository);
 
         if ($path === null) {
             return redirect()->away(sprintf(self::FALLBACK_URL, $name));
         }
 
-        return response()->file($path, [
-            'Cache-Control' => sprintf('public, max-age=%d', self::MAX_AGE_SECONDS),
+        return new BinaryFileResponse($path, headers: [
+            'Cache-Control' => 'private, no-store',
             'Content-Type' => 'image/webp',
-        ]);
+        ], public: false);
     }
 
 }

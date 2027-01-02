@@ -14,6 +14,8 @@ beforeEach(function (): void {
             [
                 'name' => 'rector-rules',
                 'description' => 'Curated Rector rule set',
+                'id' => 1,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/rector-rules',
                 'language' => 'PHP',
                 'stargazers_count' => 2,
@@ -22,6 +24,8 @@ beforeEach(function (): void {
             [
                 'name' => 'plain-repo',
                 'description' => 'No composer here',
+                'id' => 2,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/plain-repo',
                 'language' => 'Shell',
             ],

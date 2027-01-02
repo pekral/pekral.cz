@@ -11,6 +11,8 @@ beforeEach(function (): void {
             [
                 'name' => 'rector-rules',
                 'description' => 'Curated Rector rule set',
+                'id' => 1,
+                'private' => false,
                 'html_url' => 'https://github.com/pekral/rector-rules',
                 'language' => 'PHP',
             ],

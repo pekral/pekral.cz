@@ -15,21 +15,24 @@ final class ProjectDetail extends Component
 
     public string $name;
 
-    public function mount(string $name): void
+    private ?RepositoryData $initialProject = null;
+
+    public function mount(string $name, ?RepositoryData $project = null): void
     {
         $this->name = $name;
+        $this->initialProject = $project;
     }
 
     public function render(GetGitHubRepositoryByNameAction $getGitHubRepositoryByName, GetGitHubRepositoryReadmeAction $getGitHubRepositoryReadme): View
     {
-        $repository = $getGitHubRepositoryByName($this->name);
+        $repository = $this->initialProject ?? $getGitHubRepositoryByName($this->name);
 
         if (!$repository instanceof RepositoryData) {
             abort(404);
         }
 
         return view('livewire.guest.project-detail', [
-            'readmeHtml' => $getGitHubRepositoryReadme($repository->name),
+            'readmeHtml' => $getGitHubRepositoryReadme($repository),
             'repository' => $repository,
         ]);
     }

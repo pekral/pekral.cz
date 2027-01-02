@@ -106,3 +106,5 @@ V Agentic Vibes chci přenášet osvědčené postupy z vývoje softwaru do tvor
 Pokud si udržujete vlastní Agent Skills, zkuste na nich Skill Checker spustit. Přehlédnutá chyba i podezřelý nález se mohou stát užitečným regresním testem.
 
 Zdrojový kód najdete pod licencí MIT na [github.com/agentic-vibes/skill-checker](https://github.com/agentic-vibes/skill-checker).
+
+Na dvou krátkých příkladech si můžete vyzkoušet, [jak najít chybějící soubor v návodu](/cs/blog/skill-checker-missing-reference) a [proč Codex přeskočí celý soubor AGENTS.md](/cs/blog/codex-shadowed-instructions).

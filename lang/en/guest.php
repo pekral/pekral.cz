@@ -57,12 +57,13 @@ return [
         'back_to_home' => 'Back to home',
     ],
     'agentic_vibes' => [
-        'role' => 'When an AI agent rewrites a test, I want to know whether it would still catch the original bug. That’s why I build tools at Agentic Vibes to check what agents change. I maintain every repository in the organization on GitHub.',
+        'role' => 'At Agentic Vibes I build tools that check instructions for AI agents. Before running an agent, I can check whether the files it needs are present and which rules take priority.',
         'repositories' => 'All Agentic Vibes repositories',
         'tools' => 'Tools for AI-assisted development',
         'skill-checker' => 'Checks the structure and links in agent skills without calling a language model.',
         'ai-instruction-checker' => 'Shows which project instructions Codex or Claude Code will load.',
-        'ai-test-integrity' => 'Reviews Git changes for weakened tests and CI checks.',
+        'skill-checker-missing-reference' => 'How Skill Checker found a missing file in a skill',
+        'codex-shadowed-instructions' => 'Why Codex skipped the rules in AGENTS.md',
         'personal' => 'Personal repositories',
     ],
     'projects' => [

@@ -12,13 +12,8 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Pekral\Arch\Action\ArchAction;
 
-/**
- * @phpstan-import-type RepositoryArray from \App\Data\RepositoryData
- */
 final readonly class GetGitHubRepositoriesAction implements ArchAction
 {
-
-    private const string CACHE_KEY = 'github_repositories_pekral_v6';
 
     private const int CACHE_TTL_SECONDS = 3_600 * 4;
 
@@ -37,39 +32,19 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
     private const int MAX_TOPICS = 3;
 
     /**
-     * @return list<RepositoryArray>
-     */
-    private function loadRepositories(): array
-    {
-        if (Cache::has(self::FAILURE_CACHE_KEY)) {
-            return [];
-        }
-
-        $repositories = $this->fetchRepositories();
-
-        if (!$repositories instanceof Collection) {
-            Cache::put(self::FAILURE_CACHE_KEY, value: true, ttl: self::FAILURE_TTL_SECONDS);
-
-            return [];
-        }
-
-        $cached = array_values($repositories->map(static fn (RepositoryData $repository): array => $repository->toArray())->all());
-        Cache::put(
-            self::CACHE_KEY,
-            $cached,
-            Cache::has(self::COMPOSER_FAILURE_CACHE_KEY) ? self::FAILURE_TTL_SECONDS : self::CACHE_TTL_SECONDS,
-        );
-
-        return $cached;
-    }
-
-    /**
      * @return \Illuminate\Support\Collection<int, \App\Data\RepositoryData>|null
      */
     private function fetchRepositories(): ?Collection
     {
+        $request = Http::timeout(10)->withoutRedirecting();
+        $token = Config::get('services.github.public_token');
+
+        if (is_string($token) && filled($token)) {
+            $request->withToken($token);
+        }
+
         try {
-            $response = Http::timeout(10)->get(self::REPOSITORIES_URL, [
+            $response = $request->get(self::REPOSITORIES_URL, [
                 'per_page' => self::REPOSITORIES_PER_PAGE,
                 'sort' => 'updated',
                 'type' => 'owner',
@@ -101,7 +76,7 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
 
     private function toRepositoryData(mixed $repository): ?RepositoryData
     {
-        if (!is_array($repository)) {
+        if (!is_array($repository) || !is_int($repository['id'] ?? null)) {
             return null;
         }
 
@@ -111,7 +86,7 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
             return null;
         }
 
-        $composerJson = Cache::has(self::COMPOSER_FAILURE_CACHE_KEY) ? [] : $this->fetchComposerJson($name);
+        $composerJson = $this->composerJson($name, $repository['id']);
         $description = $this->stringValue($repository, 'description');
         $composerDescription = $this->stringValue($composerJson, 'description');
 
@@ -120,6 +95,7 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
         }
 
         return new RepositoryData(
+            id: $repository['id'],
             name: $name,
             description: $description,
             url: $this->stringValue($repository, 'html_url'),
@@ -137,7 +113,11 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
      */
     private function isSkipped(array $repository, string $name): bool
     {
-        return blank($name) || ($repository['fork'] ?? false) === true || $this->isExcluded($name);
+        return ($repository['private'] ?? null) !== false
+            || ($repository['visibility'] ?? 'public') !== 'public'
+            || blank($name)
+            || ($repository['fork'] ?? false) === true
+            || $this->isExcluded($name);
     }
 
     /**
@@ -163,6 +143,31 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
     private function isExcluded(string $name): bool
     {
         return in_array($name, Config::array('projects.excluded_repositories', []), strict: true);
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    private function composerJson(string $name, int $id): array
+    {
+        $key = 'github_composer_pekral_' . $name . '_' . $id;
+        $cached = Cache::get($key);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        if (Cache::has(self::COMPOSER_FAILURE_CACHE_KEY)) {
+            return [];
+        }
+
+        $composer = $this->fetchComposerJson($name);
+
+        if (!Cache::has(self::COMPOSER_FAILURE_CACHE_KEY)) {
+            Cache::put($key, $composer, self::CACHE_TTL_SECONDS);
+        }
+
+        return $composer;
     }
 
     /**
@@ -219,14 +224,19 @@ final readonly class GetGitHubRepositoriesAction implements ArchAction
      */
     public function __invoke(): Collection
     {
-        $cached = Cache::get(self::CACHE_KEY);
-
-        if (!is_array($cached)) {
-            $cached = $this->loadRepositories();
+        if (Cache::has(self::FAILURE_CACHE_KEY)) {
+            return collect();
         }
 
-        /** @var list<RepositoryArray> $cached */
-        return collect($cached)->map(static fn (array $repository): RepositoryData => RepositoryData::fromArray($repository));
+        $repositories = $this->fetchRepositories();
+
+        if (!$repositories instanceof Collection) {
+            Cache::put(self::FAILURE_CACHE_KEY, value: true, ttl: self::FAILURE_TTL_SECONDS);
+
+            return collect();
+        }
+
+        return $repositories;
     }
 
 }
